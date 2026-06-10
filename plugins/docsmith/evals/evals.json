@@ -28,9 +28,9 @@
     },
     {
       "id": 3,
-      "prompt": "Render evals/sample/acme-deck-sample.md to the acme-deck template (the skill renders ONE template and ONE company per run).",
-      "expected_output": "A acme-deck slide PDF matching the acme brand (navy/green/gold, acme Sans + Lora) with a cover, a big-stat, a KPI slide, the alur-operasional diagram on a split slide, and a closing.",
-      "files": ["evals/sample/acme-deck-sample.md", "evals/sample/profile.yaml"],
+      "prompt": "Render evals/sample/corporate-deck-sample.md to the corporate-deck template (the skill renders ONE template and ONE company per run).",
+      "expected_output": "A corporate-deck slide PDF matching the acme brand (navy/green/gold, acme Sans + Lora) with a cover, a big-stat, a KPI slide, the alur-operasional diagram on a split slide, and a closing.",
+      "files": ["evals/sample/corporate-deck-sample.md", "evals/sample/profile.yaml"],
       "assertions": [
         "PDF page size is 1440 x 810 pts",
         "pdftotext contains 'acme' and '15,2'",
