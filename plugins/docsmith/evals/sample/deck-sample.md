@@ -1,5 +1,5 @@
 ---
-template: acme-deck
+template: corporate-deck
 title: "Docsmith Sample Deck"
 ---
 

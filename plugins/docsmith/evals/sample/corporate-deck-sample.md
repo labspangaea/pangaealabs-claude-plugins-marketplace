@@ -1,5 +1,5 @@
 ---
-template: acme-deck
+template: corporate-deck
 title: "Membangun Bangsa yang Lebih Sehat"
 ---
 
