@@ -49,7 +49,7 @@ di 38 provinsi.
 
 # Dari acme acme ke meja acme.
 
-![Alur operasional acme: perencanaan menu, produksi di acme, distribusi harian, lalu pelaporan dan verifikasi.](acmecme/projects/claude-plugins/plugins/docsmith/evals/sample/diagrams/alur-operasional.svg)
+![Alur operasional acme: perencanaan menu, produksi di acme, distribusi harian, lalu pelaporan dan verifikasi.](acmecme/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/evals/sample/diagrams/alur-operasional.svg)
 
 Ahli acme acme menyusun menu mingguan; 4.872 acme memproduksi porsi seimbang
 yang diawasi acme; porsi dikirim setiap hari sekolah; kepatuhan terpantau
