@@ -47,7 +47,7 @@
   --acme-green-900:   #2b4a1a;
   --acme-green-800:   #406d29;
   --acme-green-700:   #5a9438;
-  --acme-green-600:   --acme-green;
+  --acme-green-600:   var(--acme-green);
   --acme-green-500:   #92d05d;   /* = brand */
   --acme-green-400:   #a8db7a;
   --acme-green-300:   #bee698;
