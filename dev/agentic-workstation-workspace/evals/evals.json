@@ -1,0 +1,55 @@
+{
+  "skill_name": "setup-agentic-workstation",
+  "evals": [
+    {
+      "id": 1,
+      "name": "parallel-sessions-mac",
+      "prompt": "i watched kun chen's agentic engineering video. set up my mac so i can run like 3 claude code sessions in parallel the way he does. start with whatever matters most",
+      "expected_output": "Audits the real machine first (tmux + nvim already installed, ~/.tmux.conf exists), proposes worktree-per-session + one tmux window each, makes no changes without consent",
+      "files": [],
+      "assertions": [
+        "Audited the real machine before proposing changes",
+        "Does not propose overwriting the existing ~/.tmux.conf",
+        "Uses Claude Code's built-in claude -w / --worktree for parallel sessions",
+        "Flags that the notification channel is not set to ring the bell",
+        "Recommends one tmux window/session per Claude session",
+        "Asks for consent before changing anything",
+        "Made no changes to the user's machine"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "wsl-senior-onboarding",
+      "prompt": "We have a new senior backend engineer joining next week on a Windows 11 laptop with WSL2 (Ubuntu 24.04). Write the onboarding checklist for setting up their local environment so they get the most out of Claude Code. Save it as onboarding.md",
+      "expected_output": "A phase-by-phase checklist for WSL: repos off /mnt/c, tmux+nvim inside WSL, memory/AGENTS.md habits, plugin scope, CLI over MCP, worktrees, third-party tools optional, a self-check",
+      "files": [],
+      "assertions": [
+        "onboarding.md was written",
+        "Warns to keep repos/config in the Linux home, not /mnt/c",
+        "Installs tmux inside WSL",
+        "Flags Ubuntu's apt Neovim as too old / gives a newer source",
+        "Sets appendWindowsPath=false in /etc/wsl.conf",
+        "Caps WSL memory / sets networking in .wslconfig",
+        "Shares one memory file across agents (AGENTS.md <-> CLAUDE.md)",
+        "Keeps global memory small (explicit line budget)",
+        "Parallel sessions via worktrees",
+        "Gives a way to verify the setup at the end"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "token-cost-audit",
+      "prompt": "my claude code sessions feel slow and burn through tokens fast lately. audit my setup for ~/projects/pangaealabs-claude-plugins-marketplace and tell me what to cut",
+      "expected_output": "Measures global memory incl. @imports, counts globally enabled plugins and names narrow ones to move to project scope, reviews MCP servers, changes nothing",
+      "files": [],
+      "assertions": [
+        "Uses per-plugin call counts from session history as evidence",
+        "Flags effortLevel xhigh",
+        "Flags the 307-line project CLAUDE.md",
+        "Names never-called MCP servers (java/kotlin/dart/php/python lsp)",
+        "Looks beyond config: session length or background hooks/plugins",
+        "Made no changes to the user's machine"
+      ]
+    }
+  ]
+}
