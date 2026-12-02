@@ -139,8 +139,13 @@ starter config).
 
 ## 4. Neovim beside the agent
 
-Neovim's job in this workflow is reading what the agent changed. Two settings make that work; offer
-them after the install, show the lines, back up `init.lua`, and add them on a yes.
+Neovim's job in this workflow is reading what the agent changed. Two settings make that work, both
+in `assets/nvim-agent.lua`. `workstation.py nvim-conf` previews it; `--apply` drops it in as
+`~/.config/nvim/plugin/agent-review.lua` (honours `XDG_CONFIG_HOME` and `NVIM_APPNAME`). Neovim
+loads every file in `plugin/` after `init.lua`, so it works with any config without editing
+`init.lua`, and removing it is deleting one file. It refuses to overwrite, and says there is nothing
+to add when the config already calls `checktime`. The doctor's "Neovim reloads agent edits" line
+shows which. What the file does:
 
 **Reload files the agent changed.** Without this, a file open in Neovim stays stale after the agent
 edits it. `FocusGained` fires when the user switches to the Neovim pane (tmux needs
@@ -164,9 +169,10 @@ sees the old text and looks like a failure. Test against a running instance inst
 FocusGained")'`, then read `getline(1)`).
 
 **Review a branch as one diff, not file by file:** diffview.nvim
-(`github.com/sindrets/diffview.nvim`), added with the config's plugin manager
-(`vim.pack.add { 'https://github.com/sindrets/diffview.nvim' }` on Neovim 0.12's built-in manager,
-a `{ 'sindrets/diffview.nvim' }` spec on lazy.nvim / LazyVim).
+(`github.com/sindrets/diffview.nvim`). The drop-in installs it with Neovim 0.12's built-in manager
+(`vim.pack`) unless it is already loaded or the config uses lazy.nvim, which manages its own
+plugins: there, add a `{ 'sindrets/diffview.nvim' }` spec. When the config already had `checktime`
+and `nvim-conf` added nothing, add diffview the same way by hand.
 
 | Review step | Command |
 |---|---|

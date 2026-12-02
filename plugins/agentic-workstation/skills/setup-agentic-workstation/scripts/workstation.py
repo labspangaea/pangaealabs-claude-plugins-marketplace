@@ -7,6 +7,7 @@
     workstation.py link-agents-md (--global | --project DIR) [--apply]
     workstation.py tmux-conf [--apply]                    write the starter ~/.tmux.conf
     workstation.py wezterm-conf [--apply]                 write the starter ~/.wezterm.lua
+    workstation.py nvim-conf [--apply]                    add the agent-review drop-in to Neovim
     workstation.py --selfcheck
 
 Stdlib only. `doctor` and `usage` never write. The fixers print what they would do unless --apply
@@ -27,6 +28,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TMUX_ASSET = HERE.parent / "assets" / "tmux.conf"
 WEZTERM_ASSET = HERE.parent / "assets" / "wezterm.lua"
+NVIM_ASSET = HERE.parent / "assets" / "nvim-agent.lua"
 # ponytail: the video's budget. Every line of global memory rides in every session's system prompt.
 MEMORY_LINE_BUDGET = 30
 # ponytail: no source for this one; a project CLAUDE.md past ~200 lines is usually holding skill material.
@@ -199,6 +201,11 @@ def doctor(project=None, platform=None):
         "" if chan in BELL_CHANNELS else "/config → Notifications → terminal bell, so tmux can flag the session that is waiting")
     nvim = tool_version("nvim")
     add(1, "neovim", "ok" if nvim else "todo", nvim or "not installed", "" if nvim else "install Neovim (see references/terminal.md)")
+    if nvim:
+        reload = nvim_has_reload()
+        add(1, "Neovim reloads agent edits", "ok" if reload else "todo",
+            "checktime set up" if reload else "open files go stale when an agent edits them",
+            "" if reload else "workstation.py nvim-conf --apply")
 
     # Phase 2: memory
     lines, files = memory_lines(cdir / "CLAUDE.md")
@@ -423,6 +430,7 @@ def starter_conf(asset, targets, apply, next_step):
         return 1, f"{existing[0]} already exists; compare it with {asset} and merge by hand. Not overwriting."
     if not apply:
         return 0, f"dry run: would write {targets[0]} from {asset} (re-run with --apply)\n\n{asset.read_text()}"
+    targets[0].parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(asset, targets[0])
     return 0, f"wrote {targets[0]}. {next_step}"
 
@@ -438,8 +446,30 @@ def wezterm_conf(apply):
                         "and confirm tmux list-clients -t main shows it")
 
 
+def nvim_dir():
+    base = os.environ.get("XDG_CONFIG_HOME") or str(home() / ".config")
+    return Path(base) / (os.environ.get("NVIM_APPNAME") or "nvim")
+
+
+def nvim_has_reload():
+    """True when the Neovim config already re-reads files changed on disk (checktime)."""
+    d = nvim_dir()
+    return d.is_dir() and any("checktime" in f.read_text(errors="replace")
+                              for f in d.rglob("*.lua") if f.is_file())
+
+
+def nvim_conf(apply):
+    target = nvim_dir() / "plugin" / "agent-review.lua"
+    if not target.exists() and nvim_has_reload():
+        return 0, (f"{nvim_dir()} already reloads changed files (checktime found); nothing to add. "
+                   f"For diffview, see references/terminal.md §4.")
+    return starter_conf(NVIM_ASSET, [nvim_dir() / "plugin" / "agent-review.lua"], apply,
+                        "Restart Neovim. Check: :DiffviewOpen exists (vim.pack configs), and a file "
+                        "an agent edits reloads when you switch to the Neovim pane. Remove: delete the file.")
+
+
 def selfcheck():
-    saved = {k: os.environ.get(k) for k in ("HOME", "CLAUDE_CONFIG_DIR", "TMUX", "PATH", "CODEX_HOME")}
+    saved = {k: os.environ.get(k) for k in ("HOME", "CLAUDE_CONFIG_DIR", "TMUX", "PATH", "CODEX_HOME", "XDG_CONFIG_HOME", "NVIM_APPNAME")}
     with tempfile.TemporaryDirectory() as tmp:
         try:
             h = Path(tmp)
@@ -514,6 +544,16 @@ def selfcheck():
             assert wezterm_conf(False)[0] == 0 and not (h / ".wezterm.lua").exists()
             assert wezterm_conf(True)[0] == 0 and (h / ".wezterm.lua").read_text() == WEZTERM_ASSET.read_text()
             assert wezterm_conf(True)[0] == 1
+            os.environ.pop("XDG_CONFIG_HOME", None)
+            os.environ.pop("NVIM_APPNAME", None)
+            drop = h / ".config/nvim/plugin/agent-review.lua"
+            assert not nvim_has_reload()
+            assert nvim_conf(False)[0] == 0 and not drop.exists()
+            assert nvim_conf(True)[0] == 0 and drop.read_text() == NVIM_ASSET.read_text() and nvim_has_reload()
+            assert nvim_conf(True)[0] == 1
+            drop.unlink()
+            (h / ".config/nvim/init.lua").write_text("vim.cmd 'checktime'\n")
+            assert "nothing to add" in nvim_conf(True)[1] and not drop.exists()
             assert detect_platform("Linux version 5.15 microsoft-standard-WSL2", "linux") == "wsl"
             assert detect_platform("Linux version 6.8 generic", "linux") == "linux"
             assert detect_platform("", "darwin") == "macos"
@@ -547,6 +587,8 @@ def main(argv=None):
     t.add_argument("--apply", action="store_true")
     w = sub.add_parser("wezterm-conf")
     w.add_argument("--apply", action="store_true")
+    n = sub.add_parser("nvim-conf")
+    n.add_argument("--apply", action="store_true")
     a = ap.parse_args(argv)
     if a.selfcheck:
         return selfcheck()
@@ -564,6 +606,8 @@ def main(argv=None):
         code, msg = tmux_conf(a.apply)
     elif a.cmd == "wezterm-conf":
         code, msg = wezterm_conf(a.apply)
+    elif a.cmd == "nvim-conf":
+        code, msg = nvim_conf(a.apply)
     else:
         ap.print_help()
         return 2
