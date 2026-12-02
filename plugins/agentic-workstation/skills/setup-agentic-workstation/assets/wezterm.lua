@@ -14,7 +14,13 @@ config.audible_bell = 'Disabled'           -- tmux flags the waiting window inst
 local shell = os.getenv('SHELL') or '/bin/sh'
 config.default_prog = { shell, '-l', '-c', 'tmux new-session -A -s main' }
 
--- WSL: WezTerm runs on Windows; uncomment and use the distro name from `wsl -l`.
+-- WSL: WezTerm runs on Windows (this file goes in %UserProfile%). default_prog above only covers the
+-- local domain; WSL domains carry their own default_prog, so tmux is set there. Uncomment, and use
+-- the distro name from `wsl -l`:
+-- config.wsl_domains = wezterm.default_wsl_domains()
+-- for _, d in ipairs(config.wsl_domains) do
+--   d.default_prog = { 'bash', '-lc', 'tmux new-session -A -s main' }
+-- end
 -- config.default_domain = 'WSL:Ubuntu'
 
 return config

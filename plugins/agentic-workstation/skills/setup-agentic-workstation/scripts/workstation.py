@@ -317,15 +317,20 @@ def passive_plugins():
 CALL_RE = re.compile(r'"name":"mcp__([^"]+?)__|"(?:skill|subagent_type)":"([^":"]+):|<command-name>/([^:<\s]+):')
 
 
-def usage(days=45):
-    """Count calls per enabled plugin and per user-level MCP server across recent transcripts."""
+def usage(days=45, project=None):
+    """Count calls per enabled plugin and per user-level MCP server across recent transcripts.
+    With project, only that repo's sessions (and its worktrees') are counted."""
     cdir = config_dir()
+    only = re.sub(r"[^A-Za-z0-9]", "-", str(Path(project).expanduser().resolve())) if project else None
     enabled = sorted(k for k, v in (read_json(cdir / "settings.json").get("enabledPlugins") or {}).items() if v)
     by_name = {k.split("@")[0]: k for k in enabled}
     servers = sorted(read_json(claude_json()).get("mcpServers") or {})
     calls = {k: collections.Counter() for k in enabled + [f"mcp:{s}" for s in servers]}
     cut, scanned = time.time() - days * 86400, 0
     for f in (cdir / "projects").glob("**/*.jsonl"):
+        slug = f.relative_to(cdir / "projects").parts[0]
+        if only and not slug.startswith(only):
+            continue
         try:
             if f.stat().st_mtime < cut:
                 continue
@@ -333,7 +338,6 @@ def usage(days=45):
         except OSError:
             continue
         scanned += 1
-        slug = f.relative_to(cdir / "projects").parts[0]
         proj = re.sub(r"^-(Users|home)-[^-]+-(projects-)?", "", slug) or slug
         for m in CALL_RE.finditer(text):
             mcp, plugin = m.group(1), m.group(2) or m.group(3)
@@ -504,6 +508,8 @@ def selfcheck():
                                           'escaped mention: \\"skill\\":\\"bar:x\\"\n')
             u = {r["name"]: r for r in usage(45)["rows"]}
             assert u["foo@m"]["calls"] == 3 and u["foo@m"]["projects"] == {"app": 3}, u["foo@m"]
+            assert usage(45, "/Users/me/projects/app")["rows"] and \
+                all(r["calls"] == 0 for r in usage(45, "/Users/me/projects/other")["rows"])
             assert u["bar@m"]["calls"] == 0 and u["bar@m"]["verdict"].startswith("unused")
             assert u["mcp:github"]["calls"] == 1 and u["mcp:idle-lsp"]["calls"] == 0
             assert "off@m" not in u
@@ -577,6 +583,7 @@ def main(argv=None):
     d.add_argument("--json", action="store_true")
     us = sub.add_parser("usage")
     us.add_argument("--days", type=int, default=45)
+    us.add_argument("--project", help="count only this repo's sessions (and its worktrees')")
     us.add_argument("--json", action="store_true")
     l = sub.add_parser("link-agents-md")
     g = l.add_mutually_exclusive_group(required=True)
@@ -597,7 +604,7 @@ def main(argv=None):
         print(json.dumps(items, indent=2) if a.json else render(items))
         return 0
     if a.cmd == "usage":
-        u = usage(a.days)
+        u = usage(a.days, a.project)
         print(json.dumps(u, indent=2) if a.json else render_usage(u))
         return 0
     if a.cmd == "link-agents-md":

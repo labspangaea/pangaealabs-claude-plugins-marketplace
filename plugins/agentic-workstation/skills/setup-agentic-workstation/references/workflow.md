@@ -86,7 +86,7 @@ Built-in first. The video's own tools are listed in the last column as an **opt-
 | Plan you can point at | plan mode; ask for the plan as an HTML page or Artifact | `lavish-axi` |
 | Validate before a human looks | adversarial review in a **fresh context** (a subagent or `/code-review` if installed), E2E test that saves evidence (screenshot, log), lint, then PR | `no-mistakes` |
 | Long unattended run with a hard cap | `/loop` or a script around `claude -p` with an iteration limit; always cap iterations or spend | `gnhf` |
-| Parallel sessions | `claude -w <name> -n <name> --tmux`: a git worktree plus a tmux session per agent. On iTerm2 use `--tmux=classic`, or iTerm2 opens native panes and your tmux config (bell highlight, status bar) does not apply. Git-ignore `.claude/worktrees/`; clean up with `git worktree list` / `remove`. Plain `git worktree add` works with any agent. | `treehouse` |
+| Parallel sessions | `claude -w <name> -n <name> --tmux`: a git worktree plus a tmux session per agent. On iTerm2 use `--tmux=classic`, or iTerm2 opens native panes and your tmux config (bell highlight, status bar) does not apply. Git-ignore `.claude/worktrees/`; clean up with `git worktree list` / `remove`. Plain `git worktree add` works with any agent. For a product split across repos, a session per module and a window per feature instead (`terminal.md` §5). | `treehouse` |
 | One agent coordinating many | subagents / a workflow that fans out tasks, each in its own worktree | `firstmate` |
 | Token-cheap GitHub ops | `gh` | `gh-axi` |
 

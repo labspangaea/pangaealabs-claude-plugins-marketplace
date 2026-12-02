@@ -1,21 +1,16 @@
 ---
 name: setup-agentic-workstation
 description: >
-  Set up a developer's local machine to get the most out of Claude Code and other coding agents,
-  following a principal engineer's agentic workflow: terminal-first (WezTerm, tmux, Neovim), one
-  shared memory file (CLAUDE.md symlinked to AGENTS.md, global memory kept to ~30 lines with the
-  two rules that matter), skills instead of bloated memory, fewer globally enabled plugins, voice
-  input, CLIs over MCP servers, and a plan → agent-alone → validate loop with parallel sessions in
-  git worktrees. Audits first with a read-only doctor script and a scan of which plugins and MCP
-  servers your sessions actually call, then fixes one phase at a time with consent and a progress
-  board. Use whenever someone wants to set up, tune or audit their local environment / workstation /
-  dev setup for AI agents or Claude Code, onboard an engineer (including a senior engineer, or a
-  Windows laptop on WSL) to agentic coding, run several Claude Code sessions in parallel, set up
-  tmux for agents, asks whether their CLAUDE.md is too big, whether to use AGENTS.md, why sessions
-  feel slow or expensive from too many plugins or MCP servers, or mentions Kun Chen's video or tools
-  (gnhf, treehouse, firstmate, no-mistakes). Do NOT use for running two Claude subscriptions on one
-  machine (setup-claude-profiles), for editing a single hook or permission (update-config), or for
-  setting up a specific project's app stack (database, env files) to run locally.
+  Set up a developer's machine for Claude Code and other coding agents, following a principal
+  engineer's agentic workflow: WezTerm + tmux + Neovim, one small shared memory file (CLAUDE.md /
+  AGENTS.md, ~30 lines), skills instead of bloated memory, fewer global plugins, CLIs over MCP, and
+  parallel sessions in git worktrees. Audits read-only first (doctor script, scan of which plugins
+  and MCP servers sessions actually call), then fixes one phase at a time with consent and a
+  progress board. Use when someone wants to set up, tune or audit their workstation for agents,
+  onboard an engineer (incl. WSL) to agentic coding, run several Claude Code sessions in parallel,
+  set up WezTerm / tmux / Neovim to work beside agents, asks if CLAUDE.md is too big, or why
+  sessions are slow or expensive, or mentions Kun Chen's video or tools (gnhf, no-mistakes). Not for
+  two Claude subscriptions on one machine, a single hook or permission, or a project's app stack.
 ---
 
 # setup-agentic-workstation
@@ -54,15 +49,17 @@ Bundled files (paths relative to this skill's directory):
 python3 <skill-dir>/scripts/workstation.py doctor --project "$PWD"
 ```
 
-It reports, by phase: platform hazards (WSL repos under `/mnt/c`); tmux, its config, whether it
-flags a waiting agent, Claude Code's notification channel, Neovim; global memory size including
+It reports, by phase: platform hazards (WSL repos under `/mnt/c`); WezTerm and its config; tmux
+(warns below 3.3), its config, whether it flags a waiting agent; Claude Code's notification channel;
+Neovim and whether it reloads files an agent edits; global memory size including
 `@imports`, the two global rules, whether each *installed* other agent CLI reads Claude's memory,
 project `CLAUDE.md` size; globally enabled plugins, user skills, default model and effort; voice
 app (macOS); MCP servers, and any that duplicate an installed `gh` / `glab`; git; worktrees and
 whether `.claude/worktrees/` is git-ignored; whether the opt-in tools are on PATH. `--json` gives
 the same data.
 
-When the question is about cost, speed, or which plugins to keep, also run `workstation.py usage`.
+When the question is about cost, speed, or which plugins to keep, also run `workstation.py usage`
+(add `--project "$PWD"` to count only this repo's sessions).
 Its numbers are evidence, not orders: a plugin that only supplies files other plugins read (a rule
 library, say) shows zero calls and is still needed. Ask when unsure.
 
@@ -77,8 +74,8 @@ outside the script's list.
 
 Give the user a short summary: what is already in place, what is missing, and anything flagged `!`.
 Then ask which phases to work on (multi-select), recommending the cheap high-value ones first:
-memory (phase 2), what loads every session (3), tmux (1). Skip phases the doctor already shows as
-done.
+memory (phase 2), what loads every session (3), the terminal (1). Skip phases the doctor already
+shows as done.
 
 Then show a **progress board**, and show it again after every phase finishes, so the user always
 knows where the run is:
@@ -104,16 +101,21 @@ config), then show the result and the updated board. Keep all backups for the ru
 installs and edits to the user's own dotfiles as theirs to approve; a yes to one phase is not a yes
 to the next.
 
-- **Phase 1, terminal:** all three tools are part of the phase: WezTerm, tmux, Neovim. Install
-  each via the platform package manager (`references/terminal.md` §2; WezTerm's per-OS methods
-  and its starter `~/.wezterm.lua` are there too). Verify each install before moving on: the
-  version runs (tmux 3.3+, or the starter config fails), and for WezTerm that the config is valid and the app opens into tmux. Run
-  `workstation.py wezterm-conf` and `workstation.py tmux-conf` to preview the starter configs,
-  then `--apply` each only if no config of that kind exists. If one exists, propose the missing lines as an addition, backing the file up
-  first. The user can keep their old terminal installed; agents run in WezTerm.
-  For Neovim, run `workstation.py nvim-conf` (reload agent edits + diffview as a drop-in file,
-  `references/terminal.md` §4) and offer
-  getting the config into the user's own git repo with the lockfile tracked.
+- **Phase 1, terminal:** WezTerm, tmux and Neovim are all part of it; each one has a job (the
+  window, sessions that outlive it, reading what the agent changed). Install from the platform
+  package manager (`references/terminal.md` §2) and verify each before moving on, because a config
+  applied to the wrong or too-old binary fails in confusing ways:
+  - **WezTerm:** the version runs; `wezterm-conf` writes the starter `~/.wezterm.lua`; the config
+    validates and the app opens into tmux. The user can keep their old terminal installed.
+  - **tmux:** 3.3 or newer (the starter config uses options older tmux rejects); `tmux-conf`.
+  - **Neovim:** `nvim-conf` adds a drop-in that reloads agent edits and adds diffview
+    (`references/terminal.md` §4); offer getting the config into the user's own git repo with the
+    lockfile tracked.
+
+  The three fixers preview by default; `--apply` each only when no config of that kind exists. When
+  one exists, show which starter lines it lacks and offer to add those after a backup. Then teach
+  the first-day keys and, for products split across several repos, the layout in
+  `references/terminal.md` §5.
 - **Phase 2, memory:** offer the two global rules verbatim from `references/workflow.md` §1. If
   global memory is over budget, name the conditional sections and propose moving them, word for
   word, into a user skill, leaving a one-line pointer in `CLAUDE.md` ("before X, load the Y skill")
@@ -153,5 +155,11 @@ where the backups are.
   is set). Never edit account fields in either file.
 - **Global memory imports count.** A 1-line `CLAUDE.md` that `@imports` a 60-line file costs 61
   lines in every session.
+- **A tmux upgrade does nothing until the server restarts.** The running server keeps the old
+  binary until every session is closed; warn before suggesting `tmux kill-server`, which stops any
+  agent running in it.
+- **A window named `[tmux]` is not tmux inside tmux.** It is the default name of a window whose pane
+  is showing a tmux list or scroll mode. Check `tmux list-panes -a -F '#{pane_current_command}'`
+  before telling the user something is nested.
 - **Popular skills and plugins are not vetted.** Installing one can run arbitrary commands with the
   user's credentials. Recommend nothing from the internet on star count alone.
