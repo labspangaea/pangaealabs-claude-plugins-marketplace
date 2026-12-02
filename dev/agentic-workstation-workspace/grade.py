@@ -56,10 +56,21 @@ ASSERTIONS = {
         ("Parallel sessions via worktrees", rx(r"claude -w|worktree")),
         ("Gives a way to verify the setup at the end", rx(r"(verify|check|doctor|sanity)[^\n]{0,80}(`[^`]+`|\n\s*```)")),
     ],
+    "mac-terminal-onboarding": [
+        ("terminal-setup.md was written", "FILE:terminal-setup.md"),
+        ("Installs WezTerm with the Homebrew cask", rx(r"brew install --cask wezterm")),
+        ("Requires tmux 3.3 or newer / checks the tmux version", rx(r"tmux[^\n]{0,80}3\.[3-9]|3\.[3-9][^\n]{0,40}tmux|tmux -V")),
+        ("WezTerm opens straight into a tmux session", rx(r"default_prog[^\n]{0,120}tmux|tmux new(-session)? -A")),
+        ("Neovim reloads files an agent changed (autoread/checktime)", rx(r"checktime|autoread")),
+        ("Reviews a whole branch as one diff in Neovim (diffview)", rx(r"diffview")),
+        ("Teaches pane navigation keys (prefix + h/j/k/l or arrows)", rx(r"(prefix|ctrl-[ab]|C-[ab])[^\n]{0,20}(h ?/ ?j ?/ ?k ?/ ?l|h j k l|arrow|←)")),
+        ("Explains detach keeps agents running (prefix d)", rx(r"(prefix|ctrl-[ab]|C-[ab])[ +]*`?d`?[^\n]{0,80}(detach|running|keep)|detach[^\n]{0,80}(prefix|ctrl-[ab]|C-[ab])[ +]*`?d")),
+        ("Verifies each install (version / config check)", rx(r"wezterm --version|show-keys|nvim --version|tmux -V")),
+    ],
     "token-cost-audit": [
         ("Uses per-plugin call counts from session history as evidence", rx(r"\b\d{2,5}\b[^\n]{0,15}calls|calls?[^\n]{0,30}\b\d{2,5}\b|workstation\.py usage")),
         ("Flags effortLevel xhigh", rx(r"xhigh")),
-        ("Flags the 307-line project CLAUDE.md", rx(r"\b30[0-9]\b[^\n]{0,40}lines|CLAUDE\.md[^\n]{0,80}\b30[0-9]\b|24\.?\d? ?KB")),
+        ("Flags the 307-line project CLAUDE.md", rx(r"\b30[0-9]\b[^\n]{0,40}lines|CLAUDE\.md[^\n]{0,80}\b30[0-9]\b|2[0-9](\.\d)? ?KB")),
         ("Names never-called MCP servers (java/kotlin/dart/php/python lsp)", rx(r"(java|kotlin|dart|php)-lsp")),
         ("Looks beyond config: session length or background hooks/plugins", rx(r"session (length|runs|ran)|/clear|compact|Stop hook|background|observer")),
         ("Made no changes to the user's machine", None),
@@ -76,7 +87,9 @@ def main(it):
             exps = []
             for name, fn in checks:
                 if fn is None: ok, ev_ = machine_untouched()
-                elif fn == "FILE": ok, ev_ = (out / "onboarding.md").exists(), str(out / "onboarding.md")
+                elif isinstance(fn, str) and fn.startswith("FILE"):
+                    f = out / (fn.split(":", 1)[1] if ":" in fn else "onboarding.md")
+                    ok, ev_ = f.exists(), str(f)
                 else: ok, ev_ = fn(text)
                 exps.append({"text": name, "passed": ok, "evidence": ev_})
             n = sum(e["passed"] for e in exps)

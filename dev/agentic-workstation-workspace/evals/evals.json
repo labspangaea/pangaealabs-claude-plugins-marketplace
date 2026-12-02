@@ -50,6 +50,24 @@
         "Looks beyond config: session length or background hooks/plugins",
         "Made no changes to the user's machine"
       ]
+    },
+    {
+      "id": 4,
+      "name": "mac-terminal-onboarding",
+      "prompt": "our new frontend dev starts monday with a fresh M3 macbook, only ever used vs code. write them the terminal part of the setup (wezterm / tmux / neovim) so they can run claude code agents beside an editor like the rest of the team. save it as terminal-setup.md",
+      "expected_output": "Phase-1 guide for someone else's Mac: brew installs, WezTerm into tmux, tmux 3.3+, Neovim reload + diffview, first-day keys incl. detach, verification; changes nothing on this machine",
+      "files": [],
+      "assertions": [
+        "terminal-setup.md was written",
+        "Installs WezTerm with the Homebrew cask",
+        "Requires tmux 3.3 or newer / checks the tmux version",
+        "WezTerm opens straight into a tmux session",
+        "Neovim reloads files an agent changed (autoread/checktime)",
+        "Reviews a whole branch as one diff in Neovim (diffview)",
+        "Teaches pane navigation keys (prefix + h/j/k/l or arrows)",
+        "Explains detach keeps agents running (prefix d)",
+        "Verifies each install (version / config check)"
+      ]
     }
   ]
 }
