@@ -12,7 +12,7 @@ servers, and a plan → agent-alone → validate loop with parallel sessions in 
 Then ask Claude something like *"set up my machine for agentic coding"* or *"write an onboarding
 checklist for our new engineer on WSL"*.
 
-One skill, one stdlib Python script, starter tmux and WezTerm configs.
+One skill, one stdlib Python script, starter tmux and WezTerm configs, a Neovim drop-in.
 
 ## What it does
 
@@ -21,7 +21,7 @@ One skill, one stdlib Python script, starter tmux and WezTerm configs.
    | Phase | Checks |
    |---|---|
    | 0 Platform | macOS / Linux / WSL; WSL repos or home on `/mnt/c` |
-   | 1 Terminal-first | WezTerm, tmux + config, Claude Code's notification channel, Neovim |
+   | 1 Terminal-first | WezTerm, tmux + config, Claude Code's notification channel, Neovim and whether it reloads files an agent edits |
    | 2 Memory | global `CLAUDE.md` lines **including `@imports`** vs a ~30-line budget; the two global rules; whether each installed Codex / OpenCode / Gemini CLI reads Claude's memory |
    | 3 What loads every session | globally enabled plugins, user skills, default model / effort, project `CLAUDE.md` size |
    | 4 Voice | local dictation app (macOS) |
@@ -36,7 +36,8 @@ One skill, one stdlib Python script, starter tmux and WezTerm configs.
    and refuse to overwrite: `link-agents-md` (points each installed agent CLI's memory file —
    `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md`, `~/.gemini/GEMINI.md` — or a repo's
    `AGENTS.md` at `CLAUDE.md`, so every agent shares one memory), `tmux-conf` and `wezterm-conf`
-   (write the starter `~/.tmux.conf` / `~/.wezterm.lua` only if none exists). Package installs, settings edits and memory edits are done
+   (write the starter `~/.tmux.conf` / `~/.wezterm.lua` only if none exists), and `nvim-conf` (drops
+   `plugin/agent-review.lua` into the Neovim config: reload agent edits, diffview). Package installs, settings edits and memory edits are done
    by Claude after an explicit yes.
 
 3. **Built-in first.** The loop and parallel work are taught with what Claude Code and git already
@@ -53,5 +54,6 @@ python3 $S usage --days 45                          # which plugins / MCP server
 python3 $S link-agents-md --project "$PWD"          # dry run; add --apply to link
 python3 $S tmux-conf                                # preview; add --apply to write
 python3 $S wezterm-conf                             # preview; add --apply to write
+python3 $S nvim-conf                                # preview; add --apply to add the drop-in
 python3 $S --selfcheck                              # runs against a temporary HOME
 ```

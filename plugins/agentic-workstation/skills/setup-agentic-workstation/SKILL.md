@@ -28,9 +28,10 @@ Bundled files (paths relative to this skill's directory):
 
 - `scripts/workstation.py`: `doctor` (read-only audit), `usage` (read-only: which plugins and MCP
   servers your sessions actually called, per project, from the last 45 days of transcripts),
-  `link-agents-md`, `tmux-conf`, `wezterm-conf`. The fixers are dry runs unless given `--apply`,
+  `link-agents-md`, `tmux-conf`, `wezterm-conf`, `nvim-conf`. The fixers are dry runs unless given `--apply`,
   and refuse to overwrite. Stdlib Python 3.
-- `assets/tmux.conf`, `assets/wezterm.lua`: starter tmux and WezTerm configs.
+- `assets/tmux.conf`, `assets/wezterm.lua`, `assets/nvim-agent.lua`: starter tmux and WezTerm
+  configs, and a Neovim drop-in (reload agent edits, diffview).
 - `references/terminal.md`: phase 1 (WezTerm, tmux, Neovim), install commands per platform.
 - `references/workflow.md`: phases 2–9 (memory, skills, voice, CLI over MCP, the loop, parallel
   work, the opt-in third-party tools).
@@ -110,7 +111,8 @@ to the next.
   `workstation.py wezterm-conf` and `workstation.py tmux-conf` to preview the starter configs,
   then `--apply` each only if no config of that kind exists. If one exists, propose the missing lines as an addition, backing the file up
   first. The user can keep their old terminal installed; agents run in WezTerm.
-  For Neovim, offer the reload-on-change setting and diffview (`references/terminal.md` §4), and
+  For Neovim, run `workstation.py nvim-conf` (reload agent edits + diffview as a drop-in file,
+  `references/terminal.md` §4) and offer
   getting the config into the user's own git repo with the lockfile tracked.
 - **Phase 2, memory:** offer the two global rules verbatim from `references/workflow.md` §1. If
   global memory is over budget, name the conditional sections and propose moving them, word for
