@@ -1,9 +1,9 @@
 # Pangaea Labs — Claude Code Plugins Marketplace
 
 A [Claude Code](https://claude.com/claude-code) plugin marketplace by
-**[Pangaea Digital Labs](https://www.pangaea.id/)** — **6 plugins, 15 skills, 3 subagents** across
+**[Pangaea Digital Labs](https://www.pangaea.id/)** — **7 plugins, 16 skills, 3 subagents** across
 document production, QA test design, graphic-design review, backend service scaffolding, and
-Claude Code multi-account setup.
+Claude Code multi-account and agentic-workstation setup.
 Add the marketplace once, then install whichever you need.
 
 ## Add the marketplace
@@ -32,8 +32,9 @@ See **[docs/install.md](docs/install.md)** for the cross-agent flow, flags, and 
 | **[`go-scaffolder`](#go-scaffolder--scaffold-production-ready-go-services)** | production-ready Go services, hexagonal, 5 HTTP frameworks | 5 | Go 1.26+ · `go-lsp` MCP |
 | **[`elysia-scaffolder`](#elysia-scaffolder--scaffold-production-ready-elysiajsbun-services)** | the ElysiaJS/Bun counterpart, wired to `@labspangaea/ts-lib` | 5 | Bun 1.1+ · `ts-lsp` MCP |
 | **[`claude-profiles`](#claude-profiles--two-claude-subscriptions-one-machine-one-config)** | two Claude subscriptions on one machine, sharing one config | 1 | python3 |
+| **[`agentic-workstation`](#agentic-workstation--a-local-machine-built-for-directing-coding-agents)** | audit + phase-by-phase setup of a dev machine for agentic coding (tmux, memory, plugins, worktrees) | 1 | python3 |
 
-Each is independent — install one or all six. The `npx` installer warns about a missing toolchain
+Each is independent — install one or all seven. The `npx` installer warns about a missing toolchain
 but never blocks; only the scaffolders hard-require theirs.
 
 ### `docsmith` — markdown → professional, on-brand PDFs
@@ -129,6 +130,22 @@ where a config directory on the Windows drive silently breaks symlinks and file 
 ```
 
 ▸ **The sharing matrix, the WSL notes & the traps that look like success → [claude-profiles README](plugins/claude-profiles/README.md)**
+
+### `agentic-workstation` — a local machine built for directing coding agents
+
+Sets up a dev machine around Kun Chen's *L8 Principal's Agentic Engineering Workflow*:
+terminal-first (tmux, Neovim), one small memory file shared by every agent (`CLAUDE.md` ↔
+`AGENTS.md`, ~30 lines global), skills instead of bloated memory, fewer globally loaded plugins,
+CLIs over duplicate MCP servers, and parallel sessions in git worktrees. A read-only doctor audits
+first; fixes then go one phase at a time with consent, and the two fixers are dry-run-first and
+never overwrite. Built-in tools first; the video's own tools are opt-in. Also writes an onboarding
+checklist for someone else's machine. macOS, Linux and WSL.
+
+```bash
+/plugin install agentic-workstation@pangaealabs-claude-plugins-marketplace
+```
+
+▸ **The phases, what the doctor checks & running the script yourself → [agentic-workstation README](plugins/agentic-workstation/README.md)**
 
 ---
 

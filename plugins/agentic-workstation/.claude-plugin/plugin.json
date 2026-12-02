@@ -1,0 +1,8 @@
+{
+    "name": "agentic-workstation",
+    "description": "Set up a local machine for agentic engineering with Claude Code, following a principal engineer's workflow (Kun Chen, \"L8 Principal's Agentic Engineering Workflow\"). The setup-agentic-workstation skill audits first with a read-only doctor that reports by phase — tmux / Neovim / terminal, global memory size counted through @imports against a ~30-line budget, the two global rules worth having, CLAUDE.md↔AGENTS.md links so every agent harness shares one memory file, how many plugins load into every session, MCP servers that duplicate an installed CLI (gh, glab), WSL repos stranded on /mnt/c — then fixes one phase at a time with consent: a dry-run-first AGENTS.md linker and a starter tmux config that refuse to overwrite anything. A read-only usage scan counts, per project, which plugins and MCP servers 45 days of sessions actually called, so plugin scope is decided from evidence, and a progress board tracks the phases. Teaches the plan → agent-alone → validate loop and parallel sessions in git worktrees with built-in tools first; the video's own tools (gnhf, treehouse, firstmate, no-mistakes) are an opt-in extra installed only after reading their repos. Also writes a phase-by-phase onboarding checklist for someone else's machine. macOS, Linux and WSL. Needs python3.",
+    "version": "0.1.0",
+    "author": {
+        "name": "Pangaea Labs"
+    }
+}
