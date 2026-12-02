@@ -1,11 +1,12 @@
 # CLAUDE.md — pangaealabs-claude-plugins-marketplace
 
 Maintainer/agent guidance for this repo. This is a **Claude Code plugin marketplace**
-by Pangaea Labs. Today it ships six plugins: **`docsmith`** (markdown → on-brand PDFs),
+by Pangaea Labs. Today it ships seven plugins: **`docsmith`** (markdown → on-brand PDFs),
 **`testcraft`** (user flows → test-case suite + offline HTML console), **`dkv`**
 (graphic-design fundamentals → design critique + direction), the two scaffolders
 **`go-scaffolder`** / **`elysia-scaffolder`**, and **`claude-profiles`** (two Claude
-subscriptions on one machine, sharing one config).
+subscriptions on one machine, sharing one config), and **`agentic-workstation`** (audit +
+phase-by-phase setup of a dev machine for agentic coding).
 
 ## Layout
 
@@ -32,6 +33,7 @@ subscriptions on one machine, sharing one config).
 | `plugins/claude-profiles/` | sixth plugin — **multi-subscription setup + session hand-off**; three skills, no assets/agents |
 | `plugins/claude-profiles/skills/{publish-session,consume-session}/` | the session hand-off pair — `publish_session.py` (nonce-grep → copy to `~/claude-profiles/shared-conversation/`) and `consume_session.py` (`list`/`digest`/`resume`/`delete`). Tested by `dev/claude-profiles-workspace/test_session_share.py`. |
 | `plugins/claude-profiles/skills/setup-claude-profiles/scripts/` | `profiles_doctor.py` (read-only report + `--selfcheck`), `link_shared_config.py` (dry-run-first symlink sharing, reversible), `sync_mcp.py` (mirrors `mcpServers`), `shell_wrapper.py` (registers the per-profile launcher in `~/.zshrc`/`~/.bashrc`). Shared helpers in `_profiles.py`. |
+| `plugins/agentic-workstation/` | seventh plugin — **agentic workstation setup**; one skill, one stdlib script (`workstation.py`: read-only `doctor`, dry-run-first `link-agents-md` / `tmux-conf` / `wezterm-conf` / `nvim-conf`, `--selfcheck` on a temp HOME) + `assets/tmux.conf`, `assets/wezterm.lua`, `assets/nvim-agent.lua` (Neovim drop-in for `plugin/`). Phase 1 is WezTerm + tmux + Neovim, all required. Built-in tools first; Kun Chen's tools are opt-in only. |
 | `dev/claude-profiles-workspace/test_*.py` / `test_*.mjs` | the test suite — `python3 -m unittest discover -s dev/claude-profiles-workspace -p 'test_*.py'` (67 unit tests) and `node dev/claude-profiles-workspace/test_wizard.mjs /tmp/wiz` (installer wizard, end to end). Both run against a temporary HOME and assert the real profiles are untouched. |
 | `dev/` | **dev/eval workspaces — NOT shipped** (moved out of `plugins/` on purpose) |
 | `dev/docsmith-workspace/trigger-evals.json` | the skill-triggering eval set (20 queries) |
