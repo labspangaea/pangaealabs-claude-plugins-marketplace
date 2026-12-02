@@ -137,7 +137,57 @@ bar and bell highlight don't apply; use `claude -w <name> --tmux=classic` to get
 setup. iTerm2's own notifications only reach through tmux with `allow-passthrough on` (in the
 starter config).
 
-## 4. First-day keys to teach
+## 4. Neovim beside the agent
+
+Neovim's job in this workflow is reading what the agent changed. Two settings make that work; offer
+them after the install, show the lines, back up `init.lua`, and add them on a yes.
+
+**Reload files the agent changed.** Without this, a file open in Neovim stays stale after the agent
+edits it. `FocusGained` fires when the user switches to the Neovim pane (tmux needs
+`focus-events on`, which the starter config sets):
+
+```lua
+vim.o.autoread = true
+vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'CursorHold' }, {
+  desc = 'Reload files changed outside Neovim',
+  group = vim.api.nvim_create_augroup('agent-reload', { clear = true }),
+  callback = function()
+    if vim.fn.mode() ~= 'c' and vim.fn.getcmdwintype() == '' then vim.cmd 'checktime' end
+  end,
+})
+```
+
+Testing it: `:checktime` run from an autocommand is postponed until Neovim next waits for input
+(`:help :checktime`), so a headless script that reads the buffer straight after firing the event
+sees the old text and looks like a failure. Test against a running instance instead
+(`nvim --listen <sock>`, change the file, `nvim --server <sock> --remote-expr 'execute("doautocmd
+FocusGained")'`, then read `getline(1)`).
+
+**Review a branch as one diff, not file by file:** diffview.nvim
+(`github.com/sindrets/diffview.nvim`), added with the config's plugin manager
+(`vim.pack.add { 'https://github.com/sindrets/diffview.nvim' }` on Neovim 0.12's built-in manager,
+a `{ 'sindrets/diffview.nvim' }` spec on lazy.nvim / LazyVim).
+
+| Review step | Command |
+|---|---|
+| the agent's uncommitted changes | `:DiffviewOpen` |
+| everything the branch changed | `:DiffviewOpen origin/main...HEAD` |
+| next / previous change in a file | `]c` / `[c` |
+| back to normal | `:DiffviewClose` |
+
+Read in Neovim, tell the agent what to change; editing a file the agent is editing at the same time
+means one of you overwrites the other.
+
+**Keep the config in the user's own git repo.** A config cloned from kickstart.nvim or the LazyVim
+starter still has the template as `origin`. Point `origin` at a repo of the user's own (private to
+start), keep the template as `upstream` for updates, and **track the plugin lockfile**
+(`nvim-pack-lock.json` for `vim.pack`, `lazy-lock.json` for lazy.nvim) so a bad plugin update can be
+rolled back. kickstart.nvim's `.gitignore` ignores `nvim-pack-lock.json`, and says to un-ignore it in
+a personal copy. Before the first push: the template clone is often shallow (`git fetch
+--unshallow <template-url>`, or GitHub rejects the push), and scan the files for tokens and internal
+hostnames.
+
+## 5. First-day keys to teach
 
 | Do | Keys (starter config) |
 |---|---|

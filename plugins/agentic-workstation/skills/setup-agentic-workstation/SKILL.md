@@ -110,6 +110,8 @@ to the next.
   `workstation.py wezterm-conf` and `workstation.py tmux-conf` to preview the starter configs,
   then `--apply` each only if no config of that kind exists. If one exists, propose the missing lines as an addition, backing the file up
   first. The user can keep their old terminal installed; agents run in WezTerm.
+  For Neovim, offer the reload-on-change setting and diffview (`references/terminal.md` §4), and
+  getting the config into the user's own git repo with the lockfile tracked.
 - **Phase 2, memory:** offer the two global rules verbatim from `references/workflow.md` §1. If
   global memory is over budget, name the conditional sections and propose moving them, word for
   word, into a user skill, leaving a one-line pointer in `CLAUDE.md` ("before X, load the Y skill")
