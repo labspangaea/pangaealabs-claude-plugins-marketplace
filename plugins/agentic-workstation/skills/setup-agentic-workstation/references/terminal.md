@@ -31,9 +31,13 @@ commands for their platform.
   agent changed never needs the mouse or another app. Part of phase 1: install it even if the user
   keeps VS Code or JetBrains for bigger work. Verify with `nvim --version` (against the minimum in
   LazyVim's README) and `command -v nvim` (the package manager's copy, e.g. `/opt/homebrew/bin/nvim`).
-  With no config yet, point them at a distribution (kickstart.nvim or the LazyVim starter, cloned
-  into `~/.config/nvim` after backing up any existing one) rather than a hand-built config; learning
-  the keys is the real cost, and `vimtutor` is the place to start.
+  With no config yet, start from a distribution rather than a hand-built config: kickstart.nvim or
+  the LazyVim starter, or the reference config at [`nvim-config@ca74d86`](https://github.com/harryosmar/nvim-config/tree/ca74d86) (kickstart on 0.12
+  with everything in §4 already set up, plus Go / TypeScript / Python language servers and format on
+  save). For that one: back up any existing `~/.config/nvim`, then
+  `git clone https://github.com/harryosmar/nvim-config ~/.config/nvim && git -C ~/.config/nvim
+  checkout ca74d86 && ~/.config/nvim/install.sh`. Learning the keys is the real cost; `vimtutor` is
+  the place to start.
 
 ## 2. Install commands
 
@@ -159,11 +163,9 @@ edits it. It sets `autoread` and runs `:checktime` on `FocusGained`, `BufEnter` 
 the starter config sets). A buffer with unsaved edits is not overwritten: Neovim asks. To add the
 same thing to a config by hand, copy those lines from `assets/nvim-agent.lua`.
 
-Testing it: `:checktime` run from an autocommand is postponed until Neovim next waits for input
-(`:help :checktime`), so a headless script that reads the buffer straight after firing the event
-sees the old text and looks like a failure. Test against a running instance instead
-(`nvim --listen <sock>`, change the file, `nvim --server <sock> --remote-expr 'execute("doautocmd
-FocusGained")'`, then read `getline(1)`).
+Testing it: a headless script that reads the buffer straight after the event sees the old text
+(`:checktime` from an autocommand waits until Neovim next waits for input); test a running instance.
+The reference config's `CLAUDE.md` ([`nvim-config@ca74d86`](https://github.com/harryosmar/nvim-config/tree/ca74d86)) has the exact commands.
 
 **Review a branch as one diff, not file by file:** diffview.nvim
 (`github.com/sindrets/diffview.nvim`). The drop-in installs it with Neovim 0.12's built-in manager
@@ -181,14 +183,12 @@ and `nvim-conf` added nothing, add diffview the same way by hand.
 Read in Neovim, tell the agent what to change; editing a file the agent is editing at the same time
 means one of you overwrites the other.
 
-**Keep the config in the user's own git repo.** A config cloned from kickstart.nvim or the LazyVim
-starter still has the template as `origin`. Point `origin` at a repo of the user's own (private to
-start), keep the template as `upstream` for updates, and **track the plugin lockfile**
-(`nvim-pack-lock.json` for `vim.pack`, `lazy-lock.json` for lazy.nvim) so a bad plugin update can be
-rolled back. kickstart.nvim's `.gitignore` ignores `nvim-pack-lock.json`, and says to un-ignore it in
-a personal copy. Before the first push: the template clone is often shallow (`git fetch
---unshallow <template-url>`, or GitHub rejects the push), and scan the files for tokens and internal
-hostnames.
+**Keep the config in the user's own git repo**, template as `upstream`, the plugin lockfile
+tracked (`nvim-pack-lock.json` / `lazy-lock.json`; kickstart ignores it upstream), and a bootstrap
+script so a new machine is one clone and one command. [`nvim-config@ca74d86`](https://github.com/harryosmar/nvim-config/tree/ca74d86) is a worked
+example of all of it (`install.sh`, the public-repo scan rule in `CLAUDE.md`). Gotchas on the first
+push: template clones are often shallow (`git fetch --unshallow <template-url>`), and scan for
+tokens and internal hostnames first.
 
 ## 5. First-day keys to teach
 
