@@ -28,7 +28,7 @@ The wrapper is a **function, not an alias**, because it has to run the MCP sync 
 ```bash
 claude-work() {
   local sync
-  sync=$(sh -c 'ls -dt "$1"/.claude/plugins/cache/*/claude-profiles/*/skills/setup-claude-profiles/scripts/sync_mcp.py "$1"/.agents/skills/setup-claude-profiles/scripts/sync_mcp.py 2>/dev/null | head -1' _ "$HOME")
+  sync=$(sh -c 'ls -dt "$1"/.claude/plugins/cache/*/agent-profiles/*/skills/setup-claude-profiles/scripts/sync_mcp.py "$1"/.agents/skills/setup-claude-profiles/scripts/sync_mcp.py 2>/dev/null | head -1' _ "$HOME")
   [ -n "$sync" ] && [ -f "$sync" ] && python3 "$sync" --to "$HOME/.claude-work" --apply --quiet
   CLAUDE_CONFIG_DIR="$HOME/.claude-work" command claude "$@"
 }

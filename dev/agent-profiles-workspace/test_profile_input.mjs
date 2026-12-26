@@ -1,6 +1,6 @@
 // Unit tests for the wizard's profile-name input handling.
 //
-//   node dev/claude-profiles-workspace/test_profile_input.mjs
+//   node dev/agent-profiles-workspace/test_profile_input.mjs
 //
 // These exist because of a bug that reached a user's machine. The prompt's
 // placeholder was written as a description — `work   →  ~/.claude-work` — and

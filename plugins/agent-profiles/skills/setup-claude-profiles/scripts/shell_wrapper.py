@@ -39,6 +39,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _profiles import config_dir, unusable_profile_dir  # noqa: E402
 
+# The plugin's name before 0.4.0, kept on purpose: these lines are already in users' rc files, and
+# a changed marker would miss the existing block and append a second one.
 BEGIN = "# >>> claude-profiles >>>"
 END = "# <<< claude-profiles <<<"
 NOTE = "# Added by claude-profiles. Safe to delete this whole block."
@@ -89,7 +91,7 @@ def function_text(profile_dir, home=None):
     home = Path.home() if home is None else Path(home)
     d = str(profile_dir).replace(str(home), "$HOME")
     find = (
-        'ls -dt "$1"/.claude/plugins/cache/*/claude-profiles/*/skills/setup-claude-profiles/scripts/sync_mcp.py '
+        'ls -dt "$1"/.claude/plugins/cache/*/agent-profiles/*/skills/setup-claude-profiles/scripts/sync_mcp.py '
         '"$1"/.agents/skills/setup-claude-profiles/scripts/sync_mcp.py 2>/dev/null | head -1'
     )
     return "\n".join([

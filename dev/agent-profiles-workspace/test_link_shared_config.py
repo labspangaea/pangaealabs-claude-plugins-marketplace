@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Unit tests for link_shared_config.py — the script that CREATES profile directories.
 
-    python3 -m unittest discover -s dev/claude-profiles-workspace -p 'test_*.py'
+    python3 -m unittest discover -s dev/agent-profiles-workspace -p 'test_*.py'
 
 These exist because of a gap, not a hunch. `config_dir()`'s whitespace handling was
 unit-tested, but the code path that actually makes the directory on disk was only
@@ -23,7 +23,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPTS = REPO / "plugins/claude-profiles/skills/setup-claude-profiles/scripts"
+SCRIPTS = REPO / "plugins/agent-profiles/skills/setup-claude-profiles/scripts"
 LINKER = SCRIPTS / "link_shared_config.py"
 
 

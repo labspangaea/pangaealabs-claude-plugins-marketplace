@@ -30,7 +30,7 @@ It walks you through the same flow as the screenshots you've seen from `skills.s
 6. **Summary + confirm.**
 7. **docsmith profile wizard** — set up `~/.docsmith/profile.yaml` (company, author,
    email, logo, wordmark, website, confidentiality, copyright) for one or more orgs.
-8. **claude-profiles setup** — offered only when `setup-claude-profiles` was installed.
+8. **agent-profiles setup** — offered only when `setup-claude-profiles` was installed.
    It reads the machine first (which profiles exist, which account each is on, whether
    `CLAUDE_CONFIG_DIR` is already set in this shell), asks whether you actually run more
    than one Claude subscription, and if so collects one or more **additional** profile
