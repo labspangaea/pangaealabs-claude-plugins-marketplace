@@ -28,7 +28,7 @@ python3 PLUGIN_DIR/scripts/consume_session.py list
 
 Each row is a session id, its size, and its title or working directory. If the user already gave
 you an id, skip straight to step 2. If the list is empty, the other profile has not published yet —
-tell them to run `/claude-profiles:publish-session` over there first.
+tell them to run `/agent-profiles:publish-session` over there first.
 
 ## Step 2 — pick digest or resume
 

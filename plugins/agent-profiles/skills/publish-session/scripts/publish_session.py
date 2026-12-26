@@ -13,6 +13,7 @@ import shutil
 import sys
 from pathlib import Path
 
+# Keeps the plugin's old name: users already have sessions here, and consume_session.py reads it too.
 DEFAULT_SHARED = Path.home() / "claude-profiles" / "shared-conversation"
 
 
@@ -91,7 +92,7 @@ def main(argv=None) -> int:
     print(f"size:       {size_mb:.1f} MB" + (f" (incl. {extra / 1e6:.1f} MB sidecar)" if extra else ""))
     print(f"source:     {src}")
     print()
-    print("In the other profile, run:  /claude-profiles:consume-session " + src.stem)
+    print("In the other profile, run:  /agent-profiles:consume-session " + src.stem)
     return 0
 
 
