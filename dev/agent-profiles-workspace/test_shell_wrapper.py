@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Unit tests for the claude-profiles scripts. Stdlib only.
+"""Unit tests for the agent-profiles scripts. Stdlib only.
 
-    python3 dev/claude-profiles-workspace/test_shell_wrapper.py          # from the repo root
-    python3 -m unittest discover -s dev/claude-profiles-workspace -p 'test_*.py'
+    python3 dev/agent-profiles-workspace/test_shell_wrapper.py          # from the repo root
+    python3 -m unittest discover -s dev/agent-profiles-workspace -p 'test_*.py'
 
 Covers the two things that can damage a real machine, because both have already
 happened once:
@@ -27,7 +27,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPTS = REPO / "plugins/claude-profiles/skills/setup-claude-profiles/scripts"
+SCRIPTS = REPO / "plugins/agent-profiles/skills/setup-claude-profiles/scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 from _profiles import config_dir, unusable_profile_dir  # noqa: E402
@@ -100,7 +100,7 @@ class LauncherResolvesNewestVersion(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.home = Path(self.tmp.name)
-        base = self.home / ".claude/plugins/cache/mkt/claude-profiles"
+        base = self.home / ".claude/plugins/cache/mkt/agent-profiles"
         # Created oldest-first, as a real install sequence would.
         self.paths = []
         for v in ("0.1.0", "0.2.0", "0.10.0"):
@@ -190,13 +190,24 @@ class LauncherIsShellSafe(unittest.TestCase):
                 self.assertEqual(Path(self.run_in(shell).stdout.strip()), want)
 
     def test_finds_a_plugin_install(self):
-        want = self.make(".claude/plugins/cache/mkt/claude-profiles/0.2.2/skills/setup-claude-profiles/scripts")
+        want = self.make(".claude/plugins/cache/mkt/agent-profiles/0.2.2/skills/setup-claude-profiles/scripts")
         self.assertEqual(Path(self.run_in(ZSH).stdout.strip()), want)
 
     def test_prefers_the_newest_when_both_layouts_exist(self):
-        self.make(".claude/plugins/cache/mkt/claude-profiles/0.1.0/skills/setup-claude-profiles/scripts")
+        self.make(".claude/plugins/cache/mkt/agent-profiles/0.1.0/skills/setup-claude-profiles/scripts")
         newest = self.make(".agents/skills/setup-claude-profiles/scripts")
         self.assertEqual(Path(self.run_in(ZSH).stdout.strip()), newest)
+
+
+class BlockFromBeforeTheRename(unittest.TestCase):
+    def test_old_block_is_replaced_not_doubled(self):
+        # Written out literally: the markers on users' machines carry the old plugin name.
+        old = ("export FOO=1\n# >>> claude-profiles >>>\nclaude-work() { :; }\n"
+               "# <<< claude-profiles <<<\nexport BAR=2\n")
+        new = sw.splice_block(old, sw.render_block(["/h/.claude-work"], "/h"))
+        self.assertEqual(new.count("claude-work() {"), 1)
+        self.assertIn("/agent-profiles/", new)
+        self.assertTrue(new.startswith("export FOO=1\n") and new.endswith("\nexport BAR=2\n"))
 
 
 class ExistingDefinitions(unittest.TestCase):

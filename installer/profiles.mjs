@@ -1,4 +1,4 @@
-// claude-profiles setup wizard.
+// agent-profiles setup wizard.
 //
 // Same division of labour as profile.mjs: the clack UI lives here, every decision
 // that touches the filesystem is delegated to the plugin's own scripts
@@ -148,7 +148,7 @@ export async function runProfilesWizard(p, { pluginDir, env = process.env, home 
       `from the default profile into each additional one. MCP servers are copied,`,
       `not linked — they live in the same file as the account.`,
     ].join("\n"),
-    "claude-profiles — what is on this machine"
+    "agent-profiles — what is on this machine"
   );
 
   for (const problem of report.problems || []) p.log.warn(problem);

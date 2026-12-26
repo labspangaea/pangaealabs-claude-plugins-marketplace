@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SKILLS = REPO / "plugins" / "claude-profiles" / "skills"
+SKILLS = REPO / "plugins" / "agent-profiles" / "skills"
 PUBLISH = SKILLS / "publish-session" / "scripts" / "publish_session.py"
 CONSUME = SKILLS / "consume-session" / "scripts" / "consume_session.py"
 

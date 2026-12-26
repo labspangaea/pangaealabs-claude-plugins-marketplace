@@ -1,5 +1,5 @@
-// End-to-end test of the installer's claude-profiles wizard, against a throwaway
-// fake HOME. Run:  node dev/claude-profiles-workspace/test_wizard.mjs /tmp/wiz
+// End-to-end test of the installer's agent-profiles wizard, against a throwaway
+// fake HOME. Run:  node dev/agent-profiles-workspace/test_wizard.mjs /tmp/wiz
 //
 // The python-level rules are unit-tested in test_shell_wrapper.py; this covers the
 // wizard flow itself — prompts asked, symlinks made, rc block written, and that
@@ -19,7 +19,7 @@ const { runProfilesWizard } = await import(path.join(REPO, "installer/profiles.m
 const ROOT = process.argv[2];
 const SCENARIO = process.argv[3] || "fresh";
 fs.rmSync(ROOT, { recursive: true, force: true });
-execFileSync("python3", [path.join(REPO, "dev/claude-profiles-workspace/build_sandbox.py"), ROOT, SCENARIO]);
+execFileSync("python3", [path.join(REPO, "dev/agent-profiles-workspace/build_sandbox.py"), ROOT, SCENARIO]);
 const HOME = path.join(ROOT, "home");
 
 // Scripted prompt stub. Each call shifts the next answer off the queue and
@@ -51,7 +51,7 @@ function makePrompt(answers) {
 function wire(p) { p.log.parent = p; return p; }
 
 // The wizard refuses without a TTY by design; assert that first, then override.
-const noTty = await runProfilesWizard(wire(makePrompt([])), { pluginDir: path.join(REPO, "plugins/claude-profiles"), env: { HOME }, home: HOME });
+const noTty = await runProfilesWizard(wire(makePrompt([])), { pluginDir: path.join(REPO, "plugins/agent-profiles"), env: { HOME }, home: HOME });
 console.log("no-TTY guard:", noTty.status === "unavailable" ? "PASS" : `FAIL (${noTty.status})`);
 Object.defineProperty(process.stdin, "isTTY", { value: true, configurable: true });
 
@@ -70,7 +70,7 @@ const p = wire(makePrompt([
 import crypto from "node:crypto";
 const realRc = path.join(os.homedir(), ".zshrc");
 const realRcBefore = fs.existsSync(realRc) ? crypto.createHash("sha256").update(fs.readFileSync(realRc)).digest("hex") : null;
-const res = await runProfilesWizard(p, { pluginDir: path.join(REPO, "plugins/claude-profiles"), env, home: HOME, dryRun: false });
+const res = await runProfilesWizard(p, { pluginDir: path.join(REPO, "plugins/agent-profiles"), env, home: HOME, dryRun: false });
 
 console.log("\nasked:"); for (const a of p.asked) console.log("  -", a);
 console.log("\nstatus:", res.status);

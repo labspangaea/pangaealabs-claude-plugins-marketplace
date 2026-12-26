@@ -1,11 +1,11 @@
-# claude-profiles — two Claude subscriptions, one machine, one config
+# agent-profiles — two Claude subscriptions, one machine, one config
 
 Run a work account and a personal account (or a client's and your own) side by side on the same
 laptop. Separate logins, separate rate limits, separate session history — but one set of settings,
 plugins, skills, agents, commands, hooks and MCP servers, so you configure things once.
 
 ```bash
-/plugin install claude-profiles@pangaealabs-claude-plugins-marketplace
+/plugin install agent-profiles@pangaealabs-claude-plugins-marketplace
 ```
 
 Or through the marketplace's cross-agent installer, which adds a setup wizard — it reads which
@@ -13,7 +13,13 @@ profiles already exist, asks whether you run more than one subscription, collect
 profile names, shows the linker's dry run and asks once before sharing anything:
 
 ```bash
-npx github:labspangaea/pangaealabs-claude-plugins-marketplace add claude-profiles
+npx github:labspangaea/pangaealabs-claude-plugins-marketplace add agent-profiles
+```
+
+**Upgrading from `claude-profiles`** (the name before 0.4.0): run `claude plugin marketplace update pangaealabs-claude-plugins-marketplace`, then restart Claude Code, which moves your install to `agent-profiles`. If you registered a shell launcher, rewrite it once so it finds the plugin's new folder, with one `--to` for every profile you use:
+
+```bash
+python3 "$(ls -dt ~/.claude/plugins/cache/*/agent-profiles/*/skills/setup-claude-profiles/scripts/shell_wrapper.py | head -1)" --to ~/.claude-work --apply
 ```
 
 One skill, three scripts, no dependencies beyond Python 3.
