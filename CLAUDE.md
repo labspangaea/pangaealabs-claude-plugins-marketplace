@@ -4,7 +4,7 @@ Maintainer/agent guidance for this repo. This is a **Claude Code plugin marketpl
 by Pangaea Labs. Today it ships six plugins: **`docsmith`** (markdown → on-brand PDFs),
 **`testcraft`** (user flows → test-case suite + offline HTML console), **`dkv`**
 (graphic-design fundamentals → design critique + direction), the two scaffolders
-**`go-scaffolder`** / **`elysia-scaffolder`**, and **`claude-profiles`** (two Claude
+**`go-scaffolder`** / **`elysia-scaffolder`**, and **`agent-profiles`** (two Claude
 subscriptions on one machine, sharing one config).
 
 ## Layout
@@ -29,10 +29,10 @@ subscriptions on one machine, sharing one config).
 | `plugins/dkv/skills/design-fundamentals/` | the only user-facing skill (`SKILL.md` router + rubric) |
 | `plugins/dkv/skills/design-fundamentals/references/` | `color.md`, `typography.md`, `layout.md`, `gestalt.md`, `principles.md` — section-numbered so `SKILL.md` cites `§N`. **`principles.md` is an index, not a peer doc** — contrast/hierarchy/repetition live where they're operationalised; don't restate them there. |
 | `plugins/{go-scaffolder,elysia-scaffolder}/` | the two service scaffolders (5 skills each) |
-| `plugins/claude-profiles/` | sixth plugin — **multi-subscription setup + session hand-off**; three skills, no assets/agents |
-| `plugins/claude-profiles/skills/{publish-session,consume-session}/` | the session hand-off pair — `publish_session.py` (nonce-grep → copy to `~/claude-profiles/shared-conversation/`) and `consume_session.py` (`list`/`digest`/`resume`/`delete`). Tested by `dev/claude-profiles-workspace/test_session_share.py`. |
-| `plugins/claude-profiles/skills/setup-claude-profiles/scripts/` | `profiles_doctor.py` (read-only report + `--selfcheck`), `link_shared_config.py` (dry-run-first symlink sharing, reversible), `sync_mcp.py` (mirrors `mcpServers`), `shell_wrapper.py` (registers the per-profile launcher in `~/.zshrc`/`~/.bashrc`). Shared helpers in `_profiles.py`. |
-| `dev/claude-profiles-workspace/test_*.py` / `test_*.mjs` | the test suite — `python3 -m unittest discover -s dev/claude-profiles-workspace -p 'test_*.py'` (67 unit tests) and `node dev/claude-profiles-workspace/test_wizard.mjs /tmp/wiz` (installer wizard, end to end). Both run against a temporary HOME and assert the real profiles are untouched. |
+| `plugins/agent-profiles/` | sixth plugin — **multi-subscription setup + session hand-off**; three skills, no assets/agents |
+| `plugins/agent-profiles/skills/{publish-session,consume-session}/` | the session hand-off pair — `publish_session.py` (nonce-grep → copy to `~/claude-profiles/shared-conversation/`) and `consume_session.py` (`list`/`digest`/`resume`/`delete`). Tested by `dev/agent-profiles-workspace/test_session_share.py`. |
+| `plugins/agent-profiles/skills/setup-claude-profiles/scripts/` | `profiles_doctor.py` (read-only report + `--selfcheck`), `link_shared_config.py` (dry-run-first symlink sharing, reversible), `sync_mcp.py` (mirrors `mcpServers`), `shell_wrapper.py` (registers the per-profile launcher in `~/.zshrc`/`~/.bashrc`). Shared helpers in `_profiles.py`. |
+| `dev/agent-profiles-workspace/test_*.py` / `test_*.mjs` | the test suite — `python3 -m unittest discover -s dev/agent-profiles-workspace -p 'test_*.py'` (68 unit tests) and `node dev/agent-profiles-workspace/test_wizard.mjs /tmp/wiz` (installer wizard, end to end). Both run against a temporary HOME and assert the real profiles are untouched. |
 | `dev/` | **dev/eval workspaces — NOT shipped** (moved out of `plugins/` on purpose) |
 | `dev/docsmith-workspace/trigger-evals.json` | the skill-triggering eval set (20 queries) |
 
@@ -59,9 +59,9 @@ Fix` — is the interchange format between both skills and the console; the bund
 `validate_cases.py` is the importer-ready gate. No monitors/evals ship here — testcraft's eval
 workspaces live in its originating project, not this repo.
 
-## `claude-profiles` (sixth plugin — two subscriptions, one machine)
+## `agent-profiles` (sixth plugin — two subscriptions, one machine)
 
-`plugins/claude-profiles/` ships one skill, `setup-claude-profiles`, and three stdlib-only Python
+`plugins/agent-profiles/` ships one skill, `setup-claude-profiles`, and three stdlib-only Python
 scripts. The domain facts it encodes were verified against a real two-subscription macOS setup; the
 WSL paths are covered by `profiles_doctor.py --selfcheck`, which drives the filesystem detection
 from a captured `/proc/mounts` table so the WSL logic is exercised on a non-WSL box.
@@ -108,7 +108,7 @@ into the field when Tab is pressed on an empty input, so any descriptive text in
 value. A placeholder reading `work   →  ~/.claude-work` created a directory of that exact name on a
 user's machine. Put the explanation in `message:`; keep `placeholder:` to something the user could
 legitimately have typed. `installer/profiles.mjs` exports `profilePlaceholder()` and
-`invalidProfileInput()` for this, covered by `dev/claude-profiles-workspace/test_profile_input.mjs`.
+`invalidProfileInput()` for this, covered by `dev/agent-profiles-workspace/test_profile_input.mjs`.
 
 **`shell_wrapper.py` is the canonical rc writer, and it must stay in the PLUGIN.** The `npx`
 installer's wizard calls it and so does step 4 of the skill — someone who installs with
@@ -120,7 +120,7 @@ a real `.claude-work  ` directory on a fresh install; a leading space is worse, 
 `expanduser` leaves `" ~/..."` alone so the path stops being absolute and resolves against the
 cwd — creating a folder literally named `~`. `unusable_profile_dir()` is the backstop for names
 that survive stripping and still cannot be typed back. Both are covered in
-`dev/claude-profiles-workspace/test_shell_wrapper.py`; write the failing test before the fix.
+`dev/agent-profiles-workspace/test_shell_wrapper.py`; write the failing test before the fix.
 
 ## `dkv` (third plugin — design theory → critique + direction)
 
@@ -169,14 +169,14 @@ npx github:labspangaea/pangaealabs-claude-plugins-marketplace
   they're Claude-Code machinery, inert in a bare skill. (Hence `SKILL.md`'s `PLUGIN_DIR`
   note now resolves both the plugin layout and the standalone `~/.agents/skills` layout.)
 - **Two post-install wizards, same division of labour.** `installer/profile.mjs` (docsmith)
-  and `installer/profiles.mjs` (claude-profiles) hold only the clack UI; every filesystem
+  and `installer/profiles.mjs` (agent-profiles) hold only the clack UI; every filesystem
   decision is delegated to the plugin's own scripts, so install-time and in-agent setup
   cannot drift. `profiles.mjs` never invents a plan — it runs `link_shared_config.py`'s real
   dry run, shows that output, asks once, then re-runs the same command with `--apply`. It
   supports **more than two** profiles (loop until "add another?" is declined), leaves the
   default `~/.claude` in place, and refuses to run without a TTY. `--no-profile` skips both.
-  Verify: `node installer/index.mjs add claude-profiles -g --symlink -a claude-code --dry-run`
-  (the no-TTY guard fires) and the harness pattern in `dev/claude-profiles-workspace/`.
+  Verify: `node installer/index.mjs add agent-profiles -g --symlink -a claude-code --dry-run`
+  (the no-TTY guard fires) and the harness pattern in `dev/agent-profiles-workspace/`.
 - **One canonical profile writer:** `scripts/setup_profile.py` (pure-stdlib to write; PyYAML
   only for append). The installer's clack wizard (`installer/profile.mjs`) collects fields then
   pipes JSON to `setup_profile.py --json`; the **same** script is `make-pdf` **Step 0**. So

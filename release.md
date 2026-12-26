@@ -6,6 +6,15 @@ maintainer command at release time — see `.claude/commands/release-pangaealabs
 
 <!-- RELEASES:TOP — the release command inserts each new entry directly below this line, newest first -->
 
+## agent-profiles 0.4.0 — 2026-12-27
+`claude-profiles` is now `agent-profiles`: Claude Code no longer accepts plugin names that start with `claude-`.
+- **Existing installs move over by themselves** after a marketplace update and a restart, through the
+  `renames` map in `marketplace.json`. Keep that entry for good.
+- **Rewrite your shell launcher once** if you have one; the old one looks for the plugin's old folder.
+  The command is in the [plugin README](plugins/agent-profiles/README.md).
+- **Unchanged:** the three skills' names, `~/claude-profiles/`, the marker lines in your shell startup
+  file, and the backup names. The namespaced form is now `/agent-profiles:<skill>`.
+
 ## elysia-scaffolder 0.2.0 — 2026-09-09
 Three fixes to the generated project, each one silent until it costs you something.
 - **Added `.dockerignore` to the scaffold.** The `Dockerfile` copies the build context wholesale

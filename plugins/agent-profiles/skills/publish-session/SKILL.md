@@ -55,7 +55,7 @@ The script prints the session id and the published path. Relay both, plus the co
 other profile:
 
 ```
-/claude-profiles:consume-session <session-id>
+/agent-profiles:consume-session <session-id>
 ```
 
 ## Things worth saying out loud
