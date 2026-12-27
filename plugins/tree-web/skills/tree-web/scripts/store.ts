@@ -2509,7 +2509,9 @@ async function rebaseOnto(
   drop?: (saves: string) => void,
 ): Promise<void> {
   const run = inClone(dir, git);
-  let r = await run('rebase', '-q', ...NO_RENAMES, upstream);
+  // git names who rebases too, and refuses to on a machine where it finds no one.
+  const who = await identity(dir, hostname(), git);
+  let r = await run(...who, 'rebase', '-q', ...NO_RENAMES, upstream);
   for (let step = 0; r.code !== 0; step++) {
     const listed = await run('diff', NAME_ONLY, '--diff-filter=U');
     const conflicted = listed.out.split('\n').filter(Boolean);
@@ -2527,12 +2529,12 @@ async function rebaseOnto(
     }
     if (own.length) {
       drop?.(named);
-      r = await run('rebase', '--skip');
+      r = await run(...who, 'rebase', '--skip');
       continue;
     }
     writeIndex(dir);
     await run('add', '--', ...DERIVED);
-    r = await run('rebase', '--continue');
+    r = await run(...who, 'rebase', '--continue');
   }
 }
 
@@ -2631,7 +2633,7 @@ async function pullStore(dir: string, git: GitRunner, cone: readonly string[] = 
   return { branch, pulled, discarded, ...(notes.length ? { note: notes.join('; ') } : {}) };
 }
 
-/** The identity of the save's commit: the user's, or tree-web's on `host` when git has none. */
+/** The identity of the save's commit and its rebase: the user's, or tree-web's on `host` when git has none. */
 async function identity(dir: string, host: string, git: GitRunner): Promise<string[]> {
   const run = inClone(dir, git);
   const name = (await run('config', 'user.name')).out.trim();

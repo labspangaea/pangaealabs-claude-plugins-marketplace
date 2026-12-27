@@ -1,2 +1,15 @@
 #!/bin/sh
-exec python3 "$(git rev-parse --show-toplevel)/dev/privacy-check/privacy_check.py" staged
+# tree-web's staged files are linted and formatted, then all that is staged passes the privacy check:
+# last, so it reads what is committed. Git runs this at the top of the checkout.
+here=$(cd "$(dirname "$0")/.." && pwd)
+style=dev/tree-web-workspace/scripts/staged.ts
+if [ -f "$style" ] && ! git diff --cached --quiet -- plugins/tree-web dev/tree-web-workspace; then
+  if command -v bun >/dev/null; then
+    bun --no-env-file "$style"
+    # 2: its tools are not installed, which it says. The privacy check runs all the same.
+    case $? in 0 | 2) ;; *) exit 1 ;; esac
+  else
+    echo "style not checked: bun is not installed" >&2
+  fi
+fi
+exec python3 "$here/privacy_check.py" staged

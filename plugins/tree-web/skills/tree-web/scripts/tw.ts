@@ -6633,8 +6633,8 @@ export function startServer(opts: {
 
   /**
    * Of the files `w` lists and those git status calls `dirty`, each whose stat changed, whose
-   * `editing` time ran out, or all of them when HEAD `moved`: one git lists no more is settled at
-   * once, a dirty one queued in `due` (at `seed`, listed as `changed` meanwhile).
+   * `editing` time ran out, or all of them when HEAD `moved`: one git lists no more and nobody wrote
+   * is settled at once, any other queued in `due` (at `seed`, listed as `changed` meanwhile).
    */
   const queueChanged = (
     w: RepoWatch,
@@ -6651,8 +6651,12 @@ export function startServer(opts: {
       if (f && !written && !moved && !settling) continue;
       const untracked = dirty.get(path);
       if (untracked === undefined) {
-        w.due.delete(path);
-        apply(w, path, '', { st, seed });
+        // Written since the last look, perhaps after this `git status` read it: git says what it is.
+        if (written) w.due.set(path, { untracked: false, seed });
+        else {
+          w.due.delete(path);
+          apply(w, path, '', { st, seed });
+        }
         continue;
       }
       if (seed && !f) listWaiting(w, path, w.head, statKey(st));

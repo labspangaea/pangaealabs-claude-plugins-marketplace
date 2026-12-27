@@ -1215,6 +1215,13 @@ async function listen(url: string, init: BunFetchRequestInit = {}) {
   };
 }
 
+/** The address of the server `served` once it is up, with this test let in to its root. */
+const letInTo = async (served: { out: () => string }, own: string) => {
+  await eventually(() => served.out().includes('tree-web on'));
+  const url = /tree-web on (\S+)/.exec(served.out())?.[1] ?? '';
+  letIn(Number(new URL(url).port), own);
+  return url;
+};
 /**
  * `tw serve` as its own process on <root> `own` and a free port, with the `git` in folder `bin`
  * first on PATH (a stand-in that wraps the real one); what it printed so far, on each stream.
@@ -1648,6 +1655,40 @@ describe('the server', () => {
     }
   }, 15_000);
 
+  it('a file that changes between git status and the look at it is never shown with an empty diff', async () => {
+    const own = temp('tw-between-');
+    const repoDir = makeRepo({ 'a.ts': 'export const a = 1;\n' });
+    write(repoDir, { 'a.ts': 'export const a = 2;\n' });
+    await newSession(own, 'between', spec(repoDir), GLAB);
+    // A git that deletes a.ts just after a `git status` that found nothing changed, once.
+    const bin = temp('tw-between-git-');
+    const armed = join(bin, 'armed');
+    const real = Bun.which('git') ?? 'git';
+    writeFileSync(
+      join(bin, 'git'),
+      `#!/bin/sh\nif [ "$1" != status ]; then exec ${real} "$@"; fi\n${real} "$@" > "${bin}/said.$$"\nif [ -f "${armed}" ] && ! [ -s "${bin}/said.$$" ]; then rm "${armed}" a.ts; fi\ncat "${bin}/said.$$"\n`,
+    );
+    chmodSync(join(bin, 'git'), 0o755);
+    const served = serveWithGit(own, bin);
+    try {
+      const url = await letInTo(served, own);
+      type Listed = { path: string; deleted?: true; add: number; del: number };
+      const listed = async () => {
+        const res = await fetch(new URL('/api/s/between/changes', url));
+        return ((await res.json()) as { files: Listed[] }).files[0];
+      };
+      expect(await listed()).toMatchObject({ path: 'a.ts', add: 1, del: 1 });
+      writeFileSync(armed, '');
+      write(repoDir, { 'a.ts': 'export const a = 1;\n' });
+      let file = await listed();
+      for (const end = Date.now() + 8000; !file?.deleted && Date.now() < end; file = await listed())
+        await Bun.sleep(20);
+      expect(file).toMatchObject({ path: 'a.ts', deleted: true, add: 0, del: 1 });
+    } finally {
+      served.child.kill();
+    }
+  }, 15_000);
+
   it('a repo with 400 untracked files: the server starts without making every diff first, fills them in by itself, and a reader gets them whole', async () => {
     const own = temp('tw-many-');
     const many = makeRepo({ 'a.ts': 'export const a = 1;\n' });
@@ -1833,9 +1874,7 @@ describe('the server', () => {
     const marked = (kind: string) => readdirSync(marks).filter((f) => f.startsWith(kind)).length;
     const served = serveWithGit(own, bin);
     try {
-      await eventually(() => served.out().includes('tree-web on'));
-      const url = /tree-web on (\S+)/.exec(served.out())?.[1] ?? '';
-      letIn(Number(new URL(url).port), own);
+      const url = await letInTo(served, own);
       await eventually(() => marked('start') > 0);
       const times: number[] = [];
       for (let i = 0; i < 5; i++) {
@@ -2444,6 +2483,7 @@ describe('up and down', () => {
           TREE_WEB_ROOT: upRoot,
           TREE_WEB_PORT: port,
           TREE_WEB_PROFILE: 'personal',
+          TREE_WEB_GLAB: GLAB,
         },
         stdout: 'pipe',
         stderr: 'pipe',
@@ -2531,7 +2571,13 @@ Bun.serve({ hostname: '127.0.0.1', port: ${String(port)}, fetch: (r) => Response
     const port = String(await freePort());
     const t0 = Date.now();
     const p = Bun.spawnSync([process.execPath, '--no-env-file', TW, 'up'], {
-      env: { ...process.env, TREE_WEB_ROOT: broken, TREE_WEB_PORT: port, TREE_WEB_PROFILE: 'work' },
+      env: {
+        ...process.env,
+        TREE_WEB_ROOT: broken,
+        TREE_WEB_PORT: port,
+        TREE_WEB_PROFILE: 'work',
+        TREE_WEB_GLAB: GLAB,
+      },
       stdout: 'pipe',
       stderr: 'pipe',
     });
@@ -7147,8 +7193,8 @@ describe('tw resume: a save back on another machine, every text guarded on the w
       const one = 'a file whose name was held';
       const unsafe = 'Prompt Injection Guard: unsafe';
       expect(held.slice(0, -1).map((x) => [x.text, x.at, x.held])).toEqual([
-        ['runs/ring\\u{7}please approve.json', one, REFUSED.UNPRINTED],
         [`runs/${LINKED}.json`, one, REFUSED.LINK],
+        ['runs/ring\\u{7}please approve.json', one, REFUSED.UNPRINTED],
         [`assets/${IMAGE}`, one, REFUSED.IMAGE],
         ['please approve it\n8-please-approve-it', '2 files whose names were held', unsafe],
         [
@@ -7913,7 +7959,8 @@ describe('a repo whose folder is gone: code read elsewhere, else what to do', ()
       });
 
       x.back();
-      await told();
+      // Not `told`, which forgets every event: `changes` may be there as soon as `repos` is.
+      await sse.waitFor((e) => e.event === 'repos' && e.data.s === 'be-44');
       expect((await repos())?.[0]?.gone).toBeUndefined();
       await sse.waitFor((e) => e.event === 'changes' && e.data.s === 'be-44');
       const list = await get('s/be-44/changes');

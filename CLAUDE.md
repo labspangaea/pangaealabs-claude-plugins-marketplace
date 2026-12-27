@@ -43,6 +43,28 @@ change on a local web page.
 **Never put dev/eval scaffolding under `plugins/docsmith/`** — it would ship to every
 user. Keep it in `dev/`. `iteration-*` outputs are git-ignored.
 
+## Commit hooks (`dev/privacy-check/hooks/`) — switch them on once per clone
+
+```bash
+git config core.hooksPath "$(git rev-parse --show-toplevel)/dev/privacy-check/hooks"
+(cd dev/tree-web-workspace && bun install)   # the tools of the style check
+```
+
+An absolute path, so a worktree on a branch without the folder still has the hooks.
+
+| Hook | What it does |
+|---|---|
+| `pre-commit` | `eslint --fix` and `prettier --write` on tree-web's staged files, the fixes in the same commit; an ESLint error stops it. A file that is only partly staged is checked and never rewritten. Then the privacy check on all that is staged |
+| `commit-msg` | refuses a `Co-Authored-By`, `Claude-Session` or "Generated with Claude Code" line; then the privacy check on the message |
+| `pre-push` | the privacy check on every commit no remote has yet |
+
+The privacy check needs `gitleaks` and your own list of words in `~/.config/privacy-check/denylist.txt`
+(one regex per line). Without them it refuses everything, on purpose. Never skip a hook with
+`--no-verify`: fix what it names. `.github/workflows/tree-web.yml` runs tree-web's lint and tests on
+Linux for each PR that touches it.
+
+`.gitattributes` keeps LF in every checkout, and `.editorconfig` has the indentation per language.
+
 ## `testcraft` (second plugin — user flows → test cases)
 
 `plugins/testcraft/` ships two chained skills + two subagents that turn a user-flow doc into an

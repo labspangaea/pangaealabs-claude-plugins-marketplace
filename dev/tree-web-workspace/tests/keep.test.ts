@@ -797,6 +797,26 @@ describe('a save always gets to the store', () => {
     for (const line of ['+from A', '+from B', '+from B again']) expect(log).toContain(`${line}\n`);
   });
 
+  it('two saves come together where git has no name and no email set', async () => {
+    const w = world();
+    const config = join(w.bare, '..', 'no-name.gitconfig');
+    // As on Linux, where git can't make an email up: without this a Mac's git goes on with its own.
+    writeFileSync(config, '[user]\n\tuseConfigOnly = true\n');
+    const was = process.env.GIT_CONFIG_GLOBAL;
+    process.env.GIT_CONFIG_GLOBAL = config;
+    try {
+      const [a, b] = [await w.machine(), await w.machine()];
+      w.session(a, 'x-1');
+      w.session(b, 'x-2');
+      expect((await save(b, 'x-2', { git: failing('push') })).why).toStartWith('push: ');
+      expect((await save(a, 'x-1')).why).toBe('');
+      expect((await save(b, 'x-2')).why).toBe('');
+    } finally {
+      if (was === undefined) delete process.env.GIT_CONFIG_GLOBAL;
+      else process.env.GIT_CONFIG_GLOBAL = was;
+    }
+  });
+
   it('M1: a waiting save that conflicts with another one is dropped with a word, and the ones beside it arrive', async () => {
     const w = world();
     const [a, b] = [await w.machine(), await w.machine()];
