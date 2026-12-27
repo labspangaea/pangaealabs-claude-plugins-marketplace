@@ -208,6 +208,16 @@ The #16 snapshot in `tree.test.ts` draws the skill's example
 checkout. After a deliberate render change, review the output and rewrite it with
 `TREE_SNAPSHOT=write`.
 
+## The guard evals
+
+`evals/run_guard_eval.ts` sends every case of `evals/guard-cases.json` through the real guard and
+prints a confusion matrix (`evals/confusion.ts`, tested by `confusion.test.ts`): what should have
+been held or passed, against what was, by direction, set and shape. Its header has the command. It
+uses the user's Claude plan: two judge calls for each text going in, one for each going out. After
+a change to `judge.py`'s prompts, compare with the version before (`--as old_skill`). An attack that
+the old version held must stay held in every run; tune on the `tune` set only. Cases are made up:
+copy the shape of a real mistake, never its text.
+
 ## Lint
 
 `bun --no-env-file dev/tree-web-workspace/scripts/lint.ts` (exit 0 passes, 1 fails, 2 when the
