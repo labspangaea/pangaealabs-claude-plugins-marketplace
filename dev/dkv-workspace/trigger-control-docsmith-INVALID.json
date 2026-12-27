@@ -26,7 +26,7 @@
       "rate": 0.0,
       "triggers": 0,
       "runs": 2,
-      "query": "i've got a markdown file with our Q2 review notes (~/work/q2-review.md) \u2014 can you turn it into a polished slide deck PDF in the BGN brand?"
+      "query": "i've got a markdown file with our Q2 review notes (~/work/q2-review.md) \u2014 can you turn it into a polished slide deck PDF in the Acme Labs brand?"
     },
     {
       "pass": false,
@@ -53,7 +53,7 @@
       "rate": 0.0,
       "triggers": 0,
       "runs": 2,
-      "query": "can you produce an on-brand Badan Gizi Nasional deck from this content about the MBG program coverage?"
+      "query": "can you produce an on-brand Acme Labs deck from this content about the loyalty program coverage?"
     },
     {
       "pass": false,

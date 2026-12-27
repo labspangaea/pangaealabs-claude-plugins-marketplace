@@ -6,6 +6,22 @@ maintainer command at release time — see `.claude/commands/release-pangaealabs
 
 <!-- RELEASES:TOP — the release command inserts each new entry directly below this line, newest first -->
 
+## docsmith 0.10.0 — 2026-12-27
+`corporate-deck` no longer carries an organisation's logos, font file, names or colours. Decks look different when rendered again.
+- **New palette:** graphite `#2d2a33`, plum `#6f3f7a`, rose `#e0a3b8` and stone `#dcd6d0` on a cool off-white,
+  replacing navy, green, gold and sky blue. Text is at least 4.5:1 against its background, marks 3:1.
+- **Rename your overrides:** colour tokens are now named by role. In `overrides.tokens`, blue becomes
+  `brand-ink`, green `brand-accent`, gold `brand-highlight`, sky `brand-quiet` and cream `brand-paper`; shade
+  numbers stay (`brand-accent-700`). Old names have no effect any more. "After" and "in favor" cards now use
+  `brand-success`. To keep the previous look, set your own values there.
+- **Shape and type:** cards have a 12px radius (was 20px), headlines are a step smaller and bold instead of extra bold.
+- **Fixed:** a tall `split` figure and the second row of `people` no longer run into the footer, and the page
+  number on `statement` slides is readable.
+- **Font:** the bundled font file is gone. It held only accented letters plus a slanted capital "A", which
+  showed up in every headline; text is now Plus Jakarta Sans throughout, as it mostly was before.
+- **Samples** are about a made-up company, and their images use paths relative to the document, which
+  `build.py` now reads from the document's own folder. Absolute paths work as before.
+
 ## agent-profiles 0.4.0 — 2026-12-27
 `claude-profiles` is now `agent-profiles`: Claude Code no longer accepts plugin names that start with `claude-`.
 - **Existing installs move over by themselves** after a marketplace update and a restart, through the
@@ -276,8 +292,8 @@ Add testcraft: user flows → test cases → offline console.
 - **corporate-deck accessibility** — the gold page number on cream was 3.21:1 (below AA-normal)
   → deepened to gold-900 (**6.60:1**); the default list-bullet dot was bright green at 1.74:1
   (washed out) → green-700 (**3.45:1**); the `>` callout's 6px side-stripe became a full green
-  border (+ the existing green-50 wash); and a broken token (`--bgn-green-600`, missing `var()`)
-  was fixed. BGN brand identity preserved — all within the existing gold/green ramps.
+  border (+ the existing green-50 wash); and a broken token (`green-600`, missing `var()`)
+  was fixed. The template's look is preserved — all within the existing gold/green ramps.
 
 ## docsmith 0.9.0 — 2026-06-12
 - **concept-deck SVG-template design system** — concept-deck's SVG authoring is now a
@@ -325,7 +341,7 @@ Add testcraft: user flows → test cases → offline console.
   render-failure feedback loop) and `/release-pangaealabs-plugin`.
 
 ## docsmith 0.6.0 — 2026-06-10
-Rename the `bgn-deck` template to `corporate-deck` (brand still comes from the
+Rename the formal deck template to `corporate-deck` (brand still comes from the
 docsmith profile). Add runnable demos + a component gallery + a "how it works"
 flow + a made-up `profile.yaml` example to the README, and document the
 install/update commands.

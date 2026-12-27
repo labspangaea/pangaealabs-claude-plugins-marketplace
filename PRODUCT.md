@@ -22,8 +22,8 @@ Two layers, both real:
   `icons.md`). One markdown source fans out to several PDFs via parallel subagents, so the
   contract has to hold across templates.
 - **End audience (who receives the PDF) — the real bar the design is judged against:**
-  - `corporate-deck` → executives, government/civic stakeholders (defaults copied from the
-    BGN gov design system); formal review and projection settings.
+  - `corporate-deck` → executives, government/civic stakeholders; formal review and
+    projection settings.
   - `claudecode-deck` → developers and technical/product audiences; Anthropic/Claude-adjacent
     talks and write-ups.
   - `kawaii-storybook` → learners and general audiences; explainer / NotebookLM-style narration.
@@ -53,8 +53,8 @@ authoring contract — is the product; the rendered PDF is the proof.
 System-level voice: **deliberate, idiomatic, anti-generic.** Each template commits hard to
 one reference world and stays in its lane:
 
-- `corporate-deck` — formal, institutional, trustworthy. Civic navy `#071e49` + green
-  `#92d05d`, gold/sky accents, restrained.
+- `corporate-deck` — formal, institutional, trustworthy. Graphite `#2d2a33` + plum
+  `#6f3f7a`, rose/stone accents, restrained.
 - `claudecode-deck` — warm, editorial, confident. Cream `#F0EEE6` + clay `#B85838`,
   Instrument Serif italic accents, **no white cards**.
 - `kawaii-storybook` — soft, friendly, playful. Cycled pastel washes, rounded puffy cards,
@@ -90,8 +90,8 @@ Three words across the whole system: **committed · idiomatic · legible.**
 
 ## Design Principles
 
-1. **Identity-preservation wins.** Each template already committed to a real reference (BGN
-   gov, Claude editorial, NotebookLM, ByteByteGo, the `ai-roadmap` book). Preserve and
+1. **Identity-preservation wins.** Each template already committed to a real reference (formal
+   corporate, Claude editorial, NotebookLM, ByteByteGo, the `ai-roadmap` book). Preserve and
    *sharpen* the committed identity. Reflex-reject / greenfield rules apply only when
    authoring a brand-new template — never to retune what already ships.
 2. **One lane per template — never converge.** The value is five distinct worlds. Every

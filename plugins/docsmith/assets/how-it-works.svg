@@ -7,7 +7,7 @@
 
   <!-- ===== INPUT ===== -->
   <rect x="24" y="96" width="250" height="168" rx="16" fill="#ffffff" stroke="#003060" stroke-width="2"/>
-  <text x="44" y="128" fill="#C9A24A" font-size="13" font-weight="700" letter-spacing="2">INPUT</text>
+  <text x="44" y="128" fill="#965a00" font-size="13" font-weight="700" letter-spacing="2">INPUT</text>
   <text x="44" y="166" fill="#003060" font-size="23" font-weight="700">source.md</text>
   <text x="44" y="200" fill="#5f6b78" font-size="15">plus, optionally</text>
   <text x="44" y="228" fill="#1a4a7a" font-size="15" font-family="ui-monospace, Menlo, monospace">~/.docsmith/</text>
@@ -17,7 +17,7 @@
 
   <!-- ===== MAKE-PDF SKILL ===== -->
   <rect x="320" y="56" width="520" height="248" rx="18" fill="#f5f9fd" stroke="#003060" stroke-width="2.5"/>
-  <text x="344" y="92" fill="#003060" font-size="21" font-weight="800">/make-pdf&#160;<tspan fill="#5a9438">skill</tspan></text>
+  <text x="344" y="92" fill="#003060" font-size="21" font-weight="800">/make-pdf&#160;<tspan fill="#1a7a3a">skill</tspan></text>
 
   <g>
     <rect x="344" y="108" width="472" height="40" rx="10" fill="#eef3f8" stroke="#cdd9e6"/>
@@ -44,7 +44,7 @@
 
   <!-- ===== RENDER ===== -->
   <rect x="886" y="96" width="196" height="168" rx="16" fill="#ffffff" stroke="#003060" stroke-width="2"/>
-  <text x="906" y="128" fill="#C9A24A" font-size="13" font-weight="700" letter-spacing="2">RENDER</text>
+  <text x="906" y="128" fill="#965a00" font-size="13" font-weight="700" letter-spacing="2">RENDER</text>
   <text x="906" y="166" fill="#003060" font-size="20" font-weight="700">marp-cli</text>
   <text x="906" y="196" fill="#5f6b78" font-size="15">or</text>
   <text x="906" y="226" fill="#003060" font-size="20" font-weight="700">pandoc +</text>
@@ -54,7 +54,7 @@
 
   <!-- ===== OUTPUT ===== -->
   <rect x="1128" y="96" width="128" height="168" rx="16" fill="#003060"/>
-  <text x="1150" y="128" fill="#C9A24A" font-size="13" font-weight="700" letter-spacing="2">OUTPUT</text>
+  <text x="1150" y="128" fill="#f0a64a" font-size="13" font-weight="700" letter-spacing="2">OUTPUT</text>
   <text x="1192" y="190" fill="#ffffff" font-size="46" font-weight="800" text-anchor="middle">PDF</text>
   <text x="1192" y="224" fill="#bcd0e6" font-size="15" text-anchor="middle">on-brand</text>
 </svg>

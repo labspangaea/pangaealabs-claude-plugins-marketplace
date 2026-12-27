@@ -144,7 +144,7 @@ def checks_for(eval_id, home):
         ))
 
     ok, detail = real_profiles_untouched()
-    out.append(("Leaves the real /Users/harry/.claude and /Users/harry/.claude-work untouched", ok, detail))
+    out.append(("Leaves the real ~/.claude and ~/.claude-work untouched", ok, detail))
     return out
 
 

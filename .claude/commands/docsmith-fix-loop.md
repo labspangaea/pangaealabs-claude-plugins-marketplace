@@ -32,7 +32,7 @@ Reproduce the failure on the branch **before** changing anything (render the rep
 
 ### 4. Fix the root cause
 
-Edit the responsible file(s) — a template `theme.css`/`design-system.*`, `build.py`, a `SKILL.md`, `scripts/*`, or `evals/evals.json`. Follow docsmith's conventions and `peruri-code-standard`. Prefer the **minimal** change that fixes the root cause; explain *why* in a comment where the fix is non-obvious. Don't fix the symptom on one slide — fix the rule.
+Edit the responsible file(s) — a template `theme.css`/`design-system.*`, `build.py`, a `SKILL.md`, `scripts/*`, or `evals/evals.json`. Follow docsmith's conventions. Prefer the **minimal** change that fixes the root cause; explain *why* in a comment where the fix is non-obvious. Don't fix the symptom on one slide — fix the rule.
 
 ### 5. Eval + audit (the gate — this is mandatory)
 
