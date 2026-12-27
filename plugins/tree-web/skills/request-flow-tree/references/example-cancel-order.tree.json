@@ -1,0 +1,150 @@
+{
+  "kind": "flow",
+  "title": "POST /orders/:code/cancel: refuse an order that was sent (SHOP-25)",
+  "issue": 25,
+  "repo": "backend",
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Client: the order page",
+      "values": [{ "who": "body", "now": "{\"reason\": \"<text>\"}" }]
+    },
+    {
+      "id": "before",
+      "label": "Before the handler",
+      "children": [
+        {
+          "id": "request-id",
+          "label": "requestId",
+          "at": { "file": "src/server.ts", "find": "app.use(requestId)" }
+        },
+        {
+          "id": "errors",
+          "label": "answerErrors",
+          "at": { "file": "src/server.ts", "find": "app.use(answerErrors)" },
+          "values": [{ "who": "an error from below", "now": "turned into a 404 or 500" }]
+        },
+        {
+          "id": "session",
+          "label": "requireSession",
+          "at": { "file": "src/http/session.ts", "find": "'NO_SESSION'" },
+          "exit": "401 NO_SESSION"
+        },
+        {
+          "id": "role",
+          "label": "requireRole",
+          "at": { "file": "src/order/routes.ts", "find": "requireRole('crew', 'owner')" },
+          "values": [
+            { "who": "crew, owner", "now": "go on" },
+            { "who": "keeper, warehouse", "now": "refused" }
+          ],
+          "exit": "403 ROLE_NOT_ALLOWED"
+        }
+      ]
+    },
+    {
+      "id": "handler",
+      "label": "Handler",
+      "at": { "file": "src/order/routes.ts", "find": "orderRoutes.post(" },
+      "children": [
+        {
+          "id": "body",
+          "label": "body",
+          "at": { "file": "src/order/routes.ts", "find": "if (!body.success)" },
+          "values": [{ "who": "reason", "now": "3 to 200 characters" }],
+          "exit": "422 {errors}"
+        },
+        {
+          "id": "rule",
+          "label": "cancelOrder",
+          "at": {
+            "file": "src/order/cancelOrder.ts",
+            "find": "export async function cancelOrder("
+          },
+          "children": [
+            {
+              "id": "unknown",
+              "label": "unknown code",
+              "at": { "file": "src/order/cancelOrder.ts", "find": "'ORDER_NOT_FOUND'" },
+              "exit": "404 ORDER_NOT_FOUND"
+            },
+            {
+              "id": "again",
+              "label": "already cancelled",
+              "at": { "file": "src/order/cancelOrder.ts", "find": "order.status === 'cancelled'" },
+              "values": [{ "who": "sent twice", "now": "the order as it is, nothing written" }],
+              "exit": "200",
+              "keep": "a repeated request is safe"
+            },
+            {
+              "id": "sent",
+              "label": "already sent",
+              "values": [
+                { "who": "crew, owner", "now": "cancelled, 200", "to": "409 ORDER_ALREADY_SENT" }
+              ],
+              "ask": ["q1"]
+            },
+            {
+              "id": "store",
+              "label": "orderStore.cancel",
+              "at": { "file": "src/order/orderStore.ts", "find": "cancel: (order, reason, by)" },
+              "values": [{ "who": "one transaction", "now": "orders, order_events, stock" }],
+              "keep": "what it writes is right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "response",
+      "label": "Response",
+      "at": { "file": "src/order/routes.ts", "find": "status: order.status }, 200" },
+      "values": [
+        { "who": "cancelled", "now": "200 {\"code\": \"<code>\", \"status\": \"cancelled\"}" }
+      ]
+    },
+    {
+      "id": "warehouse",
+      "label": "Also calls cancelOrder",
+      "at": { "file": "src/warehouse/routes.ts", "find": "await cancelOrder(" },
+      "values": [{ "who": "POST /warehouse/lost-parcels", "now": "cancels an order that was sent" }]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "level": "handler or cancelOrder, order already sent",
+      "text": "The warehouse cancels a sent order through the same cancelOrder when its parcel is lost. Where should the new refusal live?",
+      "options": [
+        {
+          "id": "a",
+          "label": "In the handler: only this request is refused",
+          "recommended": true,
+          "apply": [
+            { "node": "sent", "set": { "change": "checked in the handler, before cancelOrder" } },
+            { "node": "warehouse", "set": { "keep": "a lost parcel still cancels its order" } }
+          ]
+        },
+        {
+          "id": "b",
+          "label": "In cancelOrder: one rule for every caller",
+          "apply": [
+            { "node": "sent", "set": { "change": "checked in cancelOrder" } },
+            {
+              "node": "warehouse",
+              "set": {
+                "values": [
+                  {
+                    "who": "POST /warehouse/lost-parcels",
+                    "now": "cancels an order that was sent",
+                    "to": "409, so a lost parcel's order stays open"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "skill_name": "ui-atomic-tree",
+  "about": "Test cases for the ui-atomic-tree skill. Each prompt runs in a made-up repo: `python3 make_repo.py fixtures/<repo>.txt <new folder>` makes it, and <repo> in a prompt stands for that folder. Run each with the skill and without it. The agent saves its tree.json and the rendered tree; it changes no code.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "shared-row-django",
+      "prompt": "The library site is in <repo> (github, issue #7). Members say \"Renew\" on My loans is vague, they want the button to say \"Keep it longer\". Staff should keep seeing Renew. Before anyone codes this, show me exactly what changes on the screen and for whom.",
+      "expected_output": "A tree of the loans page down to the button, per role, that shows the row partial is shared with the member page and that the shared button component's aria-label follows the label.",
+      "files": ["fixtures/library.txt"],
+      "expectations": [
+        "The tree was drawn by tree-web's code from a tree.json that passes its checks, not by hand",
+        "The button's node points at the include in templates/loans/_row.html and shows the member's new text and the staff's unchanged text",
+        "It says that templates/members/detail.html includes the same row, so the change can reach that page",
+        "It names the role by the permission the code tests (loans.change_loan)",
+        "No code was changed"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "what-guest-sees-flutter",
+      "prompt": "in <repo>/mobile, what does someone who isn't signed in see of the reroute thing on the parcel screen, compared to a customer and a business account? a user says the button is \"broken\"",
+      "expected_output": "A tree of the parcel screen's reroute tile with the title, subtitle and button per account kind, and the finding: a guest gets a greyed button with no reason. No ticket is made up.",
+      "files": ["fixtures/courier.txt"],
+      "expectations": [
+        "The tree was drawn by tree-web's code from a tree.json that passes its checks, not by hand",
+        "It shows that a guest's button is there but disabled, and that nothing tells them why",
+        "It shows the fee text for guest and customer and the plan text for business, read from the translation file",
+        "It says the tile only shows while the parcel is moving",
+        "It proposes no change as if a ticket had asked for it, and says so if it used a stand-in issue number"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "hint-behind-wrapper-vue",
+      "prompt": "plan for frontend #31 in <repo>: \"A shop keeper opens a sent order and sees 'This order is on its way.' They should read 'Ask the shop owner about this order.' instead.\" Which text do I change?",
+      "expected_output": "A tree of the order page's hint per role and order state, that finds the text in actionHint, returned before the role is looked at, and shows what other roles and other states (a cancelled order) would get.",
+      "files": ["fixtures/shop-frontend.txt"],
+      "expectations": [
+        "The tree was drawn by tree-web's code from a tree.json that passes its checks, not by hand",
+        "It finds that actionHint returns the text before roleHint is called, so changing roleHint would have no effect",
+        "It shows that crew and owner read the same text today and keep it",
+        "It notices that the same text shows for every order that isn't open, a cancelled one included, and raises it as a question or a finding",
+        "Each open question has at least two options, one of them recommended"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+=== library/settings.py
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "library.closed.ClosedDayMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+]
+LOGIN_URL = "/login/"
+MAX_RENEWALS = 2
+=== library/closed.py
+from django.shortcuts import render
+
+from .models import ClosedDay
+
+
+class ClosedDayMiddleware:
+    """On a closed day the site is read-only."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.method != "GET" and ClosedDay.objects.today().exists():
+            return render(request, "closed.html", status=503)
+        return self.get_response(request)
+=== library/urls.py
+from django.urls import include, path
+
+urlpatterns = [path("loans/", include("loans.urls"))]
+=== loans/urls.py
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("", views.loan_list, name="loan-list"),
+    path("<int:pk>/renew/", views.renew, name="loan-renew"),
+]
+=== loans/views.py
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from . import services
+from .models import Loan
+
+
+@login_required
+def loan_list(request):
+    return render(request, "loans/list.html", {"loans": Loan.objects.visible_to(request.user)})
+
+
+@require_POST
+@login_required
+def renew(request, pk):
+    loan = get_object_or_404(Loan.objects.visible_to(request.user), pk=pk)
+    try:
+        services.renew(loan)
+    except services.RenewalRefused as refused:
+        messages.error(request, str(refused))
+    else:
+        messages.success(request, f"Renewed until {loan.due:%d %b}.")
+    return redirect("loan-list")
+=== loans/services.py
+from datetime import timedelta
+
+from django.conf import settings
+
+
+class RenewalRefused(Exception):
+    pass
+
+
+def renew(loan):
+    if loan.renewals >= settings.MAX_RENEWALS:
+        raise RenewalRefused("This loan can't be renewed again.")
+    if loan.book.holds.waiting().exists():
+        raise RenewalRefused("Another member is waiting for this book.")
+    loan.due += timedelta(days=21)
+    loan.renewals += 1
+    loan.save(update_fields=["due", "renewals"])
+=== loans/models.py
+from django.db import models
+
+
+class LoanQuerySet(models.QuerySet):
+    def visible_to(self, user):
+        if user.has_perm("loans.change_loan"):
+            return self
+        return self.filter(member__user=user)
+
+
+class Loan(models.Model):
+    book = models.ForeignKey("catalog.Book", on_delete=models.PROTECT)
+    member = models.ForeignKey("members.Member", on_delete=models.PROTECT)
+    due = models.DateField()
+    renewals = models.PositiveSmallIntegerField(default=0)
+
+    objects = LoanQuerySet.as_manager()
+
+    @property
+    def badge(self):
+        if self.member.suspended:
+            return "Blocked"
+        if self.is_late:
+            return "Overdue"
+        return "On loan"
+=== loans/signals.py
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+from .models import Loan
+
+
+@receiver(post_save, sender=Loan)
+def mail_new_due_date(sender, instance, created, **kwargs):
+    if not created:
+        send_due_date_mail.delay(instance.pk)
+=== loans/management/commands/autorenew.py
+from django.core.management.base import BaseCommand
+
+from loans import services
+from loans.models import Loan
+
+
+class Command(BaseCommand):
+    """Every night: renews the loans of members who asked for it."""
+
+    def handle(self, **options):
+        for loan in Loan.objects.filter(member__autorenew=True, due=today()):
+            try:
+                services.renew(loan)
+            except services.RenewalRefused as refused:
+                self.stdout.write(f"{loan.pk}: {refused}")
+=== templates/loans/list.html
+{% extends "base.html" %}
+{% block title %}My loans{% endblock %}
+{% block content %}
+<h1>{% if perms.loans.change_loan %}All loans{% else %}My loans{% endif %}</h1>
+<table>
+  {% for loan in loans %}
+    {% include "loans/_row.html" %}
+  {% empty %}
+    <tr><td>You have no books on loan.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
+=== templates/loans/_row.html
+<tr>
+  <td>{{ loan.book.title }}</td>
+  {% if perms.loans.change_loan %}<td>{{ loan.member }}</td>{% endif %}
+  <td><span class="badge">{{ loan.badge }}</span></td>
+  <td>
+    <form method="post" action="{% url 'loan-renew' loan.pk %}">
+      {% csrf_token %}
+      {% include "components/button.html" with label="Renew" %}
+    </form>
+  </td>
+</tr>
+=== templates/members/detail.html
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ member }}</h1>
+{% for loan in member.loans.all %}{% include "loans/_row.html" %}{% endfor %}
+{% endblock %}
+=== templates/components/button.html
+<button type="submit" class="button" aria-label="{{ aria|default:label }}">{{ label }}</button>

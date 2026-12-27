@@ -1,0 +1,174 @@
+=== gateway/routes.yaml
+routes:
+  - path: /v1/parcels/{id}/reroute
+    methods: [POST]
+    auth: { type: jwt, scopes: [parcel.write] }
+    rate_limit: { per_minute: 5, by: subject }
+    upstream: parcels:8080
+  - path: /internal/parcels/{id}/reroute
+    methods: [POST]
+    auth: { type: mtls, clients: [support-desk] }
+    upstream: parcels:8080
+=== services/parcels/main.go
+package main
+
+func main() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /v1/parcels/{id}/reroute", handleReroute)
+	mux.HandleFunc("POST /internal/parcels/{id}/reroute", handleReroute)
+	log.Fatal(http.ListenAndServe(":8080", withTrace(withRecover(mux))))
+}
+=== services/parcels/reroute.go
+package main
+
+type rerouteBody struct {
+	Postcode string `json:"postcode"`
+}
+
+func handleReroute(w http.ResponseWriter, r *http.Request) {
+	var body rerouteBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		reply(w, http.StatusBadRequest, "bad_json")
+		return
+	}
+	id, err := requestReroute(r.Context(), r.PathValue("id"), body.Postcode)
+	switch {
+	case errors.Is(err, errNoParcel):
+		reply(w, http.StatusNotFound, "no_parcel")
+	case errors.Is(err, errPending):
+		reply(w, http.StatusConflict, "reroute_pending")
+	case err != nil:
+		reply(w, http.StatusInternalServerError, "internal")
+	default:
+		w.WriteHeader(http.StatusAccepted)
+		json.NewEncoder(w).Encode(map[string]string{"request": id})
+	}
+}
+=== services/parcels/store.go
+package main
+
+var (
+	errNoParcel = errors.New("no parcel")
+	errPending  = errors.New("a reroute is pending")
+)
+
+// requestReroute stores the request and its event in one transaction; the relay publishes the event.
+func requestReroute(ctx context.Context, parcel, postcode string) (string, error) {
+	id := newID()
+	err := inTx(ctx, func(tx *sql.Tx) error {
+		if _, err := tx.Exec(`INSERT INTO reroutes (id, parcel_id, postcode, state) VALUES ($1, $2, $3, 'pending')`, id, parcel, postcode); err != nil {
+			return mapErr(err)
+		}
+		_, err := tx.Exec(`INSERT INTO outbox (topic, payload) VALUES ('reroute.requested', $1)`, id)
+		return err
+	})
+	return id, err
+}
+
+func mapErr(err error) error {
+	switch constraint(err) {
+	case "reroutes_parcel_id_fkey":
+		return errNoParcel
+	case "one_pending_reroute":
+		return errPending
+	}
+	return err
+}
+=== services/parcels/migrations/004_reroutes.sql
+CREATE TABLE reroutes (
+  id text PRIMARY KEY,
+  parcel_id text NOT NULL REFERENCES parcels (id),
+  postcode text NOT NULL,
+  state text NOT NULL
+);
+CREATE UNIQUE INDEX one_pending_reroute ON reroutes (parcel_id) WHERE state = 'pending';
+=== services/depot-worker/consumer.go
+package main
+
+// onRerouteRequested handles the topic reroute.requested, at least once per event.
+func onRerouteRequested(ctx context.Context, id string) error {
+	req, err := loadReroute(ctx, id)
+	if err != nil || req.State != "pending" {
+		return err
+	}
+	if !depots.Covers(req.Postcode) {
+		return finish(ctx, req, "refused", "We don't deliver to that postcode.")
+	}
+	if err := depots.Move(ctx, req.ParcelID, req.Postcode); err != nil {
+		return err // the broker sends it again, 5 times, then to reroute.dead
+	}
+	return finish(ctx, req, "done", "Your parcel is on its way to the new address.")
+}
+=== mobile/lib/session.dart
+enum Account { guest, customer, business }
+
+class Session {
+  const Session(this.account);
+  final Account account;
+  bool get canReroute => account != Account.guest;
+}
+=== mobile/lib/features/parcel/parcel_screen.dart
+class ParcelScreen extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context)!;
+    final session = ref.watch(sessionProvider);
+    final parcel = ref.watch(parcelProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(t.parcelTitle)),
+      body: Column(children: [
+        ParcelTimeline(parcel: parcel),
+        if (parcel.isMoving) RerouteTile(session: session, parcel: parcel),
+      ]),
+    );
+  }
+}
+=== mobile/lib/features/parcel/reroute_tile.dart
+class RerouteTile extends StatelessWidget {
+  const RerouteTile({required this.session, required this.parcel});
+  final Session session;
+  final Parcel parcel;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    return ListTile(
+      title: Text(t.rerouteTitle),
+      subtitle: Text(session.account == Account.business ? t.rerouteFree : t.rerouteFee),
+      trailing: PrimaryButton(
+        label: t.rerouteAction,
+        onPressed: session.canReroute ? () => showRerouteSheet(context, parcel) : null,
+      ),
+    );
+  }
+}
+=== mobile/lib/features/parcel/reroute_sheet.dart
+void showRerouteSheet(BuildContext context, Parcel parcel) {
+  final t = AppLocalizations.of(context)!;
+  showModalBottomSheet(
+    context: context,
+    builder: (_) => FormSheet(
+      title: t.rerouteTitle,
+      fields: [PostcodeField(label: t.postcode)],
+      action: PrimaryButton(label: t.rerouteAction, onPressed: () => submit(parcel)),
+    ),
+  );
+}
+=== mobile/lib/l10n/app_en.arb
+{
+  "parcelTitle": "Your parcel",
+  "rerouteTitle": "Send it somewhere else",
+  "rerouteFee": "Costs 2.50",
+  "rerouteFree": "Included in your plan",
+  "rerouteAction": "Reroute",
+  "postcode": "Postcode"
+}
+=== mobile/lib/l10n/app_nl.arb
+{
+  "parcelTitle": "Je pakket",
+  "rerouteTitle": "Naar een ander adres",
+  "rerouteFee": "Kost 2,50",
+  "rerouteFree": "Inbegrepen",
+  "rerouteAction": "Omleiden",
+  "postcode": "Postcode"
+}

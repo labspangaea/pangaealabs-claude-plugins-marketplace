@@ -1,0 +1,28 @@
+{
+  "description": "While a tree-web session is open for the folder, questions to the user go to its page",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/tw-hook.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/tw-hook.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "title": "[QA][SHOP-101] Order detail products miss the type (New/Used)",
+  "description": "**Bug.** In the order detail each product's second line shows only the category. Expected \"New · Shoes & Socks\", as the AC in SHOP-7 says.\n\n- Jira: https://jira.example.com/browse/SHOP-101, also SHOP-102 and SHOP-103.\n- The same modal is in #22 and #23; the fix is !31 with frontend!12 (shop-backend#21 holds the API side).\n- Reproduced at @ {BE_SHA7}. The ISO-UTF-13 in the export's header is unrelated, and so is 2026-11-27.\n\n![order detail](/uploads/00000000000000000000000000000001/order-detail.png){width=600 height=300}\n",
+  "labels": ["QA", "bug"],
+  "web_url": "https://gitlab.example.com/shop/web-shop/shop-backend/-/issues/21",
+  "state": "opened",
+  "created_at": "2026-11-27T02:00:00Z",
+  "author": { "username": "qa" }
+}

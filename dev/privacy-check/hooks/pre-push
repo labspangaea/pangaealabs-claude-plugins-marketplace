@@ -1,0 +1,8 @@
+#!/bin/sh
+# Every commit being pushed that no remote has yet.
+while read -r _ local _ _; do
+  case "$local" in *[!0]*) ;; *) continue ;; esac
+  for sha in $(git rev-list "$local" --not --remotes); do
+    python3 "$(git rev-parse --show-toplevel)/dev/privacy-check/privacy_check.py" range "$sha^!" </dev/null || exit 1
+  done
+done

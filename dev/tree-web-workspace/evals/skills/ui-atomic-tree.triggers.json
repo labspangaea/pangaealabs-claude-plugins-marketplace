@@ -1,0 +1,34 @@
+[
+  {
+    "query": "QA filed #212: on the invoices screen the empty state still says 'No records' and accountants should see a different button than admins. can you plan this before we touch the code",
+    "should_trigger": true
+  },
+  {
+    "query": "which component does the text \"Awaiting pickup\" on the driver's dashboard come from? and is it used anywhere else",
+    "should_trigger": true
+  },
+  {
+    "query": "here's the mockup for the new profile header (docs/profile-v2.png). compare it with what src/screens/Profile.tsx shows now and tell me what's different, per plan (free / pro)",
+    "should_trigger": true
+  },
+  {
+    "query": "I want to rename 'Workspace' to 'Team' in the settings tabs. what else on screen would change with it?",
+    "should_trigger": true
+  },
+  {
+    "query": "why does PATCH /api/profile give a 403 for editors but not for admins? walk me through where it's checked",
+    "should_trigger": false
+  },
+  {
+    "query": "the settings page looks dated, redesign the header and pick nicer colours for the badges",
+    "should_trigger": false
+  },
+  {
+    "query": "refactor UserCard.vue into smaller atoms and molecules, and move them to components/atoms",
+    "should_trigger": false
+  },
+  {
+    "query": "show the tree I made yesterday on the tree web page again and tell me which questions I still have to answer",
+    "should_trigger": false
+  }
+]

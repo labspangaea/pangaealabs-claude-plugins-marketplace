@@ -1,0 +1,159 @@
+{
+  "kind": "ui",
+  "title": "Order page: \"Cancel order\" instead of \"Delete\" (SHOP-24)",
+  "issue": 24,
+  "repo": "frontend",
+  "nodes": [
+    {
+      "id": "role",
+      "label": "Role",
+      "at": { "file": "app/composables/useViewer.ts", "find": "export type Viewer" },
+      "values": [{ "who": "viewer", "now": "crew, keeper or owner" }]
+    },
+    {
+      "id": "page",
+      "label": "Page: Order <code>",
+      "at": { "file": "app/pages/orders/[code].vue", "find": "<AppPageHeader" },
+      "children": [
+        {
+          "id": "actions",
+          "label": "Section: <OrderActions>",
+          "at": { "file": "app/pages/orders/[code].vue", "find": "<OrderActions" },
+          "children": [
+            {
+              "id": "hint",
+              "label": "hint",
+              "at": { "file": "app/components/order/OrderActions.vue", "find": "class=\"hint\"" },
+              "children": [
+                {
+                  "id": "hint-closed",
+                  "label": "order not open",
+                  "at": { "file": "app/utils/orderActions.ts", "find": "order.status !== 'open'" },
+                  "values": [{ "who": "all roles", "now": "\"This order is on its way.\"" }],
+                  "ask": ["q2"]
+                },
+                {
+                  "id": "hint-open",
+                  "label": "order open",
+                  "at": { "file": "app/utils/orderActions.ts", "find": "function roleHint(" },
+                  "values": [
+                    {
+                      "who": "crew, owner",
+                      "now": "\"You can delete the order until it is sent.\"",
+                      "to": "\"You can cancel the order until it is sent.\""
+                    },
+                    {
+                      "who": "keeper",
+                      "now": "no hint",
+                      "to": "\"Ask the shop owner to cancel this order.\""
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "button",
+              "label": "button (danger)",
+              "at": {
+                "file": "app/components/order/OrderActions.vue",
+                "find": ":label=\"CANCEL_LABEL\""
+              },
+              "values": [{ "who": "crew, owner", "now": "\"Delete\"", "to": "\"Cancel order\"" }],
+              "who": "not for keeper"
+            },
+            {
+              "id": "dialog",
+              "label": "dialog title",
+              "at": { "file": "app/components/order/OrderActions.vue", "find": "<AppConfirm" },
+              "values": [{ "who": "crew, owner", "now": "\"Delete\"", "to": "\"Cancel order\"" }]
+            },
+            {
+              "id": "print",
+              "label": "button \"Print receipt\"",
+              "at": { "file": "app/components/order/OrderActions.vue", "find": "Print receipt" },
+              "who": "all roles",
+              "keep": "not in the ticket"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "list",
+      "label": "Page: Orders",
+      "at": { "file": "app/pages/orders/index.vue", "find": "<OrderCard" },
+      "children": [
+        {
+          "id": "menu-item",
+          "label": "Item: <OrderCard>, menu",
+          "at": { "file": "app/components/order/OrderCard.vue", "find": ":label=\"CANCEL_LABEL\"" },
+          "values": [{ "who": "crew, owner", "now": "\"Delete\", the same CANCEL_LABEL" }],
+          "ask": ["q1"]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "level": "Orders page → card → menu, crew and owner",
+      "text": "The ticket names only the order page, but the menu on each card of the Orders page takes its \"Delete\" from the same constant. Should it say \"Cancel order\" too?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Yes, change the constant: one action, one name",
+          "recommended": true,
+          "apply": [
+            {
+              "node": "menu-item",
+              "set": {
+                "values": [{ "who": "crew, owner", "now": "\"Delete\"", "to": "\"Cancel order\"" }]
+              }
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "label": "No, only the order page, with a text of its own",
+          "apply": [
+            { "node": "menu-item", "set": { "keep": "the ticket names only the order page" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "level": "order page → hint, keeper, order not open",
+      "text": "The hint of an order that isn't open is chosen before the role is looked at, so on a sent order a keeper reads \"This order is on its way.\" and not the ticket's new text. Keep that?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Keep it: nobody can cancel a sent order, the owner neither",
+          "recommended": true,
+          "apply": [
+            { "node": "hint-closed", "set": { "keep": "the owner can't cancel it either" } }
+          ]
+        },
+        {
+          "id": "b",
+          "label": "A keeper reads the new text on every order",
+          "apply": [
+            {
+              "node": "hint-closed",
+              "set": {
+                "values": [
+                  { "who": "crew, owner", "now": "\"This order is on its way.\"" },
+                  {
+                    "who": "keeper",
+                    "now": "\"This order is on its way.\"",
+                    "to": "\"Ask the shop owner to cancel this order.\""
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
