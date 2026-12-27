@@ -19,9 +19,9 @@ One markdown source, every template. No copy-paste.
 
 # Coverage in three figures.
 
-- **4.872** operational units across 38 provinces
-- **15,2 jt** active acmeies nationwide
-- **98,8%** weekly distribution compliance
+- **1,240** documents rendered this quarter
+- **5** templates from one source
+- **97.5%** first-try render success
 
 ---
 
@@ -31,7 +31,7 @@ One markdown source, every template. No copy-paste.
 
 # From one source to a polished deck.
 
-![From one markdown source through docsmith to a polished PDF deck.](acmecme/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/evals/sample/diagrams/deck-flow.svg)
+![From one markdown source through docsmith to a polished PDF deck.](diagrams/deck-flow.svg)
 
 The same content flows through any template's design system — each diagram is a
 hand-written raw SVG embedded directly into every output.

@@ -96,7 +96,7 @@ Most mishaps in the cloud are not clever break-ins — they start with a small, 
 
 # Two keys are better than *one* 🐻
 
-![A pastel cloud village guarded by a friendly lock](acmecme/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/kawaii-storybook/diagrams/hero.svg)
+![A pastel cloud village guarded by a friendly lock](diagrams/hero.svg)
 
 - **Concept** Add a second little check after your password — a code from your phone.
 - **Appeal** Even if someone learns your password, they still can't get in.
@@ -281,7 +281,7 @@ Most mishaps in the cloud are not clever break-ins — they start with a small, 
 
 # One safe little *village*
 
-![A pastel cloud village guarded by a friendly lock, with perches for the bear, fox, and owl](acmecme/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/kawaii-storybook/diagrams/hero.svg)
+![A pastel cloud village guarded by a friendly lock, with perches for the bear, fox, and owl](diagrams/hero.svg)
 
 Strong keys, careful sharing, and a spare copy — that's the whole story.
 

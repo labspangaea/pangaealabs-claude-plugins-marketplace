@@ -1,15 +1,15 @@
 ---
 template: corporate-deck
-title: "Membangun Bangsa yang Lebih Sehat"
+title: "Mengantar Kopi yang Lebih Segar"
 ---
 
 <!-- _class: cover -->
 
-###### acme 2045
+###### Kopi Segar 2030
 
-# Membangun Bangsa yang *Lebih Sehat*
+# Mengantar Kopi yang *Lebih Segar*
 
-Laporan Program Makan Bergizi · Mei 2026
+Laporan Tahunan Acme Labs · Mei 2026
 
 ---
 
@@ -17,10 +17,10 @@ Laporan Program Makan Bergizi · Mei 2026
 
 ###### Bagian 01
 
-# 15,2 *jt*
+# 15,2 *rb*
 
-acme aktif nasional — didistribusikan setiap hari melalui 4.872 acme
-di 38 provinsi.
+Pelanggan aktif — pesanan dikirim setiap hari kerja melalui 24 gudang
+di 9 kota.
 
 ---
 
@@ -28,32 +28,32 @@ di 38 provinsi.
 
 ###### Angka Operasional · Mei 2026
 
-# Cakupan program acme dalam angka.
+# Layanan kami dalam angka.
 
-- **4.872** unit acme di 38 provinsi
-- **15,2 jt** acme aktif
-- **98,8%** porsi terkirim mingguan
+- **24** gudang di 9 kota
+- **15,2 rb** pelanggan aktif
+- **97,5%** pesanan tiba tepat waktu
 
 ---
 
 <!-- _class: quote -->
 
-> acme yang baik adalah **fondasi** pembangunan manusia Indonesia. Setiap porsi
-> yang kami kirim adalah investasi untuk acme 2045.
+> Kopi yang baik adalah **awal** dari hari yang baik. Setiap kantong
+> yang kami kirim adalah janji untuk pagi berikutnya.
 
 ---
 
 <!-- _class: split -->
 
-###### Alur Operasional acme
+###### Alur Pesanan
 
-# Dari acme acme ke meja acme.
+# Dari kebun kopi ke meja pelanggan.
 
-![Alur operasional acme: perencanaan menu, produksi di acme, distribusi harian, lalu pelaporan dan verifikasi.](acmecme/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/evals/sample/diagrams/alur-operasional.svg)
+![Alur pesanan: pemilihan biji, penyangraian, pengiriman harian, lalu ulasan dan perbaikan.](diagrams/alur-pesanan.svg)
 
-Ahli acme acme menyusun menu mingguan; 4.872 acme memproduksi porsi seimbang
-yang diawasi acme; porsi dikirim setiap hari sekolah; kepatuhan terpantau
-real-time via acme.
+Tim rasa memilih biji setiap minggu; 24 gudang menyangrai dan mengemas
+sesuai pesanan; paket dikirim setiap hari kerja; ulasan pelanggan
+terpantau real-time di dasbor Acme.
 
 ---
 
@@ -61,6 +61,6 @@ real-time via acme.
 
 ###### Terima Kasih
 
-# Bersama menuju *Indonesia Emas 2045.*
+# Bersama menuju *Kopi Segar 2030.*
 
-acme.acme · halo@acme.acme
+acme.example · press@acme.example
