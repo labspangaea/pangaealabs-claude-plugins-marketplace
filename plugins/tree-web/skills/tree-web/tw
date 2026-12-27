@@ -1,0 +1,13 @@
+#!/bin/sh
+# tw, from any folder and shell: this skill's CLI on bun, whose --no-env-file keeps the current
+# folder's .env out of the steps it runs. A symlink to this file works too.
+me=$0
+while [ -L "$me" ]; do
+  to=$(readlink "$me")
+  case $to in /*) me=$to ;; *) me=$(dirname "$me")/$to ;; esac
+done
+command -v bun >/dev/null 2>&1 || {
+  echo 'tw needs bun, which is not on the PATH: https://bun.sh' >&2
+  exit 127
+}
+exec bun --no-env-file "$(dirname "$me")/scripts/tw.ts" "$@"

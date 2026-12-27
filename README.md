@@ -1,9 +1,9 @@
 # Pangaea Labs — Claude Code Plugins Marketplace
 
 A [Claude Code](https://claude.com/claude-code) plugin marketplace by
-**[Pangaea Digital Labs](https://www.pangaea.id/)** — **6 plugins, 15 skills, 3 subagents** across
-document production, QA test design, graphic-design review, backend service scaffolding, and
-Claude Code multi-account setup.
+**[Pangaea Digital Labs](https://www.pangaea.id/)** — plugins for
+document production, QA test design, graphic-design review, backend service scaffolding,
+Claude Code multi-account setup, and planning and shipping a change on a local web page.
 Add the marketplace once, then install whichever you need.
 
 ## Add the marketplace
@@ -32,8 +32,9 @@ See **[docs/install.md](docs/install.md)** for the cross-agent flow, flags, and 
 | **[`go-scaffolder`](#go-scaffolder--scaffold-production-ready-go-services)** | production-ready Go services, hexagonal, 5 HTTP frameworks | 5 | Go 1.26+ · `go-lsp` MCP |
 | **[`elysia-scaffolder`](#elysia-scaffolder--scaffold-production-ready-elysiajsbun-services)** | the ElysiaJS/Bun counterpart, wired to `@labspangaea/ts-lib` | 5 | Bun 1.1+ · `ts-lsp` MCP |
 | **[`agent-profiles`](#agent-profiles--two-claude-subscriptions-one-machine-one-config)** | two Claude subscriptions on one machine, sharing one config | 1 | python3 |
+| **[`tree-web`](#tree-web--plan-check-and-ship-a-change-on-a-local-page)** | plan, check and ship a change on a local web page, with trees, test runs and approvals | 3 | bun · git · gh or glab; gitleaks · uv · claude for its guard |
 
-Each is independent — install one or all six. The `npx` installer warns about a missing toolchain
+Each is independent — install one or all of them. The `npx` installer warns about a missing toolchain
 but never blocks; only the scaffolders hard-require theirs.
 
 ### `docsmith` — markdown → professional, on-brand PDFs
@@ -129,6 +130,21 @@ where a config directory on the Windows drive silently breaks symlinks and file 
 ```
 
 ▸ **The sharing matrix, the WSL notes & the traps that look like success → [agent-profiles README](plugins/agent-profiles/README.md)**
+
+### `tree-web` — plan, check and ship a change on a local page
+
+A local web page, laid out like tmux, that shows one piece of work from issue to deployment: the
+issue, a tree of the change with its open decisions, the test runs, before and after screenshots,
+the pull or merge request draft. You answer and comment on the page, and the agent picks it up. A push, a
+pull or merge request or a comment waits for your passkey. Works with GitHub and GitLab. `/ui-atomic-tree` and `/request-flow-tree` draw
+the trees of a frontend and a backend change. Tested on macOS; not on Linux or WSL yet, and native
+Windows is not supported.
+
+```bash
+/plugin install tree-web@pangaealabs-claude-plugins-marketplace
+```
+
+▸ **What it needs, settings & platforms → [tree-web README](plugins/tree-web/README.md)**
 
 ---
 

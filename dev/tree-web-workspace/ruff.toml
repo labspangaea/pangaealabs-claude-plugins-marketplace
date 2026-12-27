@@ -1,0 +1,9 @@
+# tree-web's Python helpers (scripts/judge.py, scripts/claude_judge.py, evals/geval_grade.py).
+# scripts/lint.ts runs `uvx ruff@0.14.8 check` with this file. They stay Python: DeepTeam and
+# DeepEval are Python-only.
+line-length = 100
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM"]
+# `Refused` reads better than `RefusedError` where it is raised and caught.
+ignore = ["N818"]

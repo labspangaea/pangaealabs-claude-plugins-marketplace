@@ -1,0 +1,21 @@
+$ bun run lint && bun run typecheck && bun run test && bun run build
+$ eslint . && prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+$ nuxt typecheck
+ℹ Nuxt Icon client bundle consist of 43 icons with 10.40KB(uncompressed) in size
+$ vitest run
+
+ RUN  v4.1.11 /work/frontend
+
+ Test Files  29 passed (29)
+      Tests  391 passed (391)
+   Start at  10:32:47
+   Duration  1.29s (transform 1.22s, setup 0ms, import 2.42s, tests 619ms, environment 3ms)
+
+$ nuxt build
+┌  Building Nuxt for production...
+✔ Client built in 5763ms
+✔ Server built in 147ms
+[nitro] ✔ Nuxt Nitro server built
+└  ✨ Build complete!

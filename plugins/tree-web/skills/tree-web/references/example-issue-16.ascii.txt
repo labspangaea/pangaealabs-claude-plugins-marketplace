@@ -1,0 +1,37 @@
+Role / session
+├─ Admin Crew, Shop keeper  viewer: 'crew' | 'keeper' (from me.roles)
+└─ Admin Shop Owner         viewer: 'owner', isOwner = true
+
+Page: Manage Orders         app/pages/orders/index.vue:186
+└─ Section (organism): <OrderSection source="other">  index.vue:238
+   ├─ prop title            Crew/Ke: "Orders of other shops" · Owner: "Orders of other shops" → [#16] "Orders of shops"
+   ├─ prop countText        Crew/Ke: "n orders of k other shops" · Owner: "n orders of k shops"
+   │                        (unchanged, already per role)
+   ├─ slot description      Crew/Ke: old text → [#16] new text · Owner: old text → [#16] new text  ❓1
+   ├─ prop searchLabel      all roles: "Find an order of another shop" (placeholder + aria-label)  ❓2
+   ├─ prop noun             all roles: "orders of other shops" (footer "Showing 1 of 1 orders of other shops", error
+   │                        text)  ❓2
+   ├─ filters (molecule)    all roles: Payment method · Shop region  (unchanged, SHOP-9 done)
+   └─ Item (organism): <OrderCard source="other">  app/components/order/OrderCard.vue:25
+      ├─ badge (atom)       all roles: "In stock" · "Other shop"  (unchanged, not in QA's ticket)
+      ├─ name, package line
+      ├─ pin line (atom) originLine(order,'other')  app/utils/order.ts:344
+      │                     all roles: "SHOP NORTH RIVERSIDE OLD MARKET · NORTH COAST"
+      │                     → [#16] "SHOP NORTH RIVERSIDE OLD MARKET"
+      ├─ total / quantity
+      └─ buttons (atoms)
+         ├─ "See details"   all roles
+         └─ "Copy to my orders"  action: 'copy'  Crew only
+
+❓1 (section → description, Crew/Ke) QA's text drops "and copied into an order of your own", but one level down the card
+   still has Crew's "Copy to my orders". Mention copying in the description, or let the button speak for itself (Shop
+   keeper has no copy button)?
+   ★ b  QA's text exactly; the card's copy button speaks for itself
+     a  Mention copying in the description
+
+❓2 (section → props, Owner) QA marks only the title. The same section's searchLabel, noun (footer, error, empty state)
+   and, one level down, the card badge still say "Other shop". Title only, the section's props too, or the badge as
+   well?
+   ★ a  The section's props too (searchLabel, noun)
+     b  Title only
+     c  The badge as well

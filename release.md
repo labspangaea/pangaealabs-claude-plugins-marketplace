@@ -6,6 +6,16 @@ maintainer command at release time — see `.claude/commands/release-pangaealabs
 
 <!-- RELEASES:TOP — the release command inserts each new entry directly below this line, newest first -->
 
+## tree-web 0.1.0 — 2026-12-27
+Plan, check and ship a change on a local web page.
+- Added to this marketplace at version 0.1.0.
+- Three skills: `tree-web` (the page and its CLI `tw`), `ui-atomic-tree` and `request-flow-tree`.
+- Works with issues and requests on GitHub (`gh`) and GitLab (`glab`).
+- Needs bun, git and gh or glab, and gitleaks, uv and a signed-in claude for its guard. Tested on macOS;
+  not on Linux or WSL yet; native Windows is not supported.
+- The `npx` installer names what the machine is missing, then offers the settings for one profile
+  (Jira links, deployment URLs). `tw config set` writes them, so `/plugin install` gets the same.
+
 ## docsmith 0.10.0 — 2026-12-27
 `corporate-deck` no longer carries an organisation's logos, font file, names or colours. Decks look different when rendered again.
 - **New palette:** graphite `#2d2a33`, plum `#6f3f7a`, rose `#e0a3b8` and stone `#dcd6d0` on a cool off-white,

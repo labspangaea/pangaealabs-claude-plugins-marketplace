@@ -16,7 +16,7 @@
   },
   "scripts": {
     "start": "node installer/index.mjs",
-    "check": "node --check installer/index.mjs && node --check installer/install.mjs && node --check installer/agents.mjs && node --check installer/marketplace.mjs && node --check installer/profile.mjs"
+    "check": "node --check installer/index.mjs && node --check installer/install.mjs && node --check installer/agents.mjs && node --check installer/marketplace.mjs && node --check installer/profile.mjs && node --check installer/profiles.mjs && node --check installer/treeweb.mjs"
   },
   "dependencies": {
     "@clack/prompts": "^0.7.0"
