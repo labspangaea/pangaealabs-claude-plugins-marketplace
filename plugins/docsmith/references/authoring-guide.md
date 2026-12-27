@@ -13,7 +13,7 @@ date: auto                    # auto = today
 version: "v1.0"
 overrides:                    # optional, per-doc only
   colors: { navy: "#123456" } # handbook (LaTeX) token names
-  tokens: { bgn-blue: "#123456" }  # deck (CSS) var names → :root override
+  tokens: { brand-ink: "#123456" }  # deck (CSS) var names → :root override
 ---
 ```
 Identity/branding (author, company, logo, …) comes from the global
@@ -33,8 +33,8 @@ markdown image using an ABSOLUTE path:
 ~~~
 There is no pre-render step: the handbook (pandoc+tectonic) auto-converts SVG→PDF
 via `rsvg-convert`, and decks (marp) embed the SVG via Chrome. The image alt text
-becomes the figure caption. Absolute paths are required — the build runs from a
-temp dir, so relative image paths won't resolve.
+becomes the figure caption. Prefer absolute paths; a relative one is read
+from the source `.md`'s own folder.
 
 ## handbook (LaTeX book)
 - Chapters = `#`, sections = `##`. TOC, chapter openers, running heads, and the

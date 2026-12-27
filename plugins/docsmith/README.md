@@ -18,7 +18,7 @@ system into a finished PDF. The look is the template's; the brand is your profil
 | Template | Backend | Look |
 |---|---|---|
 | `handbook` | pandoc + tectonic | LaTeX **book** (6.5×9.25in), navy palette, callout cards, dotted-leader TOC. From `ai-roadmap.pdf`. |
-| `corporate-deck` | marp-cli | 16:9 **slides**, formal corporate / civic deck (navy/green/gold, serif Lora accents). Brand per company via the docsmith profile; default look derived from a government design system. |
+| `corporate-deck` | marp-cli | 16:9 **slides**, formal corporate / civic deck (graphite/plum/rose, serif Lora accents). Brand per company via the docsmith profile. |
 | `claudecode-deck` | marp-cli | 16:9 **slides**, Claude editorial (cream/clay, Instrument Serif + Manrope + JetBrains Mono). |
 | `kawaii-storybook` | marp-cli | 16:9 **slides**, soft pastel storybook / NotebookLM (rotating washes, chip-cards, verdict pills, emoji + hand-drawn SVG heroes, full-bleed SVG scenes, callouts, code blocks; Baloo 2 + Nunito + Lora). From `The_Secure_Cloud_Village.pdf`. |
 | `concept-deck` | marp-cli | 16:9 **technical-doc, SVG-first** slides (ByteByteGo idiom) — each concept is one hand-written full-canvas SVG: flat near-white field, black-outlined multi-pastel cards, **black** orthogonal connectors, heavy Poppins titles, sticker icons; mono tech tags + signal accent + one navy statement slide. Minimal class set. Best for system-design / architecture / how-it-works explainers. |

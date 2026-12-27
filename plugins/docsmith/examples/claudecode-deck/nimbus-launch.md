@@ -174,7 +174,7 @@ of jobs land on the *first try* — no dead-letter archaeology, no 3 a.m. replay
 
 # A request's *short life*
 
-![Nimbus request lifecycle: edge router, durable queue, worker pool, result store](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/claudecode-deck/diagrams/split.svg)
+![Nimbus request lifecycle: edge router, durable queue, worker pool, result store](diagrams/split.svg)
 
 Every submission walks the same four stops. The edge authenticates and rate-limits, the durable queue guarantees ordered at-least-once delivery, the worker pool runs your handler in isolation, and the result store keeps it queryable.
 
@@ -200,9 +200,9 @@ Every submission walks the same four stops. The edge authenticates and rate-limi
 
 # Three things you *stop worrying about*
 
-- ![](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/claudecode-deck/diagrams/ic-bolt.svg) **Latency** Jobs start in under 50 ms at p95 — fast enough to sit in a request path.
-- ![](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/claudecode-deck/diagrams/ic-shield.svg) **Isolation** Each run is sandboxed; one bad job can't take its neighbours down.
-- ![](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/claudecode-deck/diagrams/ic-globe.svg) **Reach** Execute close to your data with edges in three regions today, more on the way.
+- ![](diagrams/ic-bolt.svg) **Latency** Jobs start in under 50 ms at p95 — fast enough to sit in a request path.
+- ![](diagrams/ic-shield.svg) **Isolation** Each run is sandboxed; one bad job can't take its neighbours down.
+- ![](diagrams/ic-globe.svg) **Reach** Execute close to your data with edges in three regions today, more on the way.
 
 ---
 
@@ -212,7 +212,7 @@ Every submission walks the same four stops. The edge authenticates and rate-limi
 
 # A deliberate *rollout*
 
-![Nimbus rollout timeline: private alpha, open beta, general release, multi-region](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/claudecode-deck/diagrams/stack.svg)
+![Nimbus rollout timeline: private alpha, open beta, general release, multi-region](diagrams/stack.svg)
 
 > Open beta is live today; general release lands next quarter with billing and SLAs.
 

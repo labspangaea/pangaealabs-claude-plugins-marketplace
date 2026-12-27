@@ -18,37 +18,37 @@ A concept-card walkthrough of retrieval-augmented generation — every concept i
 
 <!-- _class: figure full -->
 
-![RAG end to end — chunk, embed, retrieve, generate](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/concept-deck/diagrams/concept-overview.svg)
+![RAG end to end — chunk, embed, retrieve, generate](diagrams/concept-overview.svg)
 
 ---
 
 <!-- _class: figure full -->
 
-![Without RAG, the model guesses](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/concept-deck/diagrams/concept-problem.svg)
+![Without RAG, the model guesses](diagrams/concept-problem.svg)
 
 ---
 
 <!-- _class: figure full -->
 
-![The RAG architecture](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/concept-deck/diagrams/concept-architecture.svg)
+![The RAG architecture](diagrams/concept-architecture.svg)
 
 ---
 
 <!-- _class: figure full -->
 
-![The RAG pipeline](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/concept-deck/diagrams/concept-pipeline.svg)
+![The RAG pipeline](diagrams/concept-pipeline.svg)
 
 ---
 
 <!-- _class: figure full -->
 
-![The sticker-icon kit](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/concept-deck/diagrams/icon-sheet.svg)
+![The sticker-icon kit](diagrams/icon-sheet.svg)
 
 ---
 
 <!-- _class: figure full -->
 
-![The RAG lifecycle — ingest, serve, evaluate](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/concept-deck/diagrams/concept-lifecycle.svg)
+![The RAG lifecycle — ingest, serve, evaluate](diagrams/concept-lifecycle.svg)
 
 ---
 

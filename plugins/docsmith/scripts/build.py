@@ -185,6 +185,20 @@ def _absolutize_urls(css: str, base: Path) -> str:
     return _URL.sub(repl, css)
 
 
+_IMAGE = _re.compile(r"(!\[[^\]]*\]\()([^)\s<>]+)")
+
+
+def _absolutize_images(md: str, base: Path) -> str:
+    """Point relative image paths at the source's own folder: both backends build
+    from a temp dir. Only paths that exist there change; URLs and absolute paths don't."""
+    def repl(m):
+        path = base / m.group(2)          # an absolute path replaces `base`
+        if Path(m.group(2)).is_absolute() or not path.is_file():
+            return m.group(0)
+        return f"{m.group(1)}<{path.resolve()}>"   # <> because the folder may hold spaces
+    return _IMAGE.sub(repl, md)
+
+
 def render_tokens_css(ds_css_files: list[Path], theme_name: str,
                       overrides: dict, profile: dict) -> str:
     parts = [f"/* @theme {theme_name} */"]
@@ -283,7 +297,7 @@ def build_handbook(tmpl_dir: Path, manifest: dict, merged: dict,
     # strip the YAML front-matter so pandoc doesn't also emit \maketitle
     # (docsmith already parsed it into `merged`; the cover is drawn by \dscover)
     raw = _re.sub(r"\A---\n.*?\n---\n", "", src.read_text(), count=1, flags=_re.DOTALL)
-    body_src.write_text(prefix + raw)
+    body_src.write_text(prefix + _absolutize_images(raw, src.parent))
 
     cmd = ["pandoc", str(body_src), "-o", str(out), "--pdf-engine=tectonic"]
     cmd += manifest.get("pandoc_args", [])
@@ -321,7 +335,7 @@ def build_marp(tmpl_dir: Path, manifest: dict, merged: dict,
     if text_parts:
         footer_parts.append("  ·  ".join(text_parts))
     footer = merged.get("footer") or manifest.get("footer") or (" ".join(footer_parts) if footer_parts else None)
-    slides_md, _ = marp_prep.prepare(src.read_text(), theme_name, footer=footer)
+    slides_md, _ = marp_prep.prepare(_absolutize_images(src.read_text(), src.parent), theme_name, footer=footer)
     slides_file = tmp / "slides.md"
     slides_file.write_text(slides_md)
 

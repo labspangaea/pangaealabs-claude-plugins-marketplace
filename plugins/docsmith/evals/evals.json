@@ -29,12 +29,12 @@
     {
       "id": 3,
       "prompt": "Render evals/sample/corporate-deck-sample.md to the corporate-deck template (the skill renders ONE template and ONE company per run).",
-      "expected_output": "A corporate-deck slide PDF in the corporate-deck brand (navy/green/gold, serif Lora accents) with a cover, a big-stat, a KPI slide, the alur-operasional diagram on a split slide, and a closing.",
+      "expected_output": "A corporate-deck slide PDF in the corporate-deck brand (graphite/plum/rose, serif Lora accents) with a cover, a big-stat, a KPI slide, the alur-pesanan diagram on a split slide, and a closing.",
       "files": ["evals/sample/corporate-deck-sample.md", "evals/sample/profile.yaml"],
       "assertions": [
         "PDF page size is 1440 x 810 pts",
-        "pdftotext contains 'Generasi Emas' and '15,2'",
-        "no raw d2 leaks (no '```d2' or 'direction:' in the PDF text); the alur-operasional diagram is embedded — confirm via its embedded <text> labels (e.g. 'SPPG') in the PDF text layer, since marp embeds SVG as VECTOR, not a raster image (pdfimages will NOT list it)"
+        "pdftotext contains 'Kopi Segar' and '15,2'",
+        "no raw d2 leaks (no '```d2' or 'direction:' in the PDF text); the alur-pesanan diagram is embedded — confirm via its embedded <text> labels (e.g. 'Penyangraian') in the PDF text layer, since marp embeds SVG as VECTOR, not a raster image (pdfimages will NOT list it)"
       ]
     },
     {

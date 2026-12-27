@@ -1,6 +1,6 @@
 ---
 name: make-pdf
-description: Generate professional, on-brand PDFs from markdown using docsmith's design-system templates. Use this whenever the user wants to turn markdown / notes / a report / an outline into a polished PDF, make a "handbook" or "slide deck", render to the BGN (Badan Gizi Nasional) or Claude/"claudecode" brand, produce a "professional PDF / good-looking PDF", or make a cute / kawaii / pastel / storybook / NotebookLM-style deck. Picks one template and one company per run. All visuals — diagrams, charts, and illustrative images alike — are hand-written raw SVG embedded as images (no d2, Mermaid, image generation, or external/R2 image hosting). Templates today: `handbook` (LaTeX book via pandoc+tectonic) plus `corporate-deck`, `claudecode-deck`, `kawaii-storybook`, and `concept-deck` (a ByteByteGo-style, SVG-first tech-doc deck with isometric illustrated covers; 16:9 slides via marp-cli). Do NOT use for editing existing PDFs or for plain `pandoc file.md` with no styling need.
+description: Generate professional, on-brand PDFs from markdown using docsmith's design-system templates. Use this whenever the user wants to turn markdown / notes / a report / an outline into a polished PDF, make a "handbook" or "slide deck", render to a company's own brand or the Claude/"claudecode" brand, produce a "professional PDF / good-looking PDF", or make a cute / kawaii / pastel / storybook / NotebookLM-style deck. Picks one template and one company per run. All visuals — diagrams, charts, and illustrative images alike — are hand-written raw SVG embedded as images (no d2, Mermaid, image generation, or external/R2 image hosting). Templates today: `handbook` (LaTeX book via pandoc+tectonic) plus `corporate-deck`, `claudecode-deck`, `kawaii-storybook`, and `concept-deck` (a ByteByteGo-style, SVG-first tech-doc deck with isometric illustrated covers; 16:9 slides via marp-cli). Do NOT use for editing existing PDFs or for plain `pandoc file.md` with no styling need.
 allowed-tools: [bash, read, write, edit, grep, glob, AskUserQuestion, Task]
 model: sonnet
 ---
@@ -201,8 +201,8 @@ Keep the `.svg` files in the `diagrams/` subfolder of the agreed output folder
     ![Caption](/abs/path/diagrams/funnel.svg){width=80%}
 There is no pre-render step and no diagram manifest: the handbook (pandoc+tectonic)
 auto-converts SVG→PDF via `rsvg-convert`, and decks (marp) embed SVG via Chrome.
-(Absolute paths are required — the build runs from a temp dir, so relative image
-paths won't resolve. The image alt text becomes the figure caption.)
+(Prefer absolute paths; a relative one is read from the source `.md`'s own folder.
+The image alt text becomes the figure caption.)
 
 **Give every SVG an explicit `width` and `height`, not just a `viewBox`.** The
 handbook backend (`rsvg-convert`) can size from a `viewBox` alone, but decks embed
@@ -221,7 +221,8 @@ SVG fails the build.
 
 **Match the active template's palette** so a diagram reads as part of the page, not
 a pasted foreign asset. The navy brand palette (navy `#003060`, amber `#E0821A`,
-violet `#5A3A8A`, green `#1A7A3A`) fits the handbook and `corporate-deck`;
+violet `#5A3A8A`, green `#1A7A3A`) fits the handbook; `corporate-deck` wants graphite
+`#2d2a33`, plum `#6f3f7a`, rose `#e0a3b8` and stone `#dcd6d0`;
 `claudecode-deck` wants its warm editorial tones (clay `#B85838`, cream `#F0EEE6`,
 peach `#F5E6DA`, ink `#262620`); `kawaii-storybook` wants soft pastels. When unsure,
 read the chosen template's `assets/templates/<name>/design-system.md` for its exact

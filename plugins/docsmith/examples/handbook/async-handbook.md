@@ -62,7 +62,7 @@ A great async message does the reader's thinking for them. It states the goal,
 gives just enough context, and makes the next step obvious. The lifecycle below
 shows how one message travels from your keyboard to a recorded decision.
 
-![The async message lifecycle: write, triage, resolve, record, and feed the searchable history back into the next message.](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/handbook/diagrams/async-flow.svg){width=80%}
+![The async message lifecycle: write, triage, resolve, record, and feed the searchable history back into the next message.](diagrams/async-flow.svg){width=80%}
 
 Notice the dashed return path: every recorded decision becomes context that makes
 the *next* message shorter. That compounding is the whole point.

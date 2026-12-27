@@ -1,6 +1,6 @@
 {
   "skill_name": "make-pdf",
-  "note": "Improving an existing skill. baseline = docsmith @ git HEAD (pre-change, snapshot in skill-snapshot/); with_skill = current working tree (kawaii SVG hero/scene + callout + code-block; d2 pipeline removed in favor of hand-written SVG across all templates).",
+  "note": "Improving an existing skill. baseline = docsmith @ git HEAD (pre-change; check the old commit out to re-run it); with_skill = current working tree (kawaii SVG hero/scene + callout + code-block; d2 pipeline removed in favor of hand-written SVG across all templates).",
   "evals": [
     {
       "id": 0,
@@ -21,7 +21,7 @@
     {
       "id": 1,
       "name": "handbook-svg-diagram",
-      "prompt": "Turn this into a short handbook PDF and brand it as SIPGN: a guide titled 'Choosing a Vector Database'. Cover the tradeoffs between pgvector, Pinecone, and Qdrant, include an architecture diagram showing how a RAG app talks to the vector store, and a comparison table. Add a tip callout and a short glossary.",
+      "prompt": "Turn this into a short handbook PDF and brand it as Acme Labs: a guide titled 'Choosing a Vector Database'. Cover the tradeoffs between pgvector, Pinecone, and Qdrant, include an architecture diagram showing how a RAG app talks to the vector store, and a comparison table. Add a tip callout and a short glossary.",
       "expected_output": "A book-trim (6.5x9.25in -> ~468x666pt) handbook PDF with a titled cover, a hand-written SVG architecture diagram embedded as a figure, a comparison, a ::: tip callout, and a Glossary. Regression guard for the d2->SVG removal: the embedded SVG must still render via pandoc/rsvg-convert with no diagram.lua, and no raw ```d2 should leak.",
       "files": [],
       "assertions": [

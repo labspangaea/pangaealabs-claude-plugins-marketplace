@@ -3,7 +3,7 @@
 - company: "Acme Labs"
   author: "Jane Rivera"
   email: "press@acme.example"
-  logo: "/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/evals/sample/logo.png"
+  logo: "evals/sample/logo.png"
   wordmark: "ACME"
   website: "https://acme.example"
   default_confidentiality: "Internal"

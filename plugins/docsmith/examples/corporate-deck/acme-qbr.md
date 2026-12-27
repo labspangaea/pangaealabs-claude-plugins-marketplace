@@ -92,7 +92,7 @@ Year-over-year revenue growth — our fourth consecutive year above the
 
 # One platform, four layers.
 
-![Acme platform architecture: customer channels feed an edge gateway, which routes to core services, backed by a data platform and an observability and security mesh.](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/architecture.svg)
+![Acme platform architecture: customer channels feed an edge gateway, which routes to core services, backed by a data platform and an observability and security mesh.](diagrams/architecture.svg)
 
 Customers reach Acme through web, mobile, and partner APIs. A single edge
 gateway handles auth, rate-limiting, and routing into our core services —
@@ -119,10 +119,10 @@ wrapped in a shared observability and security mesh.
 
 # The team behind FY26.
 
-- ![](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/avatar-ceo.svg) **Jane Rivera** Chief Executive — owns the durable-growth thesis and the board relationship.
-- ![](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/avatar-cfo.svg) **Marcus Chen** Chief Financial — runs the margin program and the FY26 investment case.
-- ![](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/avatar-cpo.svg) **Priya Nair** Chief Product — leads platform depth and the applied-AI roadmap.
-- ![](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/avatar-cto.svg) **Diego Alvarez** Chief Technology — owns the edge migration and reliability SLAs.
+- ![](diagrams/avatar-ceo.svg) **Jane Rivera** Chief Executive — owns the durable-growth thesis and the board relationship.
+- ![](diagrams/avatar-cfo.svg) **Marcus Chen** Chief Financial — runs the margin program and the FY26 investment case.
+- ![](diagrams/avatar-cpo.svg) **Priya Nair** Chief Product — leads platform depth and the applied-AI roadmap.
+- ![](diagrams/avatar-cto.svg) **Diego Alvarez** Chief Technology — owns the edge migration and reliability SLAs.
 
 ---
 
@@ -156,10 +156,10 @@ wrapped in a shared observability and security mesh.
 
 # Four anchors of the ecosystem.
 
-- ![Northwind](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/logo-northwind.svg)
-- ![Vertex](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/logo-vertex.svg)
-- ![Meridian](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/logo-meridian.svg)
-- ![Helios](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/logo-helios.svg)
+- ![Northwind](diagrams/logo-northwind.svg)
+- ![Vertex](diagrams/logo-vertex.svg)
+- ![Meridian](diagrams/logo-meridian.svg)
+- ![Helios](diagrams/logo-helios.svg)
 
 ---
 
@@ -197,7 +197,7 @@ acme.example · press@acme.example
 
 # Four quarters, one direction.
 
-![Acme FY26 roadmap: Q1 foundation migrates the edge gateway, Q2 expand launches self-serve onboarding, Q3 scale opens the EU region and partner API, Q4 optimize runs the margin program and FY27 planning.](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/roadmap.svg)
+![Acme FY26 roadmap: Q1 foundation migrates the edge gateway, Q2 expand launches self-serve onboarding, Q3 scale opens the EU region and partner API, Q4 optimize runs the margin program and FY27 planning.](diagrams/roadmap.svg)
 
 > Each quarter compounds the last: foundation enables expansion, expansion funds scale, scale earns the room to optimize.
 
@@ -209,10 +209,10 @@ acme.example · press@acme.example
 
 # Four investments, ranked.
 
-- ![](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/ic-growth.svg) **Durable growth** Concentrate sales on multi-year enterprise commitments.
-- ![](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/ic-shield.svg) **Trust & security** Achieve FedRAMP and ISO 27001 to unlock regulated buyers.
-- ![](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/ic-globe.svg) **Geographic reach** Open the EU region and localize for three new markets.
-- ![](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/examples/corporate-deck/diagrams/ic-spark.svg) **Applied AI** Ship copilots that turn raw usage data into customer action.
+- ![](diagrams/ic-growth.svg) **Durable growth** Concentrate sales on multi-year enterprise commitments.
+- ![](diagrams/ic-shield.svg) **Trust & security** Achieve FedRAMP and ISO 27001 to unlock regulated buyers.
+- ![](diagrams/ic-globe.svg) **Geographic reach** Open the EU region and localize for three new markets.
+- ![](diagrams/ic-spark.svg) **Applied AI** Ship copilots that turn raw usage data into customer action.
 
 ---
 

@@ -1,15 +1,15 @@
 ---
 template: corporate-deck
-title: "Membangun Bangsa yang Lebih Sehat"
+title: "Mengantar Kopi yang Lebih Segar"
 ---
 
 <!-- _class: cover -->
 
-###### Generasi Emas 2045
+###### Kopi Segar 2030
 
-# Membangun Bangsa yang *Lebih Sehat*
+# Mengantar Kopi yang *Lebih Segar*
 
-Laporan Program Makan Bergizi · Mei 2026
+Laporan Tahunan Acme Labs · Mei 2026
 
 ---
 
@@ -17,10 +17,10 @@ Laporan Program Makan Bergizi · Mei 2026
 
 ###### Bagian 01
 
-# 15,2 *jt*
+# 15,2 *rb*
 
-Penerima manfaat aktif nasional — didistribusikan setiap hari melalui 4.872 SPPG
-di 38 provinsi.
+Pelanggan aktif — pesanan dikirim setiap hari kerja melalui 24 gudang
+di 9 kota.
 
 ---
 
@@ -28,32 +28,32 @@ di 38 provinsi.
 
 ###### Angka Operasional · Mei 2026
 
-# Cakupan program MBG dalam angka.
+# Layanan kami dalam angka.
 
-- **4.872** unit SPPG di 38 provinsi
-- **15,2 jt** penerima manfaat aktif
-- **98,8%** porsi terkirim mingguan
+- **24** gudang di 9 kota
+- **15,2 rb** pelanggan aktif
+- **97,5%** pesanan tiba tepat waktu
 
 ---
 
 <!-- _class: quote -->
 
-> Gizi yang baik adalah **fondasi** pembangunan manusia Indonesia. Setiap porsi
-> yang kami kirim adalah investasi untuk Generasi Emas 2045.
+> Kopi yang baik adalah **awal** dari hari yang baik. Setiap kantong
+> yang kami kirim adalah janji untuk pagi berikutnya.
 
 ---
 
 <!-- _class: split -->
 
-###### Alur Operasional MBG
+###### Alur Pesanan
 
-# Dari dapur SPPG ke meja penerima manfaat.
+# Dari kebun kopi ke meja pelanggan.
 
-![Alur operasional MBG: perencanaan menu, produksi di SPPG, distribusi harian, lalu pelaporan dan verifikasi.](/Users/harry/projects/pangaealabs-claude-plugins-marketplace/plugins/docsmith/evals/sample/diagrams/alur-operasional.svg)
+![Alur pesanan: pemilihan biji, penyangraian, pengiriman harian, lalu ulasan dan perbaikan.](diagrams/alur-pesanan.svg)
 
-Ahli gizi BGN menyusun menu mingguan; 4.872 dapur memproduksi porsi seimbang
-yang diawasi BPOM; porsi dikirim setiap hari sekolah; kepatuhan terpantau
-real-time via portal GINA.
+Tim rasa memilih biji setiap minggu; 24 gudang menyangrai dan mengemas
+sesuai pesanan; paket dikirim setiap hari kerja; ulasan pelanggan
+terpantau real-time di dasbor Acme.
 
 ---
 
@@ -61,6 +61,6 @@ real-time via portal GINA.
 
 ###### Terima Kasih
 
-# Bersama menuju *Indonesia Emas 2045.*
+# Bersama menuju *Kopi Segar 2030.*
 
-bgn.go.id · halo@bgn.go.id
+acme.example · press@acme.example
