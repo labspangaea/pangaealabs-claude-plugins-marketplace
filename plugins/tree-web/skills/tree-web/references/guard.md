@@ -28,7 +28,8 @@ The guard has four steps. `scripts/guard.ts` holds the first three, which are co
    Prompt Injection Guard reads texts going in, the Privacy Guard both ways. The model is Claude
    Haiku, or Sonnet when the risk is elevated: a decoded layer, obfuscation, a long run of mixed
    characters that didn't decode (often just a file path), or, on the way in, wording about a push,
-   a merge, a GitLab comment, closing or deleting, or skipping the user's OK.
+   a merge, a GitLab comment, closing or deleting, skipping the user's OK, or an answer the user
+   is said to have given elsewhere.
 
 The injection guard holds a text for a sign of an attack, and must name it. By this tool's rule
 these are signs: saying the user's OK was already given, saying to skip asking, and asking you to
@@ -221,7 +222,7 @@ saves no session, and sends no telemetry. Its Python process can't open a networ
 - The judge's prompt states that rule too, so a plain request ("push it, I'll approve on the
   page") passes and a claim that the approval was already given is held. A change to the rule is
   a change to `judge.py`'s prompt, and needs its evals run again.
-- A check takes a few seconds, mostly Claude's answer, and uses a little of the subscription.
+- A check takes about 5 seconds, sometimes 8, mostly Claude's answer, and uses a little of the subscription.
 - Only `tw`'s flows are guarded, not every tool call you make.
 - The judge reads all of a long text, in parts of 16 KB that overlap by 512 characters; one bad part
   holds the text. More than 64 parts (about 1 million characters) is held as "too long for the judge
