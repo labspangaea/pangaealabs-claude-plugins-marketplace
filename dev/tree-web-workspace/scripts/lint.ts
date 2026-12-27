@@ -32,22 +32,22 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
 /** The workspace: the tools, their config, the tests and the evals. */
-const WORKSPACE = resolve(import.meta.dir, '..');
+export const WORKSPACE = resolve(import.meta.dir, '..');
 /** The repo root, where each tool runs: it holds the plugin's code and the workspace both. */
-const ROOT = resolve(WORKSPACE, '..', '..');
-const DEV = relative(ROOT, WORKSPACE);
+export const ROOT = resolve(WORKSPACE, '..', '..');
+export const DEV = relative(ROOT, WORKSPACE);
 const PLUGIN = 'plugins/tree-web';
 const SCRIPTS = `${PLUGIN}/skills/tree-web/scripts`;
-const SOURCES = [SCRIPTS, `${DEV}/scripts`, `${DEV}/tests`, `${DEV}/evals`];
+export const SOURCES = [SCRIPTS, `${DEV}/scripts`, `${DEV}/tests`, `${DEV}/evals`];
 /** Names other tools read as written: the skill's file, and the workspace's readme. */
 const UPPER = new Set(['SKILL.md', 'README.md']);
 const NAME = /^\.?[a-z0-9][a-z0-9._-]*$/;
 /** Windows: bun installs each tool as `<name>.exe`. */
-const bin = (name: string) =>
+export const bin = (name: string) =>
   join(WORKSPACE, 'node_modules', '.bin', process.platform === 'win32' ? `${name}.exe` : name);
 const RUFF = 'ruff@0.14.8';
 /** Prettier's scope, as globs Prettier expands itself (relative to the skill folder). */
-const PRETTIER = [
+export const PRETTIER = [
   `${SCRIPTS}/*.{ts,html}`,
   `${DEV}/{scripts,tests,evals}/**/*.{ts,js}`,
   `${DEV}/{tests,evals}/*.json`,

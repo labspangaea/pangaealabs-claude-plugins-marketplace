@@ -3,7 +3,8 @@
 The plugin's code is in `plugins/tree-web/`; its tests, lint, coverage baseline and evals are here,
 so that installing the plugin brings none of them. Every command below runs from the repo root.
 
-`bun --no-env-file test ./dev/tree-web-workspace/tests/`. No CI runs them. The guard's tests use a
+`bun --no-env-file test ./dev/tree-web-workspace/tests/`. `.github/workflows/tree-web.yml` runs them on
+Linux for each PR. The guard's tests use a
 stub judge and gitleaks; the passkey tests use a software key (for `localhost` or a phone's host
 name) and one assertion recorded from Chromium's virtual authenticator. `tls.test.ts` judges the
 certificates through a real TLS handshake and node:crypto's parser; `qr.test.ts` compares every
@@ -21,6 +22,7 @@ processes and two machines; `lock.test.ts` the lock module; `race.test.ts` two `
 session, and what starts just as forget takes its folder; `lessons.test.ts` `tw lessons`, on made-up session folders and from the page to the bell;
 `steps.test.ts` a run's result and what it leaves running; `deploy.test.ts` (deployed.ts),
 `mr.test.ts` (mrtext.ts) and `watch.test.ts` (a folder the system can't watch) their parts of tw;
+`staged.test.ts` the commit hooks, through real commits in a small repo;
 `question.test.ts` questions on the page, the hooks as processes, an answer in words and Ask again
 (`ask.test.ts`: their texts alone); `hints.test.ts` what
 `tw watch`, a save and a resume say to do next (hints.ts); `verbs.test.ts` the verbs' flags and `--help`, and the `tw`
@@ -236,6 +238,12 @@ bundles on each load, and a paired phone's is `scripts/phone.ts` at `/phone.js`;
 render) comes in as `views`. A module's functions are not globals, so a function
 `evals/page_checks.js` calls inside the page is put on `window` (`openInVsCode`, and the link rule's
 `vscodeTarget`, `checkoutOf`, `treeLocations`, `relativeTo`).
+
+## Before a commit
+
+`scripts/staged.ts` is what the pre-commit hook runs (CLAUDE.md, "Commit hooks"): ESLint and Prettier on
+the staged files only, in 2 to 3 seconds, with the fixes added to the commit. Its scope is lint.ts's.
+The other gates (tsc, jscpd, knip, ruff) read the whole tree and stay in `lint.ts`.
 
 ## Coverage
 

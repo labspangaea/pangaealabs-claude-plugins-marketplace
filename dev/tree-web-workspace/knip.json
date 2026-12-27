@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "plugins/tree-web/skills/tree-web/scripts/{tw,page,phone}.ts",
-    "dev/tree-web-workspace/scripts/{lint,coverage}.ts",
+    "dev/tree-web-workspace/scripts/{lint,staged,coverage}.ts",
     "dev/tree-web-workspace/tests/*.test.ts",
     "dev/tree-web-workspace/evals/{page_fixture,run_guard_eval}.ts"
   ],

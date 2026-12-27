@@ -1,8 +1,10 @@
 #!/bin/sh
-# Every commit being pushed that no remote has yet.
+# Every commit being pushed that no remote has yet. The check is the one beside this hook: the branch
+# checked out may not have it.
+here=$(cd "$(dirname "$0")/.." && pwd)
 while read -r _ local _ _; do
   case "$local" in *[!0]*) ;; *) continue ;; esac
   for sha in $(git rev-list "$local" --not --remotes); do
-    python3 "$(git rev-parse --show-toplevel)/dev/privacy-check/privacy_check.py" range "$sha^!" </dev/null || exit 1
+    python3 "$here/privacy_check.py" range "$sha^!" </dev/null || exit 1
   done
 done

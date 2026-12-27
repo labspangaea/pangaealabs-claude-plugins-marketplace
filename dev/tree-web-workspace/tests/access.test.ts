@@ -25,6 +25,7 @@ import {
   type AskResult,
   type TreeWebServer,
 } from '../../../plugins/tree-web/skills/tree-web/scripts/tw';
+import { isWatched } from '../../../plugins/tree-web/skills/tree-web/scripts/watching';
 import { makeAuthority } from '../../../plugins/tree-web/skills/tree-web/scripts/tls';
 import { softKey } from './softkey';
 import { stubbed } from './stubbed';
@@ -329,6 +330,10 @@ const setUp = async (call: typeof page, key: typeof localKey, at: string) => {
   return call(`/api/s/${S}/passkey/register`, { challenge, ...key.register(challenge, at) });
 };
 let phone: Awaited<ReturnType<typeof pairPhone>>;
+/** Waits for `there`, or 15 s: a fixed wait is too short on a busy machine; the check after it says what is missing. */
+const until = async (there: () => boolean) => {
+  for (const end = Date.now() + 15_000; !there() && Date.now() < end;) await Bun.sleep(20);
+};
 
 describe('a new passkey and a new phone', () => {
   it('tw watch hands each to the terminal, and every open session’s chat has it', async () => {
@@ -342,8 +347,11 @@ describe('a new passkey and a new phone', () => {
       ],
       { env: { ...process.env }, stdout: 'pipe', stderr: 'pipe' },
     );
-    const said = new Response(watch.stdout).text();
-    await Bun.sleep(1000);
+    let said = '';
+    const read = (async () => {
+      for await (const part of watch.stdout) said += Buffer.from(part).toString();
+    })();
+    await until(() => isWatched(root, 'x-2'));
     expect((await setUp(page, localKey, origin)).status).toBe(200);
     for (const s of [S, 'x-2'])
       expect(chat(s).at(-1)).toMatchObject({ from: 'chain', kind: 'passkey' });
@@ -360,11 +368,12 @@ describe('a new passkey and a new phone', () => {
         device: { id: phone.device },
       });
     expect((await setUp(phone.call, phoneKey, phone.at)).status).toBe(200);
-    await Bun.sleep(1000);
+    await until(() => said.split('\n').length > 3);
     watch.kill();
+    await read;
     expect(await new Response(watch.stderr).text()).toBe('');
     expect(
-      (await said)
+      said
         .trim()
         .split('\n')
         .map((l) => (JSON.parse(l) as { kind: string }).kind),

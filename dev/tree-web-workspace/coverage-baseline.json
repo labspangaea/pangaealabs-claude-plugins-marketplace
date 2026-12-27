@@ -103,6 +103,10 @@
     "lines": 100,
     "functions": 100
   },
+  "scripts/staged.ts": {
+    "lines": 92.1,
+    "functions": 93.7
+  },
   "scripts/steps.ts": {
     "lines": 100,
     "functions": 100

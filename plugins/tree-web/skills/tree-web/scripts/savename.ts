@@ -112,7 +112,7 @@ export const refusedName = (path: string, refused: string): SaveName => ({
 });
 
 /**
- * The files of the save at `dir` a restore reads (sorted), and the names in it that code refuses,
+ * The files of the save at `dir` a restore reads, and the names in it that code refuses (both sorted),
  * whatever they are for: no save holds a symlink or such a name. Nothing is followed or opened.
  */
 export function saveFiles(dir: string): { files: string[]; refused: SaveName[] } {
@@ -127,6 +127,8 @@ export function saveFiles(dir: string): { files: string[]; refused: SaveName[] }
     }
   };
   walk('', 1);
+  // By name, as a folder's own order differs between systems.
+  found.refused.sort((a, b) => (a.path < b.path ? -1 : 1));
   return { files: found.files.sort(), refused: found.refused };
 }
 
