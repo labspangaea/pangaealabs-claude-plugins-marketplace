@@ -9,6 +9,11 @@ import { field } from '../../../plugins/tree-web/skills/tree-web/scripts/narrow'
 import type { Tree } from '../../../plugins/tree-web/skills/tree-web/scripts/tree';
 import { startServer } from '../../../plugins/tree-web/skills/tree-web/scripts/tw';
 
+// None of the git settings of who runs the tests: an `insteadOf` there would send a test's push to the
+// real host.
+process.env.GIT_CONFIG_GLOBAL = '/dev/null';
+process.env.GIT_CONFIG_NOSYSTEM = '1';
+
 /** `temp(prefix)` makes a folder under the OS's temp folder; `clean()` (in `afterAll`) removes them. */
 export function tempDirs(): { temp: (prefix: string) => string; clean: () => void } {
   const made: string[] = [];

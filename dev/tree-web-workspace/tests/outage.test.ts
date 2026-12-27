@@ -129,7 +129,8 @@ describe('a usage limit', () => {
     judge(LIMIT(HOUR));
     const first = await send();
     expect(first.code).toBe(1);
-    expect(first.err).toMatch(/usage limit is reached until \d\d:\d\d/);
+    // Just before midnight the reset is tomorrow, and has its day: `Mon 28 Dec at 00:33`.
+    expect(first.err).toMatch(/usage limit is reached until (\w+ \d+ \w+ at )?\d\d:\d\d/);
     expect(first.err.match(/^next: /gm)).toHaveLength(1);
     expect(first.err).toMatch(/next: do not send this again before .*\d\d:\d\d\. Tell the user/);
     expect(first.err).not.toMatch(/rewrite/);

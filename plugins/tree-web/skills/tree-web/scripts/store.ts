@@ -368,8 +368,11 @@ const ASSET_NAME_PART = ASSET_NAME.source.slice(1, -1);
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
+/** What is in `dir`, by name: a disk's own order differs between machines, and a save's may not. */
 const entries = (dir: string): Dirent[] =>
-  existsSync(dir) ? readdirSync(dir, { withFileTypes: true }) : [];
+  existsSync(dir)
+    ? readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))
+    : [];
 const stampOf = (at: string) => at.slice(0, ISO_SECOND_END).replace(/[-:]/g, '').replace('T', '-');
 /** The time a save's stamp says, in ms; NaN for one that is no time. */
 const timeOf = (stamp: string) =>
