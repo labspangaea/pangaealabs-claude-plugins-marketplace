@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 392" font-family="sans-serif">
+  <defs>
+    <marker id="arrowInk" markerWidth="11" markerHeight="11" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L9,4 L0,8 z" fill="#2d2a33"/>
+    </marker>
+  </defs>
+
+  <!-- Step 1: Pemilihan biji -->
+  <rect x="50" y="14" width="300" height="68" rx="12" fill="#f7f6f8" stroke="#2d2a33" stroke-width="2.5"/>
+  <text x="200" y="46" text-anchor="middle" font-size="21" font-weight="bold" fill="#2d2a33">Pemilihan biji</text>
+  <text x="200" y="69" text-anchor="middle" font-size="13" fill="#565062">tim rasa memilih biji mingguan</text>
+
+  <!-- connector 1 -->
+  <line x1="200" y1="82" x2="200" y2="110" stroke="#2d2a33" stroke-width="2.5" marker-end="url(#arrowInk)"/>
+
+  <!-- Step 2: Penyangraian (stone) -->
+  <rect x="50" y="114" width="300" height="68" rx="12" fill="#dcd6d0" stroke="#2d2a33" stroke-width="2.5"/>
+  <text x="200" y="146" text-anchor="middle" font-size="21" font-weight="bold" fill="#2d2a33">Penyangraian</text>
+  <text x="200" y="169" text-anchor="middle" font-size="13" fill="#3d3945">24 gudang, sesuai pesanan</text>
+
+  <!-- connector 2 -->
+  <line x1="200" y1="182" x2="200" y2="210" stroke="#2d2a33" stroke-width="2.5" marker-end="url(#arrowInk)"/>
+
+  <!-- Step 3: Pengiriman harian (plum) -->
+  <rect x="50" y="214" width="300" height="68" rx="12" fill="#dcc0e2" stroke="#2d2a33" stroke-width="2.5"/>
+  <text x="200" y="246" text-anchor="middle" font-size="21" font-weight="bold" fill="#2d2a33">Pengiriman harian</text>
+  <text x="200" y="269" text-anchor="middle" font-size="13" fill="#3a2140">paket dikirim setiap hari kerja</text>
+
+  <!-- connector 3 -->
+  <line x1="200" y1="282" x2="200" y2="310" stroke="#2d2a33" stroke-width="2.5" marker-end="url(#arrowInk)"/>
+
+  <!-- Step 4: Ulasan & perbaikan (rose) -->
+  <rect x="50" y="314" width="300" height="68" rx="12" fill="#e0a3b8" stroke="#2d2a33" stroke-width="2.5"/>
+  <text x="200" y="346" text-anchor="middle" font-size="21" font-weight="bold" fill="#2d2a33">Ulasan &amp; perbaikan</text>
+  <text x="200" y="369" text-anchor="middle" font-size="13" fill="#2d2a33">ulasan terpantau di dasbor Acme</text>
+</svg>

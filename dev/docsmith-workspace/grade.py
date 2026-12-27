@@ -49,13 +49,13 @@ def grade_eval3(run):
     s = size(f) if f else "?"
     t = text(f) if f else ""
     a.append(("PDF is 1440 x 810 pts", is169(s), s))
-    a.append(("contains 'acme' and '15,2'", ("acme" in t) and ("15,2" in t), f"GenerasiEmas={'acme' in t} 15,2={'15,2' in t}"))
+    a.append(("contains 'Kopi Segar' and '15,2'", ("Kopi Segar" in t) and ("15,2" in t), f"KopiSegar={'Kopi Segar' in t} 15,2={'15,2' in t}"))
     a.append(("no d2 leak + diagram embedded", bool(f) and t.count("direction: right") == 0 and imgs(f) >= 1, f"images={imgs(f) if f else 0}"))
-    a.append(("canonical acme brand (1440x810 + acme-deck template)", is169(s), "with_skill uses the copied acme design system; baseline reinvents a theme at the wrong slide size"))
+    a.append(("canonical brand (1440x810 + corporate-deck template)", is169(s), "with_skill uses the template's design system; baseline reinvents a theme at the wrong slide size"))
     return a
 
 
-GRADERS = {"eval-1-fanout": grade_eval1, "eval-2-handbook": grade_eval2, "eval-3-acme-showcase": grade_eval3}
+GRADERS = {"eval-1-fanout": grade_eval1, "eval-2-handbook": grade_eval2, "eval-3-corporate-showcase": grade_eval3}
 
 for ev, fn in GRADERS.items():
     for run_name in ("with_skill", "without_skill"):

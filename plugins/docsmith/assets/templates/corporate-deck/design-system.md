@@ -1,23 +1,31 @@
 # `corporate-deck` design system
 
-16:9 slides (marp-cli) for **formal corporate & civic decks**. The bundled default
-tokens, fonts and logos are **copied verbatim** from a government design system
-(`~/Documents/acme Design System/`, `colors_and_type.css` → `design-system.css`) —
-treat that package as the source of truth for the defaults; rebrand per company via
-the docsmith profile rather than reinventing values.
+16:9 slides (marp-cli) for **formal corporate & civic decks**. The default
+tokens live in `design-system.css` — treat that file as the source of truth; rebrand
+per company via the docsmith profile rather than reinventing values. No logo or font
+file ships with the template.
 
 ## Palette
-Brand blue `#071e49` · green `#92d05d` (eyebrow `#5a9438`) · sky `#b5e0ea` ·
-gold `#d1b06c` · cream `#faf8f3`. Full shade ramps + warm-gray neutrals live in
-`design-system.css`.
+Ink (graphite) `#2d2a33` · accent (plum) `#6f3f7a` · highlight (rose) `#e0a3b8`, as text
+on light `#a3456b` · quiet (stone) `#dcd6d0` · paper `#f7f6f8`. Status: success `#2a6b52`,
+danger `#b3262e`. Full shade ramps + gray neutrals live in `design-system.css`.
+
+Tokens are named by role (`--brand-ink`, `--brand-accent`, `--brand-highlight`,
+`--brand-quiet`), so a rebrand changes values, not names. The slides mostly read the
+numbered shades: when you override a base colour, override the shades in use as well —
+`brand-accent-700`, `-500`, `-400`, `-50` and `brand-highlight-700`, `-500`.
+
+Contrast: on light, text takes shade 700 or darker; on ink, `accent-400` or
+`highlight-500`. In a diagram, fill boxes with `#dcc0e2`, `#e0a3b8` or `#dcd6d0` under ink
+text, and draw thin marks in `#9a66a6` or `#a3456b`.
 
 ## Type
-Sans = acme Sans (bundled) → Plus Jakarta Sans; serif = Lora italic (accents/quotes);
-mono = JetBrains Mono. Eyebrows are tracked uppercase green.
+Sans = Plus Jakarta Sans (Google Fonts) → system sans; serif = Lora italic (accents/quotes);
+mono = JetBrains Mono. Eyebrows are tracked uppercase plum.
 
 ## Authoring (marp)
-- `###### EYEBROW` → green tracked-caps eyebrow.
-- `# Headline with *accent*` → navy ExtraBold; `*accent*` becomes Lora-italic green.
+- `###### EYEBROW` → plum tracked-caps eyebrow.
+- `# Headline with *accent*` → graphite Bold; `*accent*` becomes Lora-italic plum.
 - Pick a layout per slide with `<!-- _class: NAME -->`.
 
 ## Slide classes
@@ -26,7 +34,7 @@ people · versus · timeline · logowall · quote · statement (dark) · closing
 `stack · iconcards · procon`. Card-grid classes turn a markdown list into cards —
 each `- **value** text` becomes a card with an emphasised value. `split` floats a
 diagram/image beside the content. `versus` styles the first card as "before" (red)
-and the last as "after" (green/gold).
+and the last as "after" (success green).
 
 The three shared with `claudecode-deck`:
 
@@ -35,7 +43,7 @@ The three shared with `claudecode-deck`:
 - `iconcards` — each item becomes a card with a small SVG icon pinned left, title +
   desc beside it: `- ![](/abs/ic-x.svg) **Title** description`. 3-up; `cols2` for 2-up.
 - `procon` — a two-card pair tinted success-green (first) / danger-red (last).
-- A `> line` on any **non-`quote`** slide renders as a green-bordered callout pill.
+- A `> line` on any **non-`quote`** slide renders as a plum-outlined callout box.
 
 ## Diagrams
 Author **hand-written raw SVG** (no d2/Mermaid/image-gen) and embed it as a
