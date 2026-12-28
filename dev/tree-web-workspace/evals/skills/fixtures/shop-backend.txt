@@ -1,0 +1,90 @@
+=== src/server.ts
+import { App } from './http/app';
+import { answerErrors } from './http/errors';
+import { requestId } from './http/requestId';
+import { requireSession } from './http/session';
+import { orderRoutes } from './order/routes';
+import { warehouseRoutes } from './warehouse/routes';
+
+export const app = new App();
+app.use(requestId);
+app.use(answerErrors);
+app.use(requireSession);
+app.route('/orders', orderRoutes);
+app.route('/warehouse', warehouseRoutes);
+=== src/http/requestId.ts
+export const requestId: Middleware = async (c, next) => {
+  c.set('requestId', c.header('X-Request-Id') ?? crypto.randomUUID());
+  await next();
+  c.setHeader('X-Request-Id', c.get('requestId'));
+};
+=== src/http/errors.ts
+export class NotFound extends Error {}
+
+export const answerErrors: Middleware = async (c, next) => {
+  try {
+    await next();
+  } catch (e) {
+    if (e instanceof NotFound) return c.json({ code: e.message }, 404);
+    log.error(e, { requestId: c.get('requestId') });
+    return c.json({ code: 'INTERNAL' }, 500);
+  }
+};
+=== src/http/session.ts
+export const requireSession: Middleware = async (c, next) => {
+  const user = await sessions.find(c.header('Authorization'));
+  if (!user) return c.json({ code: 'NO_SESSION' }, 401);
+  c.set('user', user);
+  return next();
+};
+
+export const requireRole =
+  (...roles: Role[]): Middleware =>
+  (c, next) =>
+    roles.includes(c.get('user').role) ? next() : c.json({ code: 'ROLE_NOT_ALLOWED' }, 403);
+=== src/order/routes.ts
+import { cancelOrder } from './cancelOrder';
+
+const cancelBody = object({ reason: string().min(3).max(200) });
+
+export const orderRoutes = new Router();
+orderRoutes.get('/:code', async (c) => c.json(await readOrder(c.param('code'))));
+orderRoutes.post('/:code/cancel', requireRole('crew', 'owner'), async (c) => {
+  const body = cancelBody.safeParse(await c.body());
+  if (!body.success) return c.json({ errors: body.errors }, 422);
+  const order = await cancelOrder(c.param('code'), body.data.reason, c.get('user'));
+  return c.json({ code: order.code, status: order.status }, 200);
+});
+=== src/order/cancelOrder.ts
+import { NotFound } from '../http/errors';
+import { orderStore } from './orderStore';
+
+/** Ends an order and puts its products back in stock. */
+export async function cancelOrder(code: string, reason: string, actor: User): Promise<Order> {
+  const order = await orderStore.byCode(code);
+  if (!order) throw new NotFound('ORDER_NOT_FOUND');
+  if (order.status === 'cancelled') return order;
+  return orderStore.cancel(order, reason, actor.id);
+}
+=== src/order/orderStore.ts
+export const orderStore: OrderStore = {
+  byCode: (code) => db.one`select * from orders where code = ${code}`,
+
+  cancel: (order, reason, by) =>
+    db.transaction(async (tx) => {
+      await tx`update orders set status = 'cancelled' where code = ${order.code}`;
+      await tx`insert into order_events (code, kind, reason, by) values (${order.code}, 'cancelled', ${reason}, ${by})`;
+      await tx`update stock s set quantity = s.quantity + l.quantity from order_lines l where l.code = ${order.code} and l.product = s.product`;
+      return { ...order, status: 'cancelled' };
+    }),
+};
+=== src/warehouse/routes.ts
+import { cancelOrder } from '../order/cancelOrder';
+
+export const warehouseRoutes = new Router();
+/** The warehouse system reports a parcel that got lost on its way. */
+warehouseRoutes.post('/lost-parcels', requireRole('warehouse'), async (c) => {
+  const { order } = await c.body();
+  await cancelOrder(order, 'parcel lost', c.get('user'));
+  return c.json({}, 204);
+});

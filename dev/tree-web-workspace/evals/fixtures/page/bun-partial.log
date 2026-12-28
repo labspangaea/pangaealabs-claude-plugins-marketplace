@@ -1,0 +1,4 @@
+$ bun run scripts/run-tests.ts integration
+run-tests: integration — 67 file(s)
+src/modules/order/order.int.test.ts:
+2026-11-27T03:25:01.100Z [info] http {"http.method":"GET","url.path":"/api/v1/orders","http.response.status_code":200,"duration_ms":31}

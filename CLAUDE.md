@@ -1,18 +1,19 @@
 # CLAUDE.md — pangaealabs-claude-plugins-marketplace
 
 Maintainer/agent guidance for this repo. This is a **Claude Code plugin marketplace**
-by Pangaea Labs. Today it ships six plugins: **`docsmith`** (markdown → on-brand PDFs),
+by Pangaea Labs. It ships these plugins: **`docsmith`** (markdown → on-brand PDFs),
 **`testcraft`** (user flows → test-case suite + offline HTML console), **`dkv`**
 (graphic-design fundamentals → design critique + direction), the two scaffolders
 **`go-scaffolder`** / **`elysia-scaffolder`**, and **`agent-profiles`** (two Claude
-subscriptions on one machine, sharing one config).
+subscriptions on one machine, sharing one config). **`tree-web`** plans, checks and ships a
+change on a local web page.
 
 ## Layout
 
 | Path | What |
 |---|---|
 | `.claude-plugin/marketplace.json` | marketplace manifest (owner + plugin list; each plugin may declare a `skills:` array) |
-| `installer/` | **`npx` installer CLI** (`index/marketplace/agents/install/profile.mjs`) — the `npx github:…` entry; installs skills into **any** agent. **NOT** part of the Claude plugin payload. See "The `npx` installer" below. |
+| `installer/` | **`npx` installer CLI** (`index/marketplace/agents/install/profile/profiles/treeweb.mjs`) — the `npx github:…` entry; installs skills into **any** agent. **NOT** part of the Claude plugin payload. See "The `npx` installer" below. |
 | `package.json` / `package-lock.json` | declares the installer `bin` so `npx github:…` runs (no npm publish needed); dep `@clack/prompts` |
 | `docs/install.md` | end-user install docs (native `/plugin` path **and** the `npx` cross-agent path) |
 | `plugins/docsmith/` | the shipped plugin — **everything under here installs to users** |
@@ -32,12 +33,37 @@ subscriptions on one machine, sharing one config).
 | `plugins/agent-profiles/` | sixth plugin — **multi-subscription setup + session hand-off**; three skills, no assets/agents |
 | `plugins/agent-profiles/skills/{publish-session,consume-session}/` | the session hand-off pair — `publish_session.py` (nonce-grep → copy to `~/claude-profiles/shared-conversation/`) and `consume_session.py` (`list`/`digest`/`resume`/`delete`). Tested by `dev/agent-profiles-workspace/test_session_share.py`. |
 | `plugins/agent-profiles/skills/setup-claude-profiles/scripts/` | `profiles_doctor.py` (read-only report + `--selfcheck`), `link_shared_config.py` (dry-run-first symlink sharing, reversible), `sync_mcp.py` (mirrors `mcpServers`), `shell_wrapper.py` (registers the per-profile launcher in `~/.zshrc`/`~/.bashrc`). Shared helpers in `_profiles.py`. |
+| `plugins/tree-web/` | **a change on a local web page**: the bun CLI `tw` and its page (`skills/tree-web/tw`, a launcher, and `scripts/`, joi bundled in `vendor/`; every verb and flag is in `scripts/verbs.ts`), two hooks that send questions to the page (`hooks/`, run by `tw hook`), plus the `ui-atomic-tree` and `request-flow-tree` skills |
+| `dev/tree-web-workspace/` | tree-web's tests, lint, coverage and evals (its `README.md` has the commands), and `test_wizard.mjs`, the end-to-end test of its installer step |
+| `dev/prompt_stub.mjs` | the scripted clack prompts the installer's wizard tests share |
 | `dev/agent-profiles-workspace/test_*.py` / `test_*.mjs` | the test suite — `python3 -m unittest discover -s dev/agent-profiles-workspace -p 'test_*.py'` (68 unit tests) and `node dev/agent-profiles-workspace/test_wizard.mjs /tmp/wiz` (installer wizard, end to end). Both run against a temporary HOME and assert the real profiles are untouched. |
 | `dev/` | **dev/eval workspaces — NOT shipped** (moved out of `plugins/` on purpose) |
 | `dev/docsmith-workspace/trigger-evals.json` | the skill-triggering eval set (20 queries) |
 
 **Never put dev/eval scaffolding under `plugins/docsmith/`** — it would ship to every
 user. Keep it in `dev/`. `iteration-*` outputs are git-ignored.
+
+## Commit hooks (`dev/privacy-check/hooks/`) — switch them on once per clone
+
+```bash
+git config core.hooksPath "$(git rev-parse --show-toplevel)/dev/privacy-check/hooks"
+(cd dev/tree-web-workspace && bun install)   # the tools of the style check
+```
+
+An absolute path, so a worktree on a branch without the folder still has the hooks.
+
+| Hook | What it does |
+|---|---|
+| `pre-commit` | `eslint --fix` and `prettier --write` on tree-web's staged files, the fixes in the same commit; an ESLint error stops it. A file that is only partly staged is checked and never rewritten. Then the privacy check on all that is staged |
+| `commit-msg` | refuses a `Co-Authored-By`, `Claude-Session` or "Generated with Claude Code" line; then the privacy check on the message |
+| `pre-push` | the privacy check on every commit no remote has yet |
+
+The privacy check needs `gitleaks` and your own list of words in `~/.config/privacy-check/denylist.txt`
+(one regex per line). Without them it refuses everything, on purpose. Never skip a hook with
+`--no-verify`: fix what it names. `.github/workflows/tree-web.yml` runs tree-web's lint and tests on
+Linux for each PR that touches it.
+
+`.gitattributes` keeps LF in every checkout, and `.editorconfig` has the indentation per language.
 
 ## `testcraft` (second plugin — user flows → test cases)
 
@@ -168,15 +194,21 @@ npx github:labspangaea/pangaealabs-claude-plugins-marketplace
   location. Plugin-only bits (`monitors/`, `agents/`) are deliberately **not** bundled —
   they're Claude-Code machinery, inert in a bare skill. (Hence `SKILL.md`'s `PLUGIN_DIR`
   note now resolves both the plugin layout and the standalone `~/.agents/skills` layout.)
-- **Two post-install wizards, same division of labour.** `installer/profile.mjs` (docsmith)
+- **Post-install wizards, same division of labour.** `installer/profile.mjs` (docsmith)
   and `installer/profiles.mjs` (agent-profiles) hold only the clack UI; every filesystem
   decision is delegated to the plugin's own scripts, so install-time and in-agent setup
   cannot drift. `profiles.mjs` never invents a plan — it runs `link_shared_config.py`'s real
   dry run, shows that output, asks once, then re-runs the same command with `--apply`. It
   supports **more than two** profiles (loop until "add another?" is declined), leaves the
-  default `~/.claude` in place, and refuses to run without a TTY. `--no-profile` skips both.
+  default `~/.claude` in place, and refuses to run without a TTY. `--no-profile` skips them all.
   Verify: `node installer/index.mjs add agent-profiles -g --symlink -a claude-code --dry-run`
   (the no-TTY guard fires) and the harness pattern in `dev/agent-profiles-workspace/`.
+- **`installer/treeweb.mjs` (tree-web)** has no rules of its own: `tw config set` writes each answer,
+  and also judges it while it is typed, against a throwaway `TREE_WEB_ROOT`. Every question can be
+  left blank, and nothing is written before the last answer. `treeWebNotes()` names the missing
+  tools before the install; it installs nothing and blocks nothing. Its placeholders are the current
+  settings or none (the placeholder rule above). Without a TTY and on native Windows the step
+  doesn't run. Verify: `node dev/tree-web-workspace/test_wizard.mjs /tmp/wiz-tw`.
 - **One canonical profile writer:** `scripts/setup_profile.py` (pure-stdlib to write; PyYAML
   only for append). The installer's clack wizard (`installer/profile.mjs`) collects fields then
   pipes JSON to `setup_profile.py --json`; the **same** script is `make-pdf` **Step 0**. So

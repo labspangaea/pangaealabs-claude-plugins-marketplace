@@ -1,0 +1,74 @@
+{
+  "about": "design a system for a client",
+  "rules": [
+    "no fact without its source (document and page); a conclusion of your own is marked as one",
+    "each decision gets a number and a date, and every page and diagram it touches is updated",
+    "a decision that goes against a source: write the conflict down, do not hide it",
+    "high level only: no implementation details",
+    "a client document stands alone: no internal names, chapter numbers or file paths",
+    "suggest up to three sessions: up to options, then stack and cost, then the documents; each hands its decisions on"
+  ],
+  "windows": [
+    {
+      "name": "sources",
+      "panes": ["sources", "goals", "people", "rules", "quality"],
+      "does": "what the client's papers say, every fact with document and page",
+      "examples": ["examples/architecture-sources.md"]
+    },
+    {
+      "name": "gaps",
+      "panes": ["gaps (tree)"],
+      "does": "where the papers disagree, what is missing, questions for the client",
+      "decide": "decide it, or ask the client",
+      "examples": ["examples/architecture-gaps.tree.json"]
+    },
+    {
+      "name": "domains",
+      "panes": ["domain-map", "services (tree)", "data-flow"],
+      "does": "the areas of the business, then which services they become",
+      "decide": "approve the cut",
+      "examples": ["examples/shop-dfd-0.drawio", "examples/shop-dfd-1.drawio"]
+    },
+    {
+      "name": "options",
+      "panes": ["tier-small", "tier-normal", "tier-large", "compare"],
+      "does": "the same system in three sizes: availability, backup, security and risks side by side",
+      "decide": "which size to start with",
+      "examples": ["examples/shop-sizes.drawio", "examples/architecture-decisions.md"]
+    },
+    {
+      "name": "stack",
+      "panes": ["security-path", "data", "build-and-app", "network"],
+      "does": "at least two products per category, each checked in its official docs, with the date read",
+      "decide": "which product per category",
+      "skills": ["deep-research"],
+      "examples": ["examples/shop-layers.drawio", "examples/shop-pipeline.drawio"]
+    },
+    {
+      "name": "cost",
+      "panes": ["cost", "assumptions"],
+      "does": "the price per size and per cloud, with the usage it assumes",
+      "decide": "accept the assumptions",
+      "skills": ["dataviz"]
+    },
+    {
+      "name": "screens",
+      "panes": ["diagrams"],
+      "does": "every diagram as a picture, looked at before it goes out: no overlap, no cut-off text, each arrow on its box",
+      "examples": ["examples/shop-system.drawio", "examples/shop-system.svg"]
+    },
+    {
+      "name": "documents",
+      "panes": ["outline (tree)", "checks"],
+      "does": "which client document gets which part",
+      "decide": "approve the outline",
+      "skills": ["docx or pptx", "humanizer (then, before the user sees a text)"]
+    },
+    {
+      "name": "ship",
+      "panes": ["pr", "note", "next (what is left over)"],
+      "does": "what goes out, and to whom",
+      "decide": "approve it"
+    }
+  ]
+}

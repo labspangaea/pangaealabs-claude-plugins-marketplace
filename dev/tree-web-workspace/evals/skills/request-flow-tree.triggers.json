@@ -1,0 +1,34 @@
+[
+  {
+    "query": "we need to block refunds older than 90 days. should that go in the controller or in RefundService? who else calls that service",
+    "should_trigger": true
+  },
+  {
+    "query": "why am i getting a 422 on POST /api/bookings when the same body works from the mobile app",
+    "should_trigger": true
+  },
+  {
+    "query": "walk me through what happens when Stripe calls our webhook, up to the row in payments, and what stripe gets back if we already handled the event",
+    "should_trigger": true
+  },
+  {
+    "query": "Before I add the FEATURE_BULK_EXPORT check: trace GET /exports/{id} from the gateway to the bucket and list every status code it can return",
+    "should_trigger": true
+  },
+  {
+    "query": "what does a support agent see on the booking page that a customer doesn't? the ticket is about the 'Refund' button",
+    "should_trigger": false
+  },
+  {
+    "query": "GET /exports takes 9 seconds on staging, profile it and find the slow query",
+    "should_trigger": false
+  },
+  {
+    "query": "draw me an architecture diagram of our services and the queues between them for the onboarding doc",
+    "should_trigger": false
+  },
+  {
+    "query": "run the be-ci step for session be-25 and draft the merge request once it's green",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,60 @@
+name: tree-web
+
+# The commit hooks can be skipped, or never switched on; this can't be. It is also the only place
+# tree-web's tests run on Linux. Not here: the page checks (they need Chrome and a person's eye for the
+# screenshots) and the privacy check (its word list is private and stays on the maintainer's machine).
+on:
+  pull_request:
+    paths:
+      - 'plugins/tree-web/**'
+      - 'dev/tree-web-workspace/**'
+      - 'dev/privacy-check/**'
+      - '.github/workflows/tree-web.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/tree-web/**'
+      - 'dev/tree-web-workspace/**'
+      - 'dev/privacy-check/**'
+      - '.github/workflows/tree-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tree-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - uses: astral-sh/setup-uv@v10.4.2 # for ruff
+      - run: bun install --frozen-lockfile
+        working-directory: dev/tree-web-workspace
+      - run: bun --no-env-file dev/tree-web-workspace/scripts/lint.ts
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - uses: astral-sh/setup-uv@v10.4.2 # for the tests of judge.py
+      - name: gitleaks, for its own test
+        run: |
+          curl -fsSLo /tmp/gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tgz" | sha256sum -c
+          sudo tar xzf /tmp/gitleaks.tgz -C /usr/local/bin gitleaks
+      - run: bun install --frozen-lockfile
+        working-directory: dev/tree-web-workspace
+      - run: bun --no-env-file test --timeout=30000 ./dev/tree-web-workspace/tests/
+      - run: bash dev/tree-web-workspace/e2e.sh

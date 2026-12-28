@@ -1,0 +1,51 @@
+{
+  "skill_name": "request-flow-tree",
+  "about": "Test cases for the request-flow-tree skill. Each prompt runs in a made-up repo: `python3 make_repo.py fixtures/<repo>.txt <new folder>` makes it, and <repo> in a prompt stands for that folder. Run each with the skill and without it. The agent saves its tree.json and the rendered tree; it changes no code.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "refusal-is-a-redirect-django",
+      "prompt": "<repo> is our library site. Issue #9 on GitHub: suspended members can still renew their books online. They shouldn't. Where does that check belong and what will the member get to see? Don't code yet.",
+      "expected_output": "A tree of POST /loans/<pk>/renew/ from the middleware to the redirect, with the two existing refusals as 302 plus a message, the nightly autorenew command as another caller, and the place of the new check as a question.",
+      "files": ["fixtures/library.txt"],
+      "expectations": [
+        "The tree was drawn by tree-web's code from a tree.json that passes its checks, not by hand",
+        "It shows the existing refusals as a redirect with a message, not as a 4xx",
+        "It shows both rules in services.renew: the number of renewals and a waiting member",
+        "It names the nightly autorenew command as another caller of services.renew and says what the new check would do there",
+        "It shows what is refused before the view: a closed day (503), a signed-out user, a request that isn't POST",
+        "Where the check goes is an open question with a recommended option, or a decision with its reason",
+        "No code was changed"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "accepted-then-nothing-go",
+      "prompt": "customer got a 202 from POST /v1/parcels/{id}/reroute two days ago, parcel never changed route, and now when he tries again he gets a 409. code is in <repo>. trace it for me, where can this get stuck?",
+      "expected_output": "A tree through the gateway, the handler, the unique index and the worker, that finds the stuck state: the depot call failed until the event went to the dead topic, the row stayed pending, and the index refuses the next request.",
+      "files": ["fixtures/courier.txt"],
+      "expectations": [
+        "The tree was drawn by tree-web's code from a tree.json that passes its checks, not by hand",
+        "It goes on after the 202 into the depot worker",
+        "It explains the 409 by the row that stays pending together with the unique index on pending reroutes",
+        "It names the point where the event is given up (reroute.dead after 5 tries) and that nothing then changes the row",
+        "It shows a postcode that isn't covered as a different ending, which does close the request",
+        "It says which parts can't be seen in this repo, such as the gateway's own error body"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "shared-rule-typescript",
+      "prompt": "BE #27 in <repo>: cancelling an order must need a reason of at least 10 characters, now it's 3. Plan it, and tell me who else is affected.",
+      "expected_output": "A tree of POST /orders/:code/cancel with the order of its refusals, the body check as the step that changes, and the warehouse's lost-parcels call, whose fixed reason doesn't pass through that check.",
+      "files": ["fixtures/shop-backend.txt"],
+      "expectations": [
+        "The tree was drawn by tree-web's code from a tree.json that passes its checks, not by hand",
+        "It puts the change at the body schema in src/order/routes.ts and shows its 422 response",
+        "It shows that 401 and 403 come before the 422",
+        "It names POST /warehouse/lost-parcels as another caller of cancelOrder, and says its reason (\"parcel lost\") isn't checked by that schema",
+        "It says that a client that sends a reason of 3 to 9 characters today will get a 422"
+      ]
+    }
+  ]
+}

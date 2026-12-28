@@ -1,0 +1,272 @@
+{
+  "kind": "ui",
+  "title": "Manage Orders: \"Orders of other shops\" (SHOP-12)",
+  "issue": 16,
+  "repo": "frontend",
+  "nodes": [
+    {
+      "id": "roles",
+      "label": "Role / session",
+      "children": [
+        {
+          "id": "role-crew-keeper",
+          "label": "Admin Crew, Shop keeper",
+          "values": [{ "who": "viewer", "now": "'crew' | 'keeper' (from me.roles)" }]
+        },
+        {
+          "id": "role-owner",
+          "label": "Admin Shop Owner",
+          "values": [{ "who": "viewer", "now": "'owner', isOwner = true" }]
+        }
+      ]
+    },
+    {
+      "id": "page",
+      "label": "Page: Manage Orders",
+      "at": {
+        "file": "app/pages/orders/index.vue",
+        "find": "<AppPageHeader title=\"Manage Orders\">"
+      },
+      "children": [
+        {
+          "id": "section",
+          "label": "Section (organism): <OrderSection source=\"other\">",
+          "at": { "file": "app/pages/orders/index.vue", "find": "source=\"other\"" },
+          "children": [
+            {
+              "id": "title",
+              "label": "prop title",
+              "values": [
+                { "who": "Crew/Ke", "now": "\"Orders of other shops\"" },
+                { "who": "Owner", "now": "\"Orders of other shops\"", "to": "\"Orders of shops\"" }
+              ]
+            },
+            {
+              "id": "count-text",
+              "label": "prop countText",
+              "values": [
+                { "who": "Crew/Ke", "now": "\"n orders of k other shops\"" },
+                { "who": "Owner", "now": "\"n orders of k shops\"" }
+              ],
+              "keep": "already per role"
+            },
+            {
+              "id": "description",
+              "label": "slot description",
+              "values": [
+                { "who": "Crew/Ke", "now": "old text", "to": "new text" },
+                { "who": "Owner", "now": "old text", "to": "new text" }
+              ],
+              "ask": ["q1"]
+            },
+            {
+              "id": "search-label",
+              "label": "prop searchLabel",
+              "values": [
+                { "who": "all roles", "now": "\"Find an order of another shop\" (placeholder + aria-label)" }
+              ],
+              "ask": ["q2"]
+            },
+            {
+              "id": "noun",
+              "label": "prop noun",
+              "values": [
+                {
+                  "who": "all roles",
+                  "now": "\"orders of other shops\" (footer \"Showing 1 of 1 orders of other shops\", error text)"
+                }
+              ],
+              "ask": ["q2"]
+            },
+            {
+              "id": "filters",
+              "label": "filters (molecule)",
+              "values": [{ "who": "all roles", "now": "Payment method · Shop region" }],
+              "keep": "SHOP-9 done"
+            },
+            {
+              "id": "card",
+              "label": "Item (organism): <OrderCard source=\"other\">",
+              "at": { "file": "app/components/order/OrderCard.vue", "find": "defineProps<{" },
+              "children": [
+                {
+                  "id": "badge",
+                  "label": "badge (atom)",
+                  "values": [{ "who": "all roles", "now": "\"In stock\" · \"Other shop\"" }],
+                  "keep": "not in QA's ticket"
+                },
+                { "id": "name", "label": "name, package line" },
+                {
+                  "id": "pin-line",
+                  "label": "pin line (atom) originLine(order,'other')",
+                  "at": { "file": "app/utils/order.ts", "find": "export function originLine(" },
+                  "values": [
+                    {
+                      "who": "all roles",
+                      "now": "\"SHOP NORTH RIVERSIDE OLD MARKET · NORTH COAST\"",
+                      "to": "\"SHOP NORTH RIVERSIDE OLD MARKET\""
+                    }
+                  ]
+                },
+                { "id": "total", "label": "total / quantity" },
+                {
+                  "id": "buttons",
+                  "label": "buttons (atoms)",
+                  "children": [
+                    { "id": "detail", "label": "\"See details\"", "who": "all roles" },
+                    {
+                      "id": "copy",
+                      "label": "\"Copy to my orders\"",
+                      "values": [{ "who": "action", "now": "'copy'" }],
+                      "who": "Crew only"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "level": "section → description, Crew/Ke",
+      "text": "QA's text drops \"and copied into an order of your own\", but one level down the card still has Crew's \"Copy to my orders\". Mention copying in the description, or let the button speak for itself (Shop keeper has no copy button)?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mention copying in the description",
+          "apply": [
+            {
+              "node": "description",
+              "set": {
+                "values": [
+                  {
+                    "who": "Crew/Ke",
+                    "now": "old text",
+                    "to": "QA's text + \"and copied into an order of your own\""
+                  },
+                  { "who": "Owner", "now": "old text", "to": "QA's text" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "label": "QA's text exactly; the card's copy button speaks for itself",
+          "recommended": true,
+          "apply": [
+            {
+              "node": "description",
+              "set": {
+                "values": [
+                  { "who": "Crew/Ke", "now": "old text", "to": "QA's text exactly" },
+                  { "who": "Owner", "now": "old text", "to": "QA's text" }
+                ]
+              }
+            },
+            { "node": "copy", "set": { "keep": "copying is left to this button" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "level": "section → props, Owner",
+      "text": "QA marks only the title. The same section's searchLabel, noun (footer, error, empty state) and, one level down, the card badge still say \"Other shop\". Title only, the section's props too, or the badge as well?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The section's props too (searchLabel, noun)",
+          "recommended": true,
+          "apply": [
+            {
+              "node": "section",
+              "set": { "change": "words from ORDER_OTHER_SECTION / orderOtherSection(viewer)" }
+            },
+            {
+              "node": "search-label",
+              "set": {
+                "values": [
+                  { "who": "Crew/Ke", "now": "\"Find an order of another shop\" (placeholder + aria-label)" },
+                  { "who": "Owner", "now": "\"Find an order of another shop\"", "to": "\"Find an order of a shop\"" }
+                ]
+              }
+            },
+            {
+              "node": "noun",
+              "set": {
+                "values": [
+                  { "who": "Crew/Ke", "now": "\"orders of other shops\" (footer, error text)" },
+                  {
+                    "who": "Owner",
+                    "now": "\"orders of other shops\"",
+                    "to": "\"orders of shops\" (footer, error, empty state \"No orders of shops match this filter\")"
+                  }
+                ]
+              }
+            },
+            { "node": "badge", "set": { "keep": "card level, not in the ticket" } }
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Title only",
+          "apply": [
+            { "node": "search-label", "set": { "keep": "title only for Owner" } },
+            { "node": "noun", "set": { "keep": "title only for Owner" } }
+          ]
+        },
+        {
+          "id": "c",
+          "label": "The badge as well",
+          "apply": [
+            {
+              "node": "section",
+              "set": { "change": "words from ORDER_OTHER_SECTION / orderOtherSection(viewer)" }
+            },
+            {
+              "node": "search-label",
+              "set": {
+                "values": [
+                  { "who": "Crew/Ke", "now": "\"Find an order of another shop\" (placeholder + aria-label)" },
+                  { "who": "Owner", "now": "\"Find an order of another shop\"", "to": "\"Find an order of a shop\"" }
+                ]
+              }
+            },
+            {
+              "node": "noun",
+              "set": {
+                "values": [
+                  { "who": "Crew/Ke", "now": "\"orders of other shops\" (footer, error text)" },
+                  {
+                    "who": "Owner",
+                    "now": "\"orders of other shops\"",
+                    "to": "\"orders of shops\" (footer, error, empty state \"No orders of shops match this filter\")"
+                  }
+                ]
+              }
+            },
+            {
+              "node": "badge",
+              "set": {
+                "values": [
+                  { "who": "Crew/Ke", "now": "\"In stock\" · \"Other shop\"" },
+                  {
+                    "who": "Owner",
+                    "now": "\"In stock\" · \"Other shop\"",
+                    "to": "\"In stock\" · \"Shop\""
+                  }
+                ],
+                "keep": null
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

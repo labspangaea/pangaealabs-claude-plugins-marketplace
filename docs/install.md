@@ -23,7 +23,7 @@ npx github:labspangaea/pangaealabs-claude-plugins-marketplace
 It walks you through the same flow as the screenshots you've seen from `skills.sh`:
 
 1. **Plugins** — pick which marketplace plugins to install.
-2. **Skills** — pick which skills inside them (today: `make-pdf`).
+2. **Skills** — pick which skills inside them (all are pre-checked).
 3. **Agents** — pick which agents to install into (Claude Code is pre-checked).
 4. **Scope** — Global (`~`, all projects) or Project (current dir).
 5. **Method** — Symlink (recommended) or Copy.
@@ -39,9 +39,16 @@ It walks you through the same flow as the screenshots you've seen from `skills.s
    linker's own dry run for each target and asks once before sharing anything. Ends by
    printing a shell function per profile to paste into your rc file.
 
-   Both wizards are skipped by `--no-profile`. The profiles wizard also skips itself
-   when there is no TTY, since rewiring config directories is not something to do to
-   someone who cannot see the prompts.
+   It skips itself when there is no TTY, since rewiring config directories is not
+   something to do to someone who cannot see the prompts.
+9. **tree-web settings** — offered only when `tree-web` was installed. For the profile you
+   pick (`work` or `personal`) it asks for a Jira address and project keys, which make
+   ticket keys links, and per repo the URL that says which commit is deployed. Leave
+   anything blank to skip it. It doesn't run without a TTY. It ends with the command that
+   starts the page. Before the install, the installer names what the machine is missing
+   for tree-web; it installs none of it.
+
+   `--no-profile` skips steps 7 to 9.
 
 Useful flags:
 
@@ -102,6 +109,23 @@ unchanged from here.
 - **Runtime toolchain** (checked by `scripts/doctor.py`): `pandoc`, `tectonic`,
   `@marp-team/marp-cli` (via `npx`), `rsvg-convert`, `poppler` (`pdfinfo`/`pdftotext`),
   headless Chrome, `python3` + PyYAML. The installer surfaces anything missing.
+
+## tree-web settings outside the installer
+
+The installer runs the same command. After `/plugin install`, ask your agent to set them
+("set tree-web's Jira address to …"), or with the `npx` install run it yourself:
+
+```text
+cd ~/.agents/skills/tree-web
+./tw config                      # show them
+./tw config set jira.base https://jira.example.com/browse/
+./tw config set jira.keys SHOP,PAY
+./tw config set deploy.backend https://dev.example.com/version.json
+./tw up                          # start the page, print its address
+```
+
+`TREE_WEB_PROFILE=personal` in front picks the other profile. What tree-web needs and where
+it runs: [its README](../plugins/tree-web/README.md).
 
 ## Profile setup outside the installer
 

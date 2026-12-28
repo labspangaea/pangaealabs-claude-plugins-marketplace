@@ -1,0 +1,7 @@
+#!/bin/sh
+here=$(cd "$(dirname "$0")/.." && pwd)
+if grep -qiE '^(co-authored-by|claude-session):|^(🤖 *)?generated with \[?claude code' "$1"; then
+  echo "commit message: remove the Co-Authored-By, Claude-Session or Generated with Claude Code line" >&2
+  exit 1
+fi
+exec python3 "$here/privacy_check.py" message "$1"

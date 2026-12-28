@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext"],
+    "types": ["bun"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "joi": ["./node_modules/joi"]
+    },
+    "typeRoots": ["./node_modules/@types"]
+  },
+  "include": [
+    "../../plugins/tree-web/skills/tree-web/scripts/*.ts",
+    "scripts/*.ts",
+    "tests/*.ts",
+    "evals/*.ts"
+  ],
+  "exclude": [
+    "../../plugins/tree-web/skills/tree-web/scripts/page.ts",
+    "../../plugins/tree-web/skills/tree-web/scripts/phone.ts",
+    "../../plugins/tree-web/skills/tree-web/scripts/client.ts"
+  ]
+}

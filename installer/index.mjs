@@ -6,7 +6,7 @@
 //
 // Flow (mirrors the skills.sh TUI, plus a per-plugin post-install step):
 //   plugins → skills → agents → scope → method → summary/confirm → install →
-//   [docsmith profile] [agent-profiles setup].
+//   [docsmith profile] [agent-profiles setup] [tree-web settings].
 // Multi-skill plugins (e.g. testcraft) prompt a skill multiselect; pre-select with -s/--skill
 // to run non-interactively.
 
@@ -21,6 +21,7 @@ import { REPO_ROOT, readMarketplace, discoverSkills, pluginDir, shortHint } from
 import { buildPlan, execute, summaryLines, displayPath } from "./install.mjs";
 import { runProfileWizard } from "./profile.mjs";
 import { runProfilesWizard } from "./profiles.mjs";
+import { runTreeWebWizard, startCommand, treeWebNotes } from "./treeweb.mjs";
 
 function parseArgs(argv) {
   const args = { plugins: [], skills: [], agents: [], scope: null, method: null, dryRun: false, yes: false, noProfile: false, help: false };
@@ -71,7 +72,7 @@ Options:
       --copy       Copy skill files instead of symlinking
       --symlink    Symlink skill files (recommended)
       --no-profile Skip the post-install wizards (docsmith profile.yaml,
-                   agent-profiles multi-subscription setup)
+                   agent-profiles multi-subscription setup, tree-web settings)
       --dry-run    Show what would happen; write nothing
   -y, --yes        Skip the final confirmation
   -h, --help       Show this help
@@ -327,6 +328,29 @@ async function main() {
     }
   }
 
+  // 10) tree-web settings wizard, then how to start it ---------------------------
+  const treeWeb = plan.skills.find((s) => s.name === "tree-web");
+  if (treeWeb) {
+    const res = args.noProfile
+      ? { status: "skipped" }
+      : await runTreeWebWizard(p, {
+          scriptPath: path.join(treeWeb.srcDir, "scripts", "tw.ts"),
+          env: ctx.env,
+          dryRun: args.dryRun,
+        });
+    if (res.status === "written") p.log.success(`tree-web settings → ${displayPath(res.file, ctx.home)}`);
+    else if (res.status === "dry-run") p.log.info(`dry-run: would set ${res.answers.map(([k]) => k).join(", ")} → ${displayPath(res.file, ctx.home)}`);
+    else if (res.status === "error") p.log.error(`tree-web settings failed: ${res.message}`);
+    else p.log.info(`tree-web settings skipped${res.message ? ` (${res.message})` : ""}: ask your agent to "set tree-web's settings" (tw config) at any time.`);
+    if (res.said) p.log.warn(res.said);
+    if (process.platform !== "win32") {
+      p.note(
+        `${startCommand(treeWeb.storeDir, { home: ctx.home, profile: res.profile })}\n\nIt prints the page's address: open that in your browser.`,
+        "Start tree-web"
+      );
+    }
+  }
+
   p.outro(
     args.dryRun
       ? "Dry run finished."
@@ -380,6 +404,14 @@ function maybeToolchainNote(skills) {
           "check, which is the part reviews most often skip."
       );
     }
+  }
+
+  // tree-web: a bun CLI, plus the tools its guard needs
+  if (skills.some((s) => s.name === "tree-web")) {
+    const notes = treeWebNotes();
+    if (notes.length) p.log.warn(`tree-web on this machine (nothing is installed for you):\n${notes.join("\n")}`);
+  } else if (inPlugin("tree-web")) {
+    p.log.warn("ui-atomic-tree and request-flow-tree draw their trees with the tree-web skill's code: install tree-web beside them.");
   }
 
   // elysia-scaffolder: generates ElysiaJS/Bun services against the public @labspangaea/ts-lib

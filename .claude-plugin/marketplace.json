@@ -64,6 +64,16 @@
         "./skills/consume-session"
       ],
       "description": "Run two or more Claude Code subscriptions side by side on one machine — work and personal, or client and your own — each with its own login, rate limits and session history, while they share one set of settings, plugins, skills, agents, commands, hooks and MCP servers. The setup-claude-profiles skill explains the CLAUDE_CONFIG_DIR model, then does the work with three python3 scripts: a read-only doctor that reports every profile with its account, plan, credential store and platform hazards; an idempotent, dry-run-first linker that shares config by symlink (including the @-imports a CLAUDE.md pulls in) and can undo itself from its own backups; and an MCP mirror, because mcpServers lives in .claude.json — the one file that also holds the account and so can never be shared. Covers macOS, Linux and WSL + Ubuntu, where the config directory must stay off the Windows drive or symlinks and the 0600 mode on the credentials file silently fail. Knows the traps that look like success: the stale ~/.claude/.claude.json that reports the wrong account, the marketplace registry split across settings.json and plugins/known_marketplaces.json, a shared status line with an email hardcoded in it, and a shell inside a session inheriting CLAUDE_CONFIG_DIR. Needs python3. Also ships a session hand-off pair, because separate profiles mean separate session lists and `claude --resume` cannot see across them: publish-session copies the current transcript into a shared staging directory (finding it by a nonce grep, since newest-mtime picks the wrong file when two sessions share a project), and consume-session reads it back in the other profile either as a cheap markdown digest — conversation only, tool results and thinking dropped, megabytes to kilobytes — or installed for a full `claude --resume`, then asks whether to delete or keep the staged copy."
+    },
+    {
+      "name": "tree-web",
+      "source": "./plugins/tree-web",
+      "skills": [
+        "./skills/tree-web",
+        "./skills/ui-atomic-tree",
+        "./skills/request-flow-tree"
+      ],
+      "description": "Plan, check and ship a code change on a local, tmux-style web page (session, window, pane) whose chat brings your feedback back to the agent. Three skills: tree-web runs the page through a bun CLI (tw) that collects the GitHub or GitLab issues, renders trees with open decisions, runs steps or a test ladder and grades their logs, keeps before/after screenshots, drafts the pull or merge request and waits for the deployment; ui-atomic-tree maps a frontend change as a page > section > item > atom tree per role; request-flow-tree traces one backend request from the client to its response, every step at its file:line. Outward actions (push, pull or merge request, comments) wait for your approval with a passkey, on the computer or a paired phone, and every text in and out passes a guard against leaked secrets and prompt injection. Sessions can be saved to a private git repo and resumed on another machine. Needs bun, git and gh or glab; the guard needs gitleaks, uv and a signed-in claude CLI. Tested on macOS; not on Linux or WSL yet; no native Windows."
     }
   ],
   "renames": {

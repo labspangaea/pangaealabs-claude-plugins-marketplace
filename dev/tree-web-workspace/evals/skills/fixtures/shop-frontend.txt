@@ -1,0 +1,87 @@
+=== app/pages/orders/index.vue
+<script setup lang="ts">
+const viewer = useViewer();
+const { orders } = await useOrders();
+</script>
+
+<template>
+  <AppPageHeader title="Orders" />
+  <OrderCard v-for="order in orders" :key="order.code" :order="order" :viewer="viewer" />
+</template>
+=== app/pages/orders/[code].vue
+<script setup lang="ts">
+const route = useRoute();
+const viewer = useViewer();
+const { order } = await useOrder(String(route.params.code));
+</script>
+
+<template>
+  <AppPageHeader :title="`Order ${order.code}`" />
+  <OrderLines :lines="order.lines" />
+  <OrderActions :order="order" :viewer="viewer" />
+</template>
+=== app/composables/useViewer.ts
+export type Viewer = 'crew' | 'keeper' | 'owner';
+
+/** The signed-in user's role in the shop, from /api/me. */
+export const useViewer = (): Viewer => useState<Viewer>('viewer').value;
+=== app/components/order/OrderLines.vue
+<script setup lang="ts">
+defineProps<{ lines: OrderLine[] }>();
+</script>
+
+<template>
+  <AppTable :rows="lines" :columns="['Product', 'Quantity', 'Price']" />
+</template>
+=== app/components/order/OrderCard.vue
+<script setup lang="ts">
+defineProps<{ order: Order; viewer: Viewer }>();
+defineEmits<{ cancel: [code: string] }>();
+</script>
+
+<template>
+  <article class="order-card">
+    <NuxtLink :to="`/orders/${order.code}`">{{ order.code }}</NuxtLink>
+    <AppMenu>
+      <AppMenuItem label="See details" />
+      <AppMenuItem v-if="canCancel(viewer)" :label="CANCEL_LABEL" @click="$emit('cancel', order.code)" />
+    </AppMenu>
+  </article>
+</template>
+=== app/components/order/OrderActions.vue
+<script setup lang="ts">
+const props = defineProps<{ order: Order; viewer: Viewer }>();
+const hint = computed(() => actionHint(props.order, props.viewer));
+const confirming = ref(false);
+</script>
+
+<template>
+  <section class="order-actions">
+    <p v-if="hint" class="hint">{{ hint }}</p>
+    <AppButton
+      v-if="canCancel(viewer)"
+      variant="danger"
+      :label="CANCEL_LABEL"
+      :disabled="order.status !== 'open'"
+      @click="confirming = true"
+    />
+    <AppButton label="Print receipt" @click="printReceipt(order)" />
+    <AppConfirm v-model="confirming" :title="CANCEL_LABEL" body="This can't be undone." />
+  </section>
+</template>
+=== app/utils/orderActions.ts
+export const CANCEL_LABEL = 'Delete';
+
+/** A shop keeper sees orders and can't end one. */
+export const canCancel = (viewer: Viewer) => viewer !== 'keeper';
+
+/** The line above the order's buttons; empty when there is nothing to say. */
+export function actionHint(order: Order, viewer: Viewer): string {
+  if (order.status !== 'open') return 'This order is on its way.';
+  return roleHint(viewer);
+}
+
+function roleHint(viewer: Viewer): string {
+  if (viewer === 'keeper') return '';
+  return 'You can delete the order until it is sent.';
+}

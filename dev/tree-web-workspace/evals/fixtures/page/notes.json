@@ -1,0 +1,9 @@
+[
+  {
+    "id": 101,
+    "body": "Still failing on dev: https://gitlab.example.com/shop/web-shop/shop-backend/-/issues/21#note_1 (see the screenshot in the description).",
+    "system": false,
+    "created_at": "2026-11-27T03:00:00Z",
+    "author": { "username": "qa" }
+  }
+]

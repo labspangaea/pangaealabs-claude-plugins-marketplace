@@ -14,6 +14,7 @@ import path from "node:path";
 
 // Resolved from this file so the test moves with the repo.
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
+const { makePrompt, wire } = await import(path.join(REPO, "dev/prompt_stub.mjs"));
 const { runProfilesWizard } = await import(path.join(REPO, "installer/profiles.mjs"));
 
 const ROOT = process.argv[2];
@@ -21,34 +22,6 @@ const SCENARIO = process.argv[3] || "fresh";
 fs.rmSync(ROOT, { recursive: true, force: true });
 execFileSync("python3", [path.join(REPO, "dev/agent-profiles-workspace/build_sandbox.py"), ROOT, SCENARIO]);
 const HOME = path.join(ROOT, "home");
-
-// Scripted prompt stub. Each call shifts the next answer off the queue and
-// records what was asked, so we can assert the wizard asked the right things.
-function makePrompt(answers) {
-  const asked = [];
-  const take = (kind, opts) => {
-    asked.push(`${kind}: ${opts.message}`);
-    if (!answers.length) throw new Error(`unscripted ${kind}: ${opts.message}`);
-    return answers.shift();
-  };
-  return {
-    asked,
-    notes: [],
-    logs: [],
-    confirm: async (o) => take("confirm", o),
-    text: async (o) => take("text", o),
-    select: async (o) => take("select", o),
-    isCancel: (v) => v === Symbol.for("clack:cancel"),
-    note: function (body, title) { this.notes.push(`${title}\n${body}`); },
-    log: {
-      info: function (m) { this.parent.logs.push(["info", m]); },
-      warn: function (m) { this.parent.logs.push(["warn", m]); },
-      error: function (m) { this.parent.logs.push(["error", m]); },
-      success: function (m) { this.parent.logs.push(["success", m]); },
-    },
-  };
-}
-function wire(p) { p.log.parent = p; return p; }
 
 // The wizard refuses without a TTY by design; assert that first, then override.
 const noTty = await runProfilesWizard(wire(makePrompt([])), { pluginDir: path.join(REPO, "plugins/agent-profiles"), env: { HOME }, home: HOME });
