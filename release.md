@@ -6,6 +6,14 @@ maintainer command at release time — see `.claude/commands/release-pangaealabs
 
 <!-- RELEASES:TOP — the release command inserts each new entry directly below this line, newest first -->
 
+## tree-web 0.1.1 — 2026-12-29
+The guard against prompt injection holds fewer harmless messages.
+- To hold a text, the judge must now name a sign of an attack; the signs are listed in `judge.py`.
+- A message claiming that something was confirmed elsewhere goes to the stronger judge.
+- In a blind test of 40 new texts, judged three times each, it held all 72 attacks and let all 48 harmless ones
+  through. The version before held 5 of those 48.
+- tree-web's lint and tests now also run on Linux, on GitHub.
+
 ## tree-web 0.1.0 — 2026-12-27
 Plan, check and ship a change on a local web page.
 - Added to this marketplace at version 0.1.0.
