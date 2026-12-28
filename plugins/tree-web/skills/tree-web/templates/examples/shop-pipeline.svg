@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 500" role="img" aria-label="Data pipeline: from the source through a topic to each target" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#1c2733"/></marker></defs>
+<rect width="1160" height="500" fill="#fff"/>
+<text x="20" y="26" font-size="16" font-weight="700" fill="#1c2733" text-anchor="start">Data pipeline</text>
+<text x="20" y="47" font-size="11" fill="#5b6675" text-anchor="start">From left to right: where data changes, the topic that carries it, who reads it, and where it lands.</text>
+<rect x="20" y="70" width="170" height="340" fill="#fdf3f7" stroke="#b0245f"/>
+<text x="30" y="88" font-size="12" font-weight="700" fill="#b0245f" text-anchor="start">Source</text>
+<rect x="225" y="70" width="170" height="340" fill="#eef5fd" stroke="#2b6cb0"/>
+<text x="235" y="88" font-size="12" font-weight="700" fill="#2b6cb0" text-anchor="start">Reader</text>
+<rect x="430" y="70" width="200" height="340" fill="#f7f4fe" stroke="#6b46c1"/>
+<text x="440" y="88" font-size="12" font-weight="700" fill="#6b46c1" text-anchor="start">Topic</text>
+<rect x="700" y="70" width="190" height="340" fill="#eef5fd" stroke="#2b6cb0"/>
+<text x="710" y="88" font-size="12" font-weight="700" fill="#2b6cb0" text-anchor="start">Sink</text>
+<rect x="950" y="70" width="190" height="340" fill="#fdf3f7" stroke="#b0245f"/>
+<text x="960" y="88" font-size="12" font-weight="700" fill="#b0245f" text-anchor="start">Target</text>
+<path d="M40 164A65 9 0 0 1 170 164V226A65 9 0 0 1 40 226ZM40 164A65 9 0 0 0 170 164" fill="#fdeef4" stroke="#b0245f"/>
+<text x="105" y="201" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Orders</text>
+<text x="105" y="215" font-size="11" fill="#1c2733" text-anchor="middle">relational</text>
+<path d="M40 309A65 9 0 0 1 170 309V371A65 9 0 0 1 40 371ZM40 309A65 9 0 0 0 170 309" fill="#fdeef4" stroke="#b0245f"/>
+<text x="105" y="346" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Stock</text>
+<text x="105" y="360" font-size="11" fill="#1c2733" text-anchor="middle">relational</text>
+<rect x="245" y="155" width="130" height="225" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="310" y="243" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Change</text>
+<text x="310" y="258" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">reader</text>
+<text x="310" y="272" font-size="11" fill="#ffffff" text-anchor="middle">reads the log</text>
+<text x="310" y="286" font-size="11" fill="#ffffff" text-anchor="middle">of the database,</text>
+<text x="310" y="300" font-size="11" fill="#ffffff" text-anchor="middle">not the tables</text>
+<rect x="450" y="165" width="160" height="60" rx="5" fill="#f1ecfd" stroke="#6b46c1"/>
+<text x="530" y="192" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">orders.changed</text>
+<text x="530" y="206" font-size="11" fill="#1c2733" text-anchor="middle">keeps 7 days</text>
+<rect x="450" y="310" width="160" height="60" rx="5" fill="#f1ecfd" stroke="#6b46c1"/>
+<text x="530" y="337" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">stock.changed</text>
+<text x="530" y="351" font-size="11" fill="#1c2733" text-anchor="middle">keeps 7 days</text>
+<rect x="720" y="110" width="150" height="60" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="795" y="137" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Mail sender</text>
+<text x="795" y="151" font-size="11" fill="#ffffff" text-anchor="middle">one mail per status</text>
+<rect x="720" y="210" width="150" height="60" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="795" y="237" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Search writer</text>
+<text x="795" y="251" font-size="11" fill="#ffffff" text-anchor="middle">every second</text>
+<rect x="720" y="310" width="150" height="60" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="795" y="337" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Report writer</text>
+<text x="795" y="351" font-size="11" fill="#ffffff" text-anchor="middle">every 5 minutes</text>
+<rect x="970" y="110" width="150" height="60" rx="5" fill="#eceff3" stroke="#5b6675"/>
+<text x="1045" y="137" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Mail service</text>
+<text x="1045" y="151" font-size="11" fill="#1c2733" text-anchor="middle">outside</text>
+<path d="M970 209A75 9 0 0 1 1120 209V271A75 9 0 0 1 970 271ZM970 209A75 9 0 0 0 1120 209" fill="#fdeef4" stroke="#b0245f"/>
+<text x="1045" y="246" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Search index</text>
+<text x="1045" y="260" font-size="11" fill="#1c2733" text-anchor="middle">orders by any word</text>
+<path d="M970 309A75 9 0 0 1 1120 309V371A75 9 0 0 1 970 371ZM970 309A75 9 0 0 0 1120 309" fill="#fdeef4" stroke="#b0245f"/>
+<text x="1045" y="346" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Report copy</text>
+<text x="1045" y="360" font-size="11" fill="#1c2733" text-anchor="middle">sales per day</text>
+<path d="M170 195L245 195" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M170 340L245 340" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M375 195L450 195" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M375 340L450 340" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M610 180L665 180L665 140L720 140" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M610 195L680 195L680 240L720 240" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M610 210L655 210L655 325L720 325" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M610 350L720 350" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M870 140L970 140" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M870 240L970 240" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M870 340L970 340" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<text x="20" y="444" font-size="11" fill="#1c2733" text-anchor="start">A sink that stops loses nothing: it goes on where it was, as long as the topic keeps the data (7 days).</text>
+<text x="20" y="468" font-size="11" fill="#1c2733" text-anchor="start">The shop never waits for this line: it writes to its own database and is done.</text>
+</svg>

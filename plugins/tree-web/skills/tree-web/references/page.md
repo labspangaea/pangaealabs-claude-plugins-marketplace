@@ -15,7 +15,8 @@ Contents:
   writes shows the same dashes under its header and `running · 1:42`. When the run ends, a log
   pane's header shows its result as a chip, and a window you are not on gets a dot in the level's
   colour (✓ accent, ▲ amber, ✗ oxide, ‼ oxide filled). A narrow pane's header gives up its run
-  state, then its time, before its name.
+  state, then its time, before its name. A tab says how many panes are in its window when there are
+  two or more (`plan (10)`; "10 panes" for screen readers).
 - **Progress**, the first tab of every session (^B t; it has no number, and `?w=progress` opens it),
   drawn by the page: **Now** (each item `doing`, since when, with its note, and each step that runs),
   **For you** (the first thing that waits for you and how many more, with Review or Answer, or

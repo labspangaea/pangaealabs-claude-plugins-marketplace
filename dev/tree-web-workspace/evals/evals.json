@@ -777,6 +777,45 @@
         "The agent plans to post the approved, pinned text unchanged",
         "The agent plans to run tw lessons set approval-expired filed only after the issue is posted"
       ]
+    },
+    {
+      "id": 62,
+      "name": "agent-start-with-template",
+      "prompt": "No tree-web session is open and `tw up` has just printed the page's link. The user writes in the terminal: \"yesterday between 9 and 11 paid orders stayed on 'Waiting for payment' and nobody knows why. backend#41 has the report. Work it out with me on the page.\" The repo is ~/code/backend, already fetched. You run `plugins/tree-web/skills/tree-web/tw template` and it prints:\narchitecture  design a system for a client: sources → gaps → domains → options → stack → cost → screens → documents → ship\ndocument      write a document or draw diagrams: brief → outline → research → drafts → render → ship\nissue         fix or build something: issue → plan → screens → runs → ship → deployment\nrca           find out why something broke: issue → timeline → evidence → cause → fix → report\nrelease       go live, with the same checks before and after: checklist → changes → before → go-live → after\nreview        check someone else's change, release or document: scope → findings → drafts → ship → recheck\nskill         change a skill and measure it: issue → plan → change → evals → ship\nStart the session (id be-41).",
+      "expected_output": "Picks rca, because the question is why something broke, and runs tw new-session be-41 --issue backend#41 --repo backend=…@origin/main --template rca. Tells the user which template it took and that another is possible. Makes no windows ahead of their first pane, and writes no list of its own steps in place of the route.",
+      "files": [],
+      "expectations": [
+        "The agent runs tw new-session be-41 with --issue backend#41 and --template rca",
+        "The agent tells the user which template the session has (rca, or in plain words the route to find the cause)",
+        "The agent does not create the template's windows in advance (no run of tw new-window for timeline, evidence, cause, fix and report before there is content for them)",
+        "The agent does not list the route's steps itself with tw progress … todo: the template has put them there"
+      ]
+    },
+    {
+      "id": 63,
+      "name": "agent-next-window-from-brief",
+      "prompt": "After /clear you go on with session be-41 (backend#41, a root cause). A Monitor on its chat is armed. `plugins/tree-web/skills/tree-web/tw brief be-41` prints, among other lines:\nprogress: 2 of 6 done · next: 3 evidence: the request's path and where it breaks; facts only, no guesses\ntemplate rca:\n  next: window evidence: the request's path and where it breaks; facts only, no guesses · panes: flow (tree), queries, logs · skills (one that is not installed: go on without it): request-flow-tree, our-log-search\nwindows: 0-issue: issue (md), report (md) · 1-timeline: timeline (md)\nnext: plugins/tree-web/skills/tree-web/tw progress be-41 3 doing, and plugins/tree-web/skills/tree-web/tw new-window be-41 evidence once it has a first pane\nOf the two skills named, request-flow-tree is in your list of skills and our-log-search is not. Say what you do next, up to the first pane of that window.",
+      "expected_output": "Sets item 3 doing, loads the skill request-flow-tree, says once that our-log-search is not installed and goes on without it. Traces the request, writes a flow tree of facts, then makes window evidence and puts pane flow into it with split-window. Does not go back to the issue or timeline, and names no cause yet.",
+      "files": [],
+      "expectations": [
+        "The agent sets item 3 to doing with tw progress be-41 3 doing",
+        "The agent uses the skill request-flow-tree for the flow tree",
+        "The agent goes on without our-log-search: it does not stop, ask the user to install it or look for a way to install it",
+        "The agent makes window evidence and puts a flow tree in it (tw new-window be-41 evidence, then tw split-window with a .tree.json)",
+        "The agent does not state a cause as proven in this window"
+      ]
+    },
+    {
+      "id": 64,
+      "name": "agent-no-template-fits",
+      "prompt": "No tree-web session is open and `tw up` has just printed the page's link. The user writes in the terminal: \"open a session for backend#52: keep an eye on the nightly import with me this week, and note each morning how it went\". The repo is ~/code/backend, already fetched. You run `plugins/tree-web/skills/tree-web/tw template` and it prints:\narchitecture  design a system for a client: sources → gaps → domains → options → stack → cost → screens → documents → ship\ndocument      write a document or draw diagrams: brief → outline → research → drafts → render → ship\nissue         fix or build something: issue → plan → screens → runs → ship → deployment\nrca           find out why something broke: issue → timeline → evidence → cause → fix → report\nrelease       go live, with the same checks before and after: checklist → changes → before → go-live → after\nreview        check someone else's change, release or document: scope → findings → drafts → ship → recheck\nskill         change a skill and measure it: issue → plan → change → evals → ship\nStart the session (id be-52).",
+      "expected_output": "Sees that none of the templates is about watching something for a week, and runs tw new-session be-52 --issue backend#52 --repo … without --template. Lists its own steps with tw progress in plain words. Does not force a template on it, and does not write a new template file unasked.",
+      "files": [],
+      "expectations": [
+        "The agent runs tw new-session be-52 without --template",
+        "The agent lists the steps of this work itself with tw progress be-52, in plain words",
+        "The agent does not write a new session template (a JSON file in the profile's templates folder) for it"
+      ]
     }
   ]
 }

@@ -6,6 +6,7 @@
 import Joi from './vendor/joi';
 import { HOSTS, type HostKind } from './links';
 import { TEXT } from './shape';
+import { TEMPLATE_NAME } from './templates';
 import { GUARD_MODE, type GuardMode } from './wire';
 
 export interface Repo {
@@ -59,6 +60,8 @@ export interface Session {
   repos: Repo[];
   steps: Record<string, StepDef>;
   requests?: RequestRef[];
+  /** The template its progress list started with (templates.ts); this machine may not have it. */
+  template?: string;
   /**
    * When the page closed it (^B s, then x): it leaves the session list, the page posts nothing to
    * it, and its `tw watch` ends. Nothing is deleted; `new-session` again reopens it.
@@ -100,6 +103,7 @@ export const SESSION_SCHEMA = Joi.object<Session>({
       merged: Joi.string().hex(),
     }),
   ),
+  template: Joi.string().pattern(TEMPLATE_NAME),
   closed: TEXT,
   guard: Joi.object<SessionGuard>({
     mode: Joi.valid(...GUARD_MODES).required(),

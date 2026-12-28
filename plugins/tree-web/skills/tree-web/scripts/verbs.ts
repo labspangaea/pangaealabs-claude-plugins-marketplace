@@ -58,6 +58,7 @@ const FLAGS = {
   ],
   status: ['', "whether the session's judge is on"],
   step: ['[<repo>:]<name>="<command>"', 'a step tw run may run; repeats'],
+  template: ['<name>', "the session's route goes into its progress list (tw template)"],
   title: ['"<one line>"', 'what the user approves, at most 120 characters'],
   tree: ['<n>.<pane>', 'a tree to put in; repeats'],
   uploads: ['<file>', 'JSON: each image link in the draft, and its uploaded one'],
@@ -85,7 +86,11 @@ const VERBS = {
   'new-session': {
     use: ['new-session <s> --issue <repo>#<iid> --repo <name>=<path>[@<ref>]'],
     does: 'collects the issues, pins each repo and declares the steps; run again, it refreshes',
-    flags: ['issue', 'repo', 'step'],
+    flags: ['issue', 'repo', 'step', 'template'],
+  },
+  template: {
+    use: ['template', 'template <name>'],
+    does: 'lists the templates for a session / one in full: its windows, decisions, skills, examples',
   },
   'new-window': {
     use: ['new-window <s> <name>'],

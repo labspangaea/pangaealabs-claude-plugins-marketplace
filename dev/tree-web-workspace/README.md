@@ -14,6 +14,8 @@ on every interface on free ports while they run. The real judge's accuracy and t
 are measured by the evals in `evals/` (skill-creator's eval loop). `watching.test.ts` covers
 `tw watch`'s heartbeat and who says that nobody watches, `outage.test.ts` the guard's judge down, by
 kind, with a stub judge; `progress.test.ts` the list of `tw progress` and who reads it;
+`templates.test.ts` the session templates: the shipped
+files and their examples, a profile's own, and a session's route in the list, the brief and the hints;
 `waiting.test.ts` a page message or an answer in words sent while the judge or gitleaks is down, and one
 that is never read; `reponotes.test.ts` what window 9 says of a repo with nothing to show, and `tw repoint`. `config.test.ts` covers the
 profile's settings: the file, what it refuses, and `tw config` in both profiles, on a temporary
@@ -173,7 +175,7 @@ servers hold 4318 and 4328: `TREE_WEB_ROOT=<root> TREE_WEB_PORT=4399 TREE_WEB_LA
 TREE_WEB_JUDGE=<root>/.stubs/judge TREE_WEB_GITLEAKS=<root>/.stubs/gitleaks
 TREE_WEB_GLAB=<root>/.stubs/glab bun --no-env-file plugins/tree-web/skills/tree-web/scripts/tw.ts
 serve` in the background, keeping its pid. Let the browser in with the link that `tw
-up` prints with the same variables, open `http://localhost:4399/?s=ui` and run the 121 checks of
+up` prints with the same variables, open `http://localhost:4399/?s=ui` and run the 122 checks of
 `evals/page_checks.js`, in their order, as its docblock says (it leaves the system clipboard alone and follows no
 `vscode:` link); then stop the server and both stand-ins by their pids.
 

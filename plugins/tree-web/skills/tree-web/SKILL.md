@@ -56,6 +56,9 @@ too, and give that profile's page link (work's port is 4317, personal's 4327).
 - **New work on an issue:** `tw up`, `git fetch` in each repo, then `tw new-session` with every issue
   of the one fix. Give the user the page's link and summarize the `collect` run: what the issue asks
   per role, and the next step.
+  Add `--template <name>` when one fits the issue (`tw template` lists them: a fix, a root cause, a
+  review, …), and name it in that summary: run again with another, it changes. The route goes into the
+  progress list; `next:` and `tw brief` say what each window needs. When none fits, leave it out.
 - **No issue yet** (only a ticket or a request): a session needs one. Reproduce the problem, show the
   user the exact text of one issue for it, and create it only on their yes
   (`references/worked-example-25.md`).
@@ -83,7 +86,7 @@ marks the message as worked on or answered. So don't `tw ack` a message that a `
 - `decision` with an `option`: already applied; go on with what it unblocks. With `other` (an answer
   in words): `next` adds it as an option and picks it; which `--set` patches it needs is yours to
   judge. It answers that ❓ and nothing else in it.
-- For work of more than one step, list the steps once with `tw progress <s> "…" "…" todo`, in words
+- For work of more than one step, and no template, list the steps once with `tw progress <s> "…" "…" todo`, in words
   the user knows, and set each as it starts and ends (a subagent sets its own). Never keep a status pane
   by hand.
 
@@ -229,7 +232,7 @@ of a lesson.
 | `references/tree-format.md` | writing a tree |
 | `references/shipping.md` | screenshots, the MR or PR, the deployment |
 | `references/sessions.md` | saving, resuming, forgetting, the store |
-| `references/commands.md` | a verb's output in full, typed actions, settings (`tw config`), lessons |
+| `references/commands.md` | a verb's output in full, typed actions, settings (`tw config`), own templates, lessons |
 | `references/guard.md` | a hold, or a guard that can't run |
 | `references/page.md` | what the page shows, pairing a phone, what is trusted and why |
 | `references/worked-example-21.md` | one fix over two repos, from issue to closed |
