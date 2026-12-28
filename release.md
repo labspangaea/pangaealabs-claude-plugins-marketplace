@@ -11,6 +11,7 @@ Plan, check and ship a change on a local web page.
 - Added to this marketplace at version 0.1.0.
 - Three skills: `tree-web` (the page and its CLI `tw`), `ui-atomic-tree` and `request-flow-tree`.
 - Works with issues and requests on GitHub (`gh`) and GitLab (`glab`).
+- Seven session templates (`tw template`): issue, rca, review, architecture, document, skill, release.
 - Needs bun, git and gh or glab, and gitleaks, uv and a signed-in claude for its guard. Tested on macOS;
   not on Linux or WSL yet; native Windows is not supported.
 - The `npx` installer names what the machine is missing, then offers the settings for one profile

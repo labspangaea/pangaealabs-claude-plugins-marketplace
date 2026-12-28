@@ -281,6 +281,7 @@ import {
   PANE_FILE,
   PROFILE,
   PROFILES,
+  PROGRESS,
   RUN_ID,
   SECONDS_PER_DAY,
   SESSION_ID,
@@ -316,6 +317,18 @@ import {
   readProgress,
   withItem,
 } from './progress';
+import {
+  ahead,
+  aheadDo,
+  aheadLines,
+  allTemplates,
+  readTemplate,
+  templateList,
+  templateText,
+  TEMPLATES_DIR,
+  withRoute,
+  type Template,
+} from './templates';
 import { heldNameFiles, isHeldMarker } from './chatline';
 import {
   PICKED_BY,
@@ -639,6 +652,8 @@ function checkId(s: string): void {
     throw new UsageError(`session id ${s} is taken: <root>/${s} holds phone mode's certificates`);
   if (s === STORE_FILE.CLONE)
     throw new UsageError(`session id ${s} is taken: <root>/${s} holds the store's clone`);
+  if (s === TEMPLATES_DIR)
+    throw new UsageError(`session id ${s} is taken: <root>/${s} holds the profile's templates`);
 }
 
 /**
@@ -1369,6 +1384,8 @@ export interface SessionSpec {
   issue: string | string[];
   repos: RepoSpec[];
   steps: Record<string, StepDef>;
+  /** Its template's name; none: the one it has, if any. */
+  template?: string;
 }
 
 /** One issue as its host returned it, before the guard. */
@@ -1563,7 +1580,9 @@ const partName = (i: number, notes: Fetched['notes']) =>
  * of them), plus `issues: [{ref, title, labels, notes, pane}]` when there are several. Running it
  * again refreshes the session: the steps are merged (a new `--step` wins, a step whose repo left
  * goes), the pane of an issue no longer given goes, a closed session opens again, and the guard's
- * judge stays as it was.
+ * judge stays as it was. A `template` it does not have yet puts its route into the progress list,
+ * unguarded: like the settings, the text is a file of the skill's or the user's own (and a save
+ * guards the list).
  */
 export async function newSession(
   root: string,
@@ -1596,6 +1615,7 @@ export async function newSession(
     if (!NAME.test(step) || !names.includes(def.repo) || !def.cmd.trim())
       throw new UsageError(`--step ${step}: expected [repo:]name="cmd" with a known repo`);
   }
+  const template = spec.template === undefined ? undefined : templateNamed(root, spec.template);
   const load = () => (existsSync(sessionFile(root, s)) ? loadSession(root, s) : null);
   const closedBefore = load()?.closed;
   return chained(
@@ -1711,6 +1731,11 @@ export async function newSession(
               : {}),
             // A judge the page turned off stays off until turned on: a refresh is no way on.
             ...(old?.guard ? { guard: old.guard } : {}),
+            ...(template
+              ? { template: template.name }
+              : old?.template === undefined
+                ? {}
+                : { template: old.template }),
             // Closed while this fetched: that is newer than the wish to open it.
             ...(old?.closed !== undefined && old.closed !== closedBefore
               ? { closed: old.closed }
@@ -1724,7 +1749,18 @@ export async function newSession(
             session,
             typed.map(([step]) => step),
           );
+          // Worked out before anything is written: the template it had may be broken by now.
+          const had = old?.template;
+          const list =
+            template && template.name !== had
+              ? withRoute(
+                  readProgress(root, s),
+                  template,
+                  had === undefined ? undefined : readTemplate(root, had),
+                )
+              : undefined;
           writeAtomic(sessionFile(root, s), json(session));
+          if (list) writeAtomic(join(root, s, PROGRESS_FILE), json(list));
           mkdirSync(join(root, s, '0-issue'), { recursive: true });
           // The pane of an issue no longer in the session goes; what else is there is the user's.
           const names0 = new Set(shown.map((x) => x.name));
@@ -1765,6 +1801,44 @@ export async function newSession(
         };
       }),
   );
+}
+
+/** Template `name`, for a call that names one. */
+function templateNamed(root: string, name: string): Template {
+  const t = readTemplate(root, name);
+  if (t) return t;
+  const all = allTemplates(root).map((x) => x.name);
+  throw new UsageError(`no template ${JSON.stringify(name)}: ${all.join(', ')}`);
+}
+
+/**
+ * Where session `s` is in its template's route: the lines on it (rules first), and what to do next
+ * (`aheadDo`). A template this machine lacks, or a broken own one, is said there and stops nothing:
+ * the route stands in the progress list. Undefined without a template.
+ */
+function routeOf(
+  root: string,
+  s: string,
+): { lines: string[]; next?: string | undefined } | undefined {
+  // `tw progress` also takes a session whose first collect failed: it has no session.json.
+  const name = existsSync(sessionFile(root, s)) ? loadSession(root, s).template : undefined;
+  if (name === undefined) return undefined;
+  try {
+    const t = readTemplate(root, name);
+    if (!t)
+      return {
+        lines: [`${name} is not on this machine; go on by the progress list, which has its route`],
+      };
+    const made = windowDirs(root, s).map((w) => w.name);
+    const list = ahead(t, readProgress(root, s), made);
+    const rules = list.length ? t.rules : [];
+    return {
+      lines: [...rules.map((r) => `rule: ${r}`), ...aheadLines(list)],
+      next: aheadDo(s, list),
+    };
+  } catch (err) {
+    return { lines: [`${message(err)}; go on by the progress list, which has its route`] };
+  }
 }
 
 // ---- windows, panes and the tree chain ------------------------------------------------------
@@ -4508,7 +4582,8 @@ function heldBrief(root: string, s: string): string[] {
  * elsewhere (checkout.ts `goneText`), steps and windows); what waits on the user (`pendingItems`); the
  * page messages not answered yet (`openMessages`); the last run of each step, the last ladder and
  * deploy, the runs still running or lost, and those that need a summary; the MR panes (draft or
- * final) and their approvals; the screenshots; then `next:`, the first thing to do. A list shows at
+ * final) and their approvals; the screenshots; where the session is in its template's route
+ * (`routeOf`), when it has one; then `next:`, the first thing to do. A list shows at
  * most 8 items (then `…and N more`; the windows all) and a text 160 characters; a session too big
  * for that gets 4 and 80, and is then cut at a line, keeping `next:`. A section with nothing in it
  * is left out.
@@ -4539,6 +4614,7 @@ export function brief(
   const waits = waitingBrief(root, s);
   const watchLine = watchBrief(root, s, session);
   const progress = readProgress(root, s);
+  const route = routeOf(root, s);
   const folderGone = goneText(root, s, session);
   const done = doneRuns(root, s);
   const unfinished = unfinishedRuns(root, s).sort(byStarted);
@@ -4643,7 +4719,7 @@ export function brief(
     );
     if (broken)
       return `next: fix step ${stepName(broken)}, whose last run is ${runMark(broken)} (run ${broken.id})`;
-    return 'next: nothing pending';
+    return `next: ${route?.next ?? 'nothing pending'}`;
   };
 
   const render = ({ items: n, chars }: { items: number; chars: number }): string[] => {
@@ -4654,6 +4730,9 @@ export function brief(
       `dir: ${join(root, s)}`,
       ...watchLine,
       ...(progress.length ? [`progress: ${clip(progressLine(progress, now), chars * 2)}`] : []),
+      ...(route?.lines.length
+        ? [`template ${String(session.template)}:`, ...route.lines.map(indent)]
+        : []),
     ];
     const issues = session.issues ?? [{ ...session.issue, title: session.title }];
     const issue = (i: (typeof issues)[number]) =>
@@ -5611,11 +5690,12 @@ interface RepoWatch {
 const statKey = (st: { mtimeMs: number; size: number } | undefined): string =>
   st ? `${String(st.mtimeMs)}:${String(st.size)}` : '-';
 
-/** Folders under <root> that are no session's and nothing the page shows: phone mode's certificates and the store's clone. */
+/** Folders under <root> that are no session's and nothing the page shows: phone mode's certificates, the store's clone, the profile's templates. */
 const NOT_SESSIONS: ReadonlySet<string> = new Set([
   PHONE_FILE.TLS_DIR,
   STORE_FILE.CLONE,
   WATCHING_DIR,
+  TEMPLATES_DIR,
 ]);
 
 /** What each session.json said of `closed`, by session, with the file's `mtime:size` when read. */
@@ -9786,6 +9866,11 @@ function addStep(root: string, s: string, arg: string): string[] {
 const briefText = (...at: Parameters<typeof brief>) =>
   brief(...at).replace(/^next: .*/m, (line) => runnable(line));
 
+/** What the window at hand and the next one need, on stderr. */
+const sayRoute = (root: string, s: string) => {
+  for (const line of routeOf(root, s)?.lines ?? []) console.error(line);
+};
+
 /** The verbs that write into a root that isn't there yet, with `config set` and `store set`. */
 const MAKES_ROOT = new Set(['new-session', 'resume', 'pair', 'lessons']);
 
@@ -9826,7 +9911,12 @@ async function main(argv: string[]): Promise<number> {
       }
       return 0; // the server keeps the process alive
     }
+    case 'template': {
+      console.log(a ? templateText(templateNamed(root, a)) : templateList(allTemplates(root)));
+      return EXIT.OK;
+    }
     case 'new-session': {
+      const template = values.get('template')?.[0];
       const repos = (values.get('repo') ?? []).map(repoSpec);
       const steps = Object.fromEntries(
         (values.get('step') ?? []).map((arg) => stepSpec(arg, repos)),
@@ -9835,7 +9925,9 @@ async function main(argv: string[]): Promise<number> {
         issue: values.get('issue') ?? [],
         repos,
         steps,
+        ...(template === undefined ? {} : { template }),
       });
+      if (run.ok && template !== undefined) sayRoute(root, a);
       console.error(`http://localhost:${String(port)}/?s=${a}`);
       return printRun(run);
     }
@@ -10201,8 +10293,13 @@ async function main(argv: string[]): Promise<number> {
       const words = pos.slice(2);
       const state = words.pop();
       const note = values.get('note')?.[0];
-      if (state !== undefined) console.log(await setProgress(root, a, words, state, note));
-      else {
+      if (state !== undefined) {
+        const before = routeOf(root, a)?.lines.join();
+        console.log(await setProgress(root, a, words, state, note));
+        // A window of the route is behind: what the next one needs.
+        const behind = state === PROGRESS.DONE || state === PROGRESS_DROP;
+        if (behind && routeOf(root, a)?.lines.join() !== before) sayRoute(root, a);
+      } else {
         sessionDir(root, a);
         console.log(progressList(readProgress(root, a)));
       }

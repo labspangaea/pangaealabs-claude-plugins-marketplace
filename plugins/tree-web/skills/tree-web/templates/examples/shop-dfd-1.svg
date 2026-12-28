@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 570" role="img" aria-label="Data flow level 1: four processes and three stores inside the shop" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#1c2733"/></marker></defs>
+<rect width="1320" height="570" fill="#fff"/>
+<text x="20" y="26" font-size="16" font-weight="700" fill="#1c2733" text-anchor="start">Data flow, level 1</text>
+<text x="20" y="47" font-size="11" fill="#5b6675" text-anchor="start">Process 0 opened: four numbered processes and the stores they read and write. The same outside parties as in level 0.</text>
+<rect x="20" y="90" width="165" height="80" rx="5" fill="#eceff3" stroke="#5b6675"/>
+<text x="102.5" y="127" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Customer</text>
+<text x="102.5" y="141" font-size="11" fill="#1c2733" text-anchor="middle">browser</text>
+<rect x="20" y="270" width="165" height="80" rx="5" fill="#eceff3" stroke="#5b6675"/>
+<text x="102.5" y="307" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Crew</text>
+<text x="102.5" y="321" font-size="11" fill="#1c2733" text-anchor="middle">tablet in the warehouse</text>
+<rect x="20" y="430" width="165" height="80" rx="5" fill="#eceff3" stroke="#5b6675"/>
+<text x="102.5" y="467" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Parcel service</text>
+<text x="102.5" y="481" font-size="11" fill="#1c2733" text-anchor="middle">outside service</text>
+<rect x="1135" y="90" width="165" height="80" rx="5" fill="#eceff3" stroke="#5b6675"/>
+<text x="1217.5" y="127" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Payment provider</text>
+<text x="1217.5" y="141" font-size="11" fill="#1c2733" text-anchor="middle">outside service</text>
+<rect x="1135" y="270" width="165" height="80" rx="5" fill="#eceff3" stroke="#5b6675"/>
+<text x="1217.5" y="307" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Accounting</text>
+<text x="1217.5" y="321" font-size="11" fill="#1c2733" text-anchor="middle">file every night</text>
+<rect x="330" y="90" width="165" height="80" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="412.5" y="127" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">1 Take orders</text>
+<text x="412.5" y="141" font-size="11" fill="#ffffff" text-anchor="middle">cart, address, total</text>
+<rect x="330" y="270" width="165" height="80" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="412.5" y="307" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">3 Pack and send</text>
+<text x="412.5" y="321" font-size="11" fill="#ffffff" text-anchor="middle">list, parcel, label</text>
+<rect x="850" y="90" width="165" height="80" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="932.5" y="127" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">2 Take payments</text>
+<text x="932.5" y="141" font-size="11" fill="#ffffff" text-anchor="middle">request, result, refund</text>
+<rect x="850" y="270" width="165" height="80" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="932.5" y="307" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">4 Report sales</text>
+<text x="932.5" y="321" font-size="11" fill="#ffffff" text-anchor="middle">per day and shop</text>
+<path d="M605 99A65 9 0 0 1 735 99V161A65 9 0 0 1 605 161ZM605 99A65 9 0 0 0 735 99" fill="#fdeef4" stroke="#b0245f"/>
+<text x="670" y="136" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">D1 Orders</text>
+<text x="670" y="150" font-size="11" fill="#1c2733" text-anchor="middle">relational</text>
+<path d="M605 279A65 9 0 0 1 735 279V341A65 9 0 0 1 605 341ZM605 279A65 9 0 0 0 735 279" fill="#fdeef4" stroke="#b0245f"/>
+<text x="670" y="316" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">D2 Stock</text>
+<text x="670" y="330" font-size="11" fill="#1c2733" text-anchor="middle">relational</text>
+<path d="M185 115L330 115" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="213.7" y="108" width="87.6" height="14" fill="#fff"/>
+<text x="257.5" y="119" font-size="11" fill="#1c2733" text-anchor="middle">order, address</text>
+<path d="M330 148L185 148" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="219.5" y="141" width="76.0" height="14" fill="#fff"/>
+<text x="257.5" y="152" font-size="11" fill="#1c2733" text-anchor="middle">confirmation</text>
+<path d="M495 115L605 115" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="520.8" y="108" width="58.5" height="14" fill="#fff"/>
+<text x="550" y="119" font-size="11" fill="#1c2733" text-anchor="middle">new order</text>
+<path d="M605 148L495 148" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="529.5" y="141" width="41.0" height="14" fill="#fff"/>
+<text x="550" y="152" font-size="11" fill="#1c2733" text-anchor="middle">status</text>
+<path d="M735 115L850 115" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="772.0" y="108" width="41.0" height="14" fill="#fff"/>
+<text x="792.5" y="119" font-size="11" fill="#1c2733" text-anchor="middle">amount</text>
+<path d="M850 148L735 148" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="777.8" y="141" width="29.3" height="14" fill="#fff"/>
+<text x="792.5" y="152" font-size="11" fill="#1c2733" text-anchor="middle">paid</text>
+<path d="M1015 115L1135 115" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="1051.6" y="108" width="46.8" height="14" fill="#fff"/>
+<text x="1075" y="119" font-size="11" fill="#1c2733" text-anchor="middle">request</text>
+<path d="M1135 148L1015 148" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="1054.5" y="141" width="41.0" height="14" fill="#fff"/>
+<text x="1075" y="152" font-size="11" fill="#1c2733" text-anchor="middle">result</text>
+<path d="M185 295L330 295" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="210.8" y="288" width="93.5" height="14" fill="#fff"/>
+<text x="257.5" y="299" font-size="11" fill="#1c2733" text-anchor="middle">packed, missing</text>
+<path d="M330 328L185 328" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="219.5" y="321" width="76.0" height="14" fill="#fff"/>
+<text x="257.5" y="332" font-size="11" fill="#1c2733" text-anchor="middle">packing list</text>
+<path d="M495 295L605 295" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="532.4" y="288" width="35.2" height="14" fill="#fff"/>
+<text x="550" y="299" font-size="11" fill="#1c2733" text-anchor="middle">taken</text>
+<path d="M605 328L495 328" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="532.4" y="321" width="35.2" height="14" fill="#fff"/>
+<text x="550" y="332" font-size="11" fill="#1c2733" text-anchor="middle">count</text>
+<path d="M735 310L850 310" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="757.4" y="303" width="70.1" height="14" fill="#fff"/>
+<text x="792.5" y="314" font-size="11" fill="#1c2733" text-anchor="middle">stock value</text>
+<path d="M1015 310L1135 310" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="1034.1" y="303" width="81.8" height="14" fill="#fff"/>
+<text x="1075" y="314" font-size="11" fill="#1c2733" text-anchor="middle">sales per day</text>
+<path d="M645 170L645 220L412 220L412 270" fill="none" stroke="#1c2733" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="475.9" y="213" width="105.1" height="14" fill="#fff"/>
+<text x="528.5" y="224" font-size="11" fill="#1c2733" text-anchor="middle">paid orders, sent</text>
+<path d="M695 170L695 220L932 220L932 270" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="781.4" y="213" width="64.3" height="14" fill="#fff"/>
+<text x="813.5" y="224" font-size="11" fill="#1c2733" text-anchor="middle">all orders</text>
+<path d="M440 350L440 485L185 485" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="286.5" y="478" width="93.5" height="14" fill="#fff"/>
+<text x="333.2" y="489" font-size="11" fill="#1c2733" text-anchor="middle">parcel, address</text>
+<path d="M185 455L380 455L380 350" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<rect x="249.3" y="448" width="93.5" height="14" fill="#fff"/>
+<text x="296" y="459" font-size="11" fill="#1c2733" text-anchor="middle">tracking number</text>
+<rect x="20" y="530" width="110" height="28" rx="5" fill="#eceff3" stroke="#5b6675"/>
+<text x="75" y="547.5" font-size="11" fill="#1c2733" text-anchor="middle">outside party</text>
+<rect x="145" y="530" width="80" height="28" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="185" y="547.5" font-size="11" fill="#ffffff" text-anchor="middle">process</text>
+<path d="M240 533A35 9 0 0 1 310 533V555A35 9 0 0 1 240 555ZM240 533A35 9 0 0 0 310 533" fill="#fdeef4" stroke="#b0245f"/>
+<text x="275" y="556.5" font-size="11" fill="#1c2733" text-anchor="middle">store</text>
+<rect x="335" y="530" width="24" height="28" rx="5" fill="#ffffff" stroke="#22384f"/>
+<text x="347" y="547.5" font-size="11" fill="#1c2733" text-anchor="middle">A</text>
+<rect x="415" y="530" width="24" height="28" rx="5" fill="#ffffff" stroke="#22384f"/>
+<text x="427" y="547.5" font-size="11" fill="#1c2733" text-anchor="middle">B</text>
+<path d="M359 544L415 544" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<text x="449" y="548" font-size="11" fill="#1c2733" text-anchor="start">data goes from A to B</text>
+</svg>

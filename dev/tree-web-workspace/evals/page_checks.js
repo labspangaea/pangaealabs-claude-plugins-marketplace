@@ -6122,6 +6122,85 @@ async (page) => {
     },
   );
 
+  // Near the end: it takes a pane out of window `many`.
+  await check(
+    'A window\'s tab says how many panes are inside: "many (12)", for screen readers ", 12 panes"; a window of one pane, progress and changes say nothing; the number has the colour of the tab\'s name, follows a pane killed in another page without a reload, and at 390 px the strip still shows the whole tab you go to, by the keyboard too',
+    async () => {
+      const manyN = await windowN('many');
+      await open(manyN);
+      const tabs = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('#tabs .tab')].map((t) => {
+            const n = t.querySelector('.tab-panes');
+            const box = t.getBoundingClientRect();
+            const strip = document.querySelector('#tabs').getBoundingClientRect();
+            return {
+              name: t.querySelector('.tab-name').textContent,
+              shown: n.hidden ? '' : n.innerText,
+              read: t.querySelector('.tab-panes-t').textContent,
+              hiddenToReaders: n.getAttribute('aria-hidden') === 'true',
+              color: getComputedStyle(n).color === getComputedStyle(t.querySelector('.tab-name')).color,
+              selected: t.getAttribute('aria-selected') === 'true',
+              whole: n.getBoundingClientRect().right <= box.right && box.left >= strip.left - 1 && box.right <= strip.right + 1,
+            };
+          }),
+        );
+      const real = await page.evaluate(async (x) => (await pageFetch(`/api/s/${x}/windows`)).json(), s);
+      const fits = (list, less = 0) =>
+        list.length === real.length &&
+        list.every((t) => {
+          const n = real.find((w) => w.name === t.name).panes.length - (t.name === 'many' ? less : 0);
+          return (
+            t.hiddenToReaders && t.color && (n > 1 ? t.shown === `(${n})` && t.read === `, ${n} panes` : !t.shown && !t.read)
+          );
+        });
+      const wide = await tabs();
+      const spoken = await page.locator('#tabs').ariaSnapshot();
+      await shot('tab-counts');
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(300);
+      const narrow = await tabs();
+      await shot('tab-counts-narrow');
+      await page.locator('#tabs .tab[aria-selected="true"]').focus();
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForTimeout(200);
+      const moved = await tabs();
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const other = await page.context().newPage();
+      try {
+        await other.goto(`${base}/?s=${s}&w=${manyN}`);
+        await other.waitForTimeout(1800);
+        await other.keyboard.press('Control+b');
+        await other.keyboard.press('x');
+        await other.locator('#kill[open]:not([aria-busy="true"])').waitFor({ timeout: 10000 });
+        await other.keyboard.press('y');
+        await page.waitForFunction(
+          () => [...document.querySelectorAll('#tabs .tab-panes')].some((x) => x.textContent === '(11)'),
+          null,
+          { timeout: 8000 },
+        );
+      } finally {
+        await other.close();
+        await page.bringToFront();
+      }
+      const later = await tabs();
+      const on = (list) => list.find((t) => t.selected);
+      return {
+        passed:
+          fits(wide) &&
+          fits(narrow) &&
+          fits(later, 1) &&
+          on(wide).shown === '(12)' &&
+          /many ?, 12 panes/.test(spoken) &&
+          !/\(12\)/.test(spoken) &&
+          on(narrow).whole &&
+          on(moved).whole &&
+          on(moved).name !== 'many',
+        evidence: JSON.stringify({ wide, spoken, narrow: on(narrow), moved: on(moved), later: later.map((t) => t.shown) }),
+      };
+    },
+  );
+
   // Last: it closes both sessions.
   await check(
     'A session closed elsewhere takes its windows, changes and chat with it: another page saves and closes ui (^B s, x, Save and close: the store\'s last commit is that save, nothing left to push, and the close line carries the save, ✓) and this page shows ui-b with only its own tabs. ^B & on ui-b\'s last window asks "Save session ui-b to the store?" (as tmux, the session goes with its last window), and Close without saving closes it; with no session left both pages empty: no tabs, no changes, no chat, no ?s=, "No sessions yet", and the chat column says there is no session to write to: its help line gone, the message box and Send disabled, with the reason in the box and the status line (#40, #44)',

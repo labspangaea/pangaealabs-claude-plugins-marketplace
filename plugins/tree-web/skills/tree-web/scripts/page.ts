@@ -2823,6 +2823,8 @@ function renderTabs() {
         h('span', { class: 'tab-n' }),
         h('span', { class: 'tab-name' }),
         h('span', { class: 'tab-count' }),
+        h('span', { class: 'tab-panes', 'aria-hidden': 'true' }),
+        h('span', { class: 'sr tab-panes-t' }),
         h('span', { class: 'sr tab-busy' }, ', running'),
         h(
           'span',
@@ -2847,6 +2849,11 @@ function renderTabs() {
       $('.tab-count', node)!.textContent = w.items?.length ? doneOf(w.items) : '';
       $('.tab-count', node)!.hidden = !w.items?.length;
       $('.tab-name', node)!.textContent = w.name;
+      // Of one pane there is nothing to say; the windows the page draws itself have none.
+      const panes = w.panes.length > 1 ? w.panes.length : 0;
+      $('.tab-panes', node)!.textContent = panes ? `(${panes})` : '';
+      $('.tab-panes', node)!.hidden = !panes;
+      $('.tab-panes-t', node)!.textContent = panes ? `, ${panes} panes` : '';
       $('.tab-busy', node)!.hidden = !run;
       const dot = $('.tab-dot', node)!;
       dot.hidden = !state.activity.has(w.id);

@@ -14,6 +14,7 @@ the source of truth for shapes is the docblocks of `scripts/tw.ts`.
 Contents:
 
 - the environment variables, the run record, the exit codes and the table of verbs (below)
+- [Session templates](#session-templates)
 - [GitHub and GitLab](#github-and-gitlab)
 - [Typed actions: `tw do`](#typed-actions-tw-do)
 - [Result levels](#result-levels)
@@ -58,10 +59,11 @@ would have to; `wait --minutes` with the run still running).
 | Verb, example | Does | Stdout |
 | --- | --- | --- |
 | `up` / `down` | starts the profile's server detached unless `/health` answers, and waits until it does (exit 0), or until the server's process ends or 30 s pass (exit 1, with the end of `server.log`) / stops the profile's server by its pid file (`<root>/server.pid`, only when `ps` shows `tw.ts serve`). `up` names the profile and root on stderr first, and refuses a port something else holds, on 127.0.0.1 or `[::1]`. In work's own root it starts nothing (exit 1) while `~/.cache/tree-web` itself holds sessions of an older version, from before profiles: it names them, and that version converts them | `http://localhost:4317/enter#<code>` (personal's `:4327`), a link for one browser ([access](#access-to-the-page)) / `stopped (pid n)` or `not running` |
-| `new-session be-21 --issue backend#21 --issue backend#22 --repo backend=<BE>@origin/main --repo frontend=<FE>@origin/main --step order-http="bun test …"` | the `collect` chain: pins each repo's sha; fetches each issue and all its comments, with `glab` or `gh` by the repo's host ([GitHub and GitLab](#github-and-gitlab)); guards them; downloads the images they show (`assets`); writes `session.json` and one pane per issue in window 0. `--issue`, `--repo` and `--step` repeat; `--step <repo>:<name>=…` picks the repo (default: the first). Run again, it refreshes: steps merge, the pane of an issue no longer given goes (other panes stay), and a step, the judge's mode or a close that came meanwhile is kept. With `on_remote: false` that repo's code links are 404: pin a sha that is on the remote | run JSON, output `{title, labels, notes, repos: [{name, sha, on_remote}], pane, issues?: [{ref, title, labels, notes, pane}], assets: {saved, failed}, guard: {run, checked, held}}`; the page URL to stderr |
+| `new-session be-21 --issue backend#21 --issue backend#22 --repo backend=<BE>@origin/main --repo frontend=<FE>@origin/main --step order-http="bun test …"` | the `collect` chain: pins each repo's sha; fetches each issue and all its comments, with `glab` or `gh` by the repo's host ([GitHub and GitLab](#github-and-gitlab)); guards them; downloads the images they show (`assets`); writes `session.json` and one pane per issue in window 0. `--issue`, `--repo` and `--step` repeat; `--step <repo>:<name>=…` picks the repo (default: the first). Run again, it refreshes: steps merge, the pane of an issue no longer given goes (other panes stay), and a step, the judge's mode or a close that came meanwhile is kept. `--template <name>` puts that template's route into the progress list ([templates](#session-templates)). With `on_remote: false` that repo's code links are 404: pin a sha that is on the remote | run JSON, output `{title, labels, notes, repos: [{name, sha, on_remote}], pane, issues?: [{ref, title, labels, notes, pane}], assets: {saved, failed}, guard: {run, checked, held}}`; the page URL to stderr |
+| `template` / `template rca` | the templates of the profile, a line each / one in full ([templates](#session-templates)). A broken own file is exit 1 and names it; an unknown name is exit 2 | plain text |
 | `new-window be-21 plan` | the next numbered window (never 9); an existing name is reused | `be-21:1` |
 | `split-window be-21:1 ui-tree <file>.tree.json` | adds pane `ui-tree`, or replaces it in place. A `.tree.json` runs the `tree` chain (the pane changes only on ✓; a new pane's tree that is not valid prints its problems, exit 1, and leaves no run and no card); `.md` and `.log` are guarded and written. With `-` (stdin) the pane name carries the extension: `notes.md -`. A repo whose folder is gone is read elsewhere, as the `validate` step's note says ([folder gone](#when-a-repos-folder-is-gone)) | tree: run JSON, output `{ok, problems, ascii, questions: [{id, answered}], pane}`; else `{pane, guard}` |
-| `brief be-21` | where a fresh conversation starts (after `/clear`): first `<s> · <title> · profile <p>`, then the session folder; a `watch:` line with the Monitor's command while no `tw watch` follows the session; a `progress:` line once the session has a list; a `guard:` line while the guard can't run or its judge is off; the issues and the repos at their pinned sha, with their checkouts; a `folder gone:` line when one is not there, with the command to paste ([folder gone](#when-a-repos-folder-is-gone)); what a resume held, counted (`chat: 2 lines were held by the guard on a resume; …`, `files: left out on a resume: 2 files whose names were held; …`: no messages, nothing to answer); every window and its panes; what needs the user (pending approvals, open ❓; one answered in words that `waits for the guard` is neither open nor yours yet: don't ask or decide it); the page messages not answered yet, in the state the page shows (held and script lines too, and a failed Save and close's `save` line, whose `next:` is the summary of that save's run with `--re`); the last run of each step, the last ladder and deploy, and runs running, lost or to summarize; the MR panes (draft or final) and their approvals; the screens; then `next:`, the first thing to do (never a held or script line). Read-only: it writes nothing and acks nothing. Lists stop at 8 (`…and N more`) and texts at 160 characters; at most 6 KB. An unknown session exits 1, as in other verbs, and names the other profile when that has it | plain text |
+| `brief be-21` | where a fresh conversation starts (after `/clear`): first `<s> · <title> · profile <p>`, then the session folder; a `watch:` line with the Monitor's command while no `tw watch` follows the session; a `progress:` line once the session has a list; with a template, what the window at hand and the next one need ([templates](#session-templates)); a `guard:` line while the guard can't run or its judge is off; the issues and the repos at their pinned sha, with their checkouts; a `folder gone:` line when one is not there, with the command to paste ([folder gone](#when-a-repos-folder-is-gone)); what a resume held, counted (`chat: 2 lines were held by the guard on a resume; …`, `files: left out on a resume: 2 files whose names were held; …`: no messages, nothing to answer); every window and its panes; what needs the user (pending approvals, open ❓; one answered in words that `waits for the guard` is neither open nor yours yet: don't ask or decide it); the page messages not answered yet, in the state the page shows (held and script lines too, and a failed Save and close's `save` line, whose `next:` is the summary of that save's run with `--re`); the last run of each step, the last ladder and deploy, and runs running, lost or to summarize; the MR panes (draft or final) and their approvals; the screens; then `next:`, the first thing to do (never a held or script line). Read-only: it writes nothing and acks nothing. Lists stop at 8 (`…and N more`) and texts at 160 characters; at most 6 KB. An unknown session exits 1, as in other verbs, and names the other profile when that has it | plain text |
 | `watch be-21 [fe-16 …]` | the Monitor's command. First, each page message (`from: user`, with an `id`) that has neither an ack nor a reply, oldest first; then each new page line, as it is written. An approval's `answer` line is left out, unless it approved typed actions: then it carries `next`, the whole `tw do` command. A `merged` line (from the server: the host says a recorded request was merged; `repo`, `n`) carries `next`, the command that follows. After printing a message it appends a `delivered` ack (the page shows "✓✓ Delivered"), unless Claude already acked or answered it. A failed Save and close is a page line too (`kind: save`), handed on like any; the session stays open. Each has `next`, what to do about it, with the command (`scripts/hints.ts`), but an option that was applied and needs nothing more. A `decision` line also has `question` and the option's `label`. While no item of the session's list is `doing`, a text, a Run, a merge or an answer in words has `progress`, the command that says what you work on. While it runs it touches `<root>/.watching/<s>` every 5 s, which tells the page, `brief` and `sessions` that somebody watches. Exit 0 when stdout closes or its parent goes away, or once every session it follows was closed on the page (each after its `close` line is printed; after Save and close it carries `save: {run, level}`); 1 when a session folder is removed, or for an unknown session (at once); 2 for a closed one (at once) | one JSON line per page line, the chat line plus `s` |
 | `run be-21 order-http [--detach] [--re <msg>]` | the `run` chain: the step from `session.json` runs with `sh -c` in its repo's work tree, streamed to `<n>-runs/<m>-<step>.log`; the failures and the result are read from the log. SIGINT/SIGTERM/SIGHUP stop the whole step and the run is still saved. `--detach` returns at once. Refused (exit 1, no run) when the folder of the step's repo is gone ([folder gone](#when-a-repos-folder-is-gone)) | output `{exit, ms, failures: [{kind, file?, line?, name}], result: {level, text, parts}, tail, pane, guard}`; ✗ when the exit is not 0. A run that needs no summary prints without `tail` (its record and the log pane keep it). `--detach`: `{id, chain, state: "running", pane, pid}` |
 | `ladder be-21 order-http be-ci integration! [--keep-going] [--detach] [--re <msg>]` | the steps in this order, each as its own `run` (own card, log, result), under one `ladder` run; stops at the first ✗ unless `--keep-going`; `name!` runs alone. Refused before the first rung when the folder of any rung's repo is gone ([folder gone](#when-a-repos-folder-is-gone)) | output `{rungs: [{step, alone, run, level, text}], table}` (`table`: the whole ladder; an MR shows its own repo's rungs of it) |
@@ -176,6 +178,55 @@ changed. `tw step add` refuses such a command typed again, and a refresh with it
 - A target that no commit of the repo begins with, or more than one, ends it after the fetch (exit 1).
 - A revert is found by its message: git's, GitLab's or GitHub's; one that was itself reverted doesn't
   count. One made by hand, or of only one of the merge's commits, isn't seen.
+
+## Session templates
+
+A template is the usual route of one kind of work: its windows in order, and for each the usual panes,
+what happens there, what the user decides, the skills to use and an example to open first. Shipped, in
+the skill's `templates/`: `issue`, `rca`, `review`, `architecture`, `document`, `skill`, `release`.
+
+- **A session starts with one** by `new-session … --template <name>`; `session.json` keeps the name. The
+  progress list then begins with the route, an item per window (`plan: what changes, …`), the first one
+  `doing`. No window is made: each appears with its first pane, as ever.
+- **What comes next** is code's: the windows whose item is `doing`, and the first one not done, not
+  dropped and not there yet. `new-session` prints them on stderr, and so does `progress … done` (or
+  `drop`) when the next one changed; `brief` has them under `template <name>:`, and its last line says
+  how to go on when nothing else waits. Drop the item of a window this work doesn't need.
+- **Another template:** run `new-session` again with it. What is left of the old route goes, items that
+  are done and your own stay. Without `--template` the session keeps the one it has.
+- **A skill that isn't installed** is no error: go on without it.
+- **A save** carries the name and the list, not the file. On a machine without that template the brief
+  says so, and the work goes on by the list.
+
+**A profile's own** are in `<root>/templates/<name>.json` and need no code; the example's path is
+relative to that folder, or absolute. One of a shipped name takes its place. Either a whole one:
+
+```json
+{
+  "about": "answer a customer's complaint",
+  "rules": ["never promise a date"],
+  "windows": [
+    {
+      "name": "facts",
+      "does": "what happened to the order, each fact with its source",
+      "panes": ["timeline"],
+      "decide": "who pays for the parcel",
+      "skills": ["request-flow-tree"],
+      "examples": ["examples/facts.md"]
+    }
+  ]
+}
+```
+
+(`rules`, `decide`, `skills` and `examples` may be left out), or one that extends a shipped one, by its
+windows' names: `rules`, `panes` and `skills` are added, every other field replaces the shipped one.
+
+```json
+{ "extends": "rca", "windows": [{ "name": "evidence", "skills": ["our-log-search"] }] }
+```
+
+Every read checks the whole file, and a mistake in it stops the command with the file's name and what is
+wrong. In a session that already has the template, `brief` says it in place of the route and goes on.
 
 ## GitHub and GitLab
 

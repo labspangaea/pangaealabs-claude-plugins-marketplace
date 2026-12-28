@@ -59,6 +59,11 @@ Ask your agent to set them; it runs `tw config set <key> <value>`, the command t
 | `hosts.<host name>` | `github` or `gitlab`, for a self-hosted one that tree-web can't tell by itself |
 | `deploy.<repo>` | the URL of a JSON whose `version` is the commit that repo's dev app runs |
 
+A session can start with a **template** for its kind of work: a fix, a root cause, a review, an
+architecture, a document, a skill or a release. It sets the route, the skills to use and where you decide.
+Your own go into `~/.cache/tree-web/<profile>/templates/`
+([how](skills/tree-web/references/commands.md#session-templates)).
+
 ## Platforms
 
 - **macOS:** tested.

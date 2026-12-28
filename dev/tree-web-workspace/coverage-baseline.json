@@ -174,5 +174,9 @@
   "scripts/hints.ts": {
     "lines": 100,
     "functions": 100
+  },
+  "scripts/templates.ts": {
+    "lines": 99.4,
+    "functions": 100
   }
 }

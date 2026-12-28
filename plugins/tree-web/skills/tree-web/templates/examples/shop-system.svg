@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1390 850" role="img" aria-label="The whole shop: zones inside each other and the eight steps of an order" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z" fill="#1c2733"/></marker></defs>
+<rect width="1390" height="850" fill="#fff"/>
+<text x="20" y="26" font-size="16" font-weight="700" fill="#1c2733" text-anchor="start">The whole system</text>
+<text x="20" y="47" font-size="11" fill="#5b6675" text-anchor="start">Zones inside each other, from the internet to the data. The numbers follow one order. Kinds of product only, no brands.</text>
+<rect x="210" y="65" width="960" height="655" fill="#ffffff" stroke="#5b6675"/>
+<text x="220" y="83" font-size="12" font-weight="700" fill="#5b6675" text-anchor="start">Cloud</text>
+<rect x="230" y="105" width="170" height="250" fill="#f7f4fe" stroke="#6b46c1"/>
+<text x="240" y="123" font-size="12" font-weight="700" fill="#6b46c1" text-anchor="start">Edge, worldwide</text>
+<rect x="430" y="95" width="720" height="605" fill="#f7f8fa" stroke="#8a94a1"/>
+<text x="440" y="113" font-size="12" font-weight="700" fill="#8a94a1" text-anchor="start">Region, in the country</text>
+<rect x="450" y="130" width="680" height="100" fill="#eff8f1" stroke="#2f7d4f"/>
+<text x="460" y="148" font-size="12" font-weight="700" fill="#2f7d4f" text-anchor="start">Public network</text>
+<rect x="450" y="250" width="680" height="165" fill="#eef5fd" stroke="#2b6cb0"/>
+<text x="575" y="268" font-size="12" font-weight="700" fill="#2b6cb0" text-anchor="start">Private network: programs</text>
+<rect x="450" y="435" width="680" height="140" fill="#fdf3f7" stroke="#b0245f"/>
+<text x="575" y="453" font-size="12" font-weight="700" fill="#b0245f" text-anchor="start">Private network: data</text>
+<rect x="450" y="595" width="680" height="90" fill="#ffffff" stroke="#5b6675"/>
+<text x="460" y="613" font-size="12" font-weight="700" fill="#5b6675" text-anchor="start">Operation</text>
+<rect x="1195" y="105" width="175" height="250" fill="#f7f8fa" stroke="#8a94a1"/>
+<text x="1205" y="123" font-size="12" font-weight="700" fill="#8a94a1" text-anchor="start">Outside services</text>
+<rect x="20" y="145" width="150" height="60" rx="5" fill="#eceff3" stroke="#5b6675"/>
+<text x="95" y="172" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Customer</text>
+<text x="95" y="186" font-size="11" fill="#1c2733" text-anchor="middle">browser</text>
+<rect x="20" y="265" width="150" height="60" rx="5" fill="#eceff3" stroke="#5b6675"/>
+<text x="95" y="292" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Crew</text>
+<text x="95" y="306" font-size="11" fill="#1c2733" text-anchor="middle">tablet</text>
+<rect x="250" y="145" width="130" height="180" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="315" y="217.5" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">CDN and</text>
+<text x="315" y="232.5" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">web firewall</text>
+<text x="315" y="246.5" font-size="11" fill="#ffffff" text-anchor="middle">static files,</text>
+<text x="315" y="260.5" font-size="11" fill="#ffffff" text-anchor="middle">blocks attacks</text>
+<rect x="470" y="157" width="180" height="56" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="560" y="182" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Load balancer</text>
+<text x="560" y="196" font-size="11" fill="#ffffff" text-anchor="middle">shares the requests</text>
+<rect x="930" y="157" width="180" height="56" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="1020" y="182" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Way out</text>
+<text x="1020" y="196" font-size="11" fill="#ffffff" text-anchor="middle">one fixed address</text>
+<rect x="485" y="290" width="150" height="60" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="560" y="317" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Web pages</text>
+<text x="560" y="331" font-size="11" fill="#ffffff" text-anchor="middle">draws the shop</text>
+<rect x="705" y="290" width="150" height="60" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="780" y="317" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">API</text>
+<text x="780" y="331" font-size="11" fill="#ffffff" text-anchor="middle">orders, stock</text>
+<rect x="945" y="290" width="150" height="60" rx="5" fill="#22384f" stroke="#22384f"/>
+<text x="1020" y="317" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Order worker</text>
+<text x="1020" y="331" font-size="11" fill="#ffffff" text-anchor="middle">one order at a time</text>
+<path d="M500 479A60 9 0 0 1 620 479V545A60 9 0 0 1 500 545ZM500 479A60 9 0 0 0 620 479" fill="#fdeef4" stroke="#b0245f"/>
+<text x="560" y="518" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Pictures</text>
+<text x="560" y="532" font-size="11" fill="#1c2733" text-anchor="middle">files</text>
+<path d="M720 479A60 9 0 0 1 840 479V545A60 9 0 0 1 720 545ZM720 479A60 9 0 0 0 840 479" fill="#fdeef4" stroke="#b0245f"/>
+<text x="780" y="518" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Orders, stock</text>
+<text x="780" y="532" font-size="11" fill="#1c2733" text-anchor="middle">relational</text>
+<path d="M960 479A60 9 0 0 1 1080 479V545A60 9 0 0 1 960 545ZM960 479A60 9 0 0 0 1080 479" fill="#fdeef4" stroke="#b0245f"/>
+<text x="1020" y="518" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Queue</text>
+<text x="1020" y="532" font-size="11" fill="#1c2733" text-anchor="middle">keeps 7 days</text>
+<rect x="470" y="626" width="200" height="42" rx="5" fill="#ffffff" stroke="#22384f"/>
+<text x="570" y="650.5" font-size="11" fill="#1c2733" text-anchor="middle">logs, numbers, alarms</text>
+<rect x="690" y="626" width="200" height="42" rx="5" fill="#ffffff" stroke="#22384f"/>
+<text x="790" y="650.5" font-size="11" fill="#1c2733" text-anchor="middle">passwords and keys</text>
+<rect x="910" y="626" width="200" height="42" rx="5" fill="#ffffff" stroke="#5b6675" stroke-dasharray="5 4"/>
+<text x="1010" y="650.5" font-size="11" fill="#1c2733" text-anchor="middle">copy in a second region</text>
+<rect x="1210" y="157" width="145" height="56" rx="5" fill="#eceff3" stroke="#5b6675"/>
+<text x="1282.5" y="189" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Payment provider</text>
+<rect x="1210" y="265" width="145" height="56" rx="5" fill="#eceff3" stroke="#5b6675"/>
+<text x="1282.5" y="297" font-size="12" font-weight="700" fill="#1c2733" text-anchor="middle">Parcel service</text>
+<path d="M170 175L250 175" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M170 295L250 295" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M380 185L470 185" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M560 213L560 290" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M635 320L705 320" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M560 350L560 470" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M780 350L780 470" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M830 350L830 385L990 385L990 470" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M1045 470L1045 350" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M1020 290L1020 213" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M1110 185L1210 185" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<path d="M1110 200L1182 200L1182 293L1210 293" fill="none" stroke="#1c2733" marker-end="url(#a)"/>
+<circle cx="210" cy="175" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="210" y="179" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<circle cx="415" cy="185" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="415" y="189" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<circle cx="560" cy="240" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="560" y="244" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<circle cx="670" cy="320" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="670" y="324" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<circle cx="780" cy="425" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="780" y="429" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<circle cx="910" cy="385" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="910" y="389" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<circle cx="1045" cy="425" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="1045" y="429" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<circle cx="1020" cy="240" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="1020" y="244" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+<circle cx="30" cy="745" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="30" y="749" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="48" y="749" font-size="11" fill="#1c2733" text-anchor="start">The browser asks for a page; the edge answers with static files or lets it through.</text>
+<circle cx="30" cy="769" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="30" y="773" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="48" y="773" font-size="11" fill="#1c2733" text-anchor="start">The load balancer takes only what comes from the edge.</text>
+<circle cx="30" cy="793" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="30" y="797" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="48" y="797" font-size="11" fill="#1c2733" text-anchor="start">A web server draws the page.</text>
+<circle cx="30" cy="817" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="30" y="821" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="48" y="821" font-size="11" fill="#1c2733" text-anchor="start">The page sends the order to the API.</text>
+<circle cx="720" cy="745" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="720" y="749" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="738" y="749" font-size="11" fill="#1c2733" text-anchor="start">The API writes the order and takes the goods off the stock.</text>
+<circle cx="720" cy="769" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="720" y="773" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="738" y="773" font-size="11" fill="#1c2733" text-anchor="start">It puts "order placed" into the queue and answers at once.</text>
+<circle cx="720" cy="793" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="720" y="797" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<text x="738" y="797" font-size="11" fill="#1c2733" text-anchor="start">The worker reads the queue, one order after the other.</text>
+<circle cx="720" cy="817" r="10" fill="#b7461a" stroke="#fff"/>
+<text x="720" y="821" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+<text x="738" y="821" font-size="11" fill="#1c2733" text-anchor="start">It asks for the payment, then for a parcel label.</text>
+<text x="1175" y="704" font-size="11" fill="#5b6675" text-anchor="start">dashed box: proposed, not decided</text>
+</svg>

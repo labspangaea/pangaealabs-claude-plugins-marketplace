@@ -1,0 +1,34 @@
+{
+  "about": "go live, with the same checks before and after",
+  "windows": [
+    {
+      "name": "checklist",
+      "panes": ["checklist"],
+      "does": "what must be true before going live, who does what, and the way back"
+    },
+    {
+      "name": "changes",
+      "panes": ["changes (tree)"],
+      "does": "what goes live, per repo, and what could break"
+    },
+    {
+      "name": "before",
+      "panes": ["checks"],
+      "does": "the checks, measured before going live",
+      "decide": "go or no-go",
+      "examples": ["examples/release-checks.md"]
+    },
+    {
+      "name": "go-live",
+      "panes": ["steps"],
+      "does": "each step as it is done, with its time"
+    },
+    {
+      "name": "after",
+      "panes": ["checks (beside those of before)", "next (what is left over)"],
+      "does": "the same checks again, side by side with before",
+      "decide": "keep it or roll back",
+      "examples": ["examples/release-checks.md"]
+    }
+  ]
+}

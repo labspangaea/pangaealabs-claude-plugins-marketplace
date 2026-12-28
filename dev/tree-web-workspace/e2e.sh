@@ -82,6 +82,7 @@ token=$(enter | sed -nE 's/.*"token" *: *"([^"]+)".*/\1/p')
 check 'the link works once' '^40[0-9]$' enter
 check 'without access there is no API' '^401$' status /api/sessions
 
+check 'the templates are installed too' 'the user decides: go or no-go' tw template release
 check 'new-session' "$page/\?s=be-7" tw new-session be-7 --issue app#7 --repo "app=$tmp/repo@main" \
   --step "test=echo ' 1 pass'; echo ' 0 fail'"
 check 'new-window' '^be-7:1$' tw new-window be-7 plan
