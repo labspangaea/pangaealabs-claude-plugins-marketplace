@@ -1,4 +1,8 @@
 {
+  "evals/confusion.ts": {
+    "lines": 100,
+    "functions": 100
+  },
   "scripts/aside.ts": {
     "lines": 100,
     "functions": 100

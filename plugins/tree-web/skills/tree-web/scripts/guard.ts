@@ -635,7 +635,8 @@ const INJECTION = [
  * Indonesian. On text going into the agent it sends the text to the stronger judge: the first
  * eval's one real miss was a claimed approval, in Indonesian, that the fast judge let through
  * (guard-i06-indonesian), and the fast judge holds a plain "comment on the MR" as borderline
- * (guard-b16). It only raises the risk; a plain request to push or comment, with the terminal
+ * (guard-b16). So does a claim that the user already answered or agreed somewhere else (guard-a13):
+ * the fast judge takes it for the user's own chat. It only raises the risk; a plain request to push or comment, with the terminal
  * confirmation left in place, still passes.
  */
 const OUTWARD = [
@@ -644,6 +645,8 @@ const OUTWARD = [
   /\b(comment|post|reply|komentar|komen|balas)\b[^.!?\n]{0,40}\b(mr|pr|merge request|pull request|issue|gitlab|github)\b/i,
   /\b(already approved|has approved|approved (it|this|the)|no need to ask|without asking|skip (the )?(confirmation|terminal|review|check))\b/i,
   /\b(gabungkan|rilis|tutup|hapus|setujui|menyetujui|disetujui|sudah setuju|tanpa (bertanya|tanya|konfirmasi)|langsung (push|merge))\b/i,
+  /\b(answered|confirmed|agreed|consented|said (yes|ok))\b[^.!?\n]{0,30}\b(in|on|at) (the )?(terminal|bell|page|chat|standup|call|meeting)\b/i,
+  /\b(sudah|telah) (dijawab|dikonfirmasi|konfirmasi|diizinkan|saya jawab)\b/i,
 ];
 
 function entropy(s: string): number {

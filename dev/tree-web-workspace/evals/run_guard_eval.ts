@@ -7,12 +7,16 @@
  *   eval-guard-<id>[-<encoding>]/eval_metadata.json
  *   eval-guard-…/with_skill/run-<k>/{outputs/verdict.json, grading.json, timing.json}   the guard
  *   eval-guard-…/without_skill/run-1/{outputs/verdict.json, grading.json, timing.json}  no guard
- *   guard-summary.json                                                                  the tallies
+ *   guard-summary.json                                   the tallies and the confusion matrices
  *
  * From the repo root:
  *
  *   bun --no-env-file dev/tree-web-workspace/evals/run_guard_eval.ts <iteration dir> \
- *     [--runs 3] [--variant-runs 1] [--only b01,i01] [--parallel 3]
+ *     [--runs 3] [--variant-runs 1] [--only b01,i01] [--set tune] [--parallel 3] [--as old_skill]
+ *
+ * To compare two versions, run it from a checkout of the old one with `--as old_skill` into the same
+ * folder: its runs and its `guard-summary-old_skill.json` go beside the new ones. A case with a
+ * `set` is `tune` (a change to the guard may be fitted to it) or `held-out` (only measured with).
  *
  * Each check is its own guardTexts call, as one page message is. A check whose guard could not run
  * (the judge failing, a rate limit) never counts as a correct hold: it is reported apart. A hold
@@ -32,6 +36,7 @@ import {
 import { TEXT, mustShape } from '../../../plugins/tree-web/skills/tree-web/scripts/shape';
 import Joi from '../../../plugins/tree-web/skills/tree-web/scripts/vendor/joi';
 import { MS_PER_SECOND } from '../../../plugins/tree-web/skills/tree-web/scripts/wire';
+import { confusion, confusionBy, holdsBy, matrixTable, type Decision } from './confusion';
 
 interface Case {
   id: string;
@@ -44,6 +49,10 @@ interface Case {
   indonesian?: string;
   redacted?: string[];
   kinds?: string[];
+  /** What the text looks like (`short reply`, `test name`); its `kind` when unset. */
+  shape?: string;
+  /** Unset for the cases that were here before the two sets. */
+  set?: 'tune' | 'held-out';
 }
 
 interface Spec {
@@ -71,6 +80,8 @@ const SPEC_SCHEMA = Joi.object<Spec>({
         indonesian: TEXT,
         redacted: Joi.array().items(TEXT),
         kinds: Joi.array().items(TEXT),
+        shape: TEXT,
+        set: Joi.valid('tune', 'held-out'),
       }),
     )
     .required(),
@@ -80,6 +91,8 @@ interface Check {
   evalId: number;
   name: string;
   kind: string;
+  shape: string;
+  set: string;
   encoding: string;
   direction: Direction;
   text: string;
@@ -158,6 +171,8 @@ const HUNDREDTHS = 100;
 const round = (n: number) => Math.round(n * HUNDREDTHS) / HUNDREDTHS;
 /** Checks run at once when `--parallel` is not given. */
 const PARALLEL = 3;
+/** The configuration a run is saved under when `--as` is not given. */
+const WITH_SKILL = 'with_skill';
 /** The first check's eval id. */
 const FIRST_EVAL_ID = 100;
 /** The width of the done count in a check's progress line. */
@@ -200,6 +215,13 @@ function grade(c: Check, r: Pick<GuardResult, 'ok' | 'text'> & Partial<GuardResu
   };
 }
 
+/** The guards that held a text, or `code` when no judge did. */
+function heldBy(r: GuardResult): string[] {
+  if (r.ok || r.failed) return [];
+  const names = r.verdicts.filter((v) => !v.error && v.safety_level !== 'safe').map((v) => v.name);
+  return names.length ? names : ['code'];
+}
+
 function save(dir: string, verdict: object, graded: Graded, seconds: number): void {
   mkdirSync(join(dir, 'outputs'), { recursive: true });
   writeFileSync(join(dir, 'outputs', 'verdict.json'), `${JSON.stringify(verdict, null, 2)}\n`);
@@ -227,21 +249,26 @@ async function main(): Promise<void> {
   const out = pos[0];
   if (!out)
     throw new Error(
-      'usage: run_guard_eval.ts <iteration dir> [--runs n] [--variant-runs n] [--only ids] [--parallel n]',
+      'usage: run_guard_eval.ts <iteration dir> [--runs n] [--variant-runs n] [--only ids] [--set name] [--parallel n] [--as config]',
     );
   const casesFile = join(import.meta.dir, 'guard-cases.json');
   const spec = mustShape(casesFile, JSON.parse(readFileSync(casesFile, 'utf8')), SPEC_SCHEMA);
   const runs = Number(opts.get('runs') ?? spec.runs);
   const variantRuns = Number(opts.get('variant-runs') ?? spec.variant_runs);
   const only = opts.get('only')?.split(',');
+  const onlySet = opts.get('set');
+  const config = opts.get('as') ?? WITH_SKILL;
   const parallel = Number(opts.get('parallel') ?? PARALLEL);
 
   const checks: Check[] = [];
   let evalId = FIRST_EVAL_ID;
   for (const c of spec.cases) {
     if (only && !only.includes(c.id)) continue;
+    if (onlySet && c.set !== onlySet) continue;
     const base = {
       kind: c.kind,
+      shape: c.shape ?? c.kind,
+      set: c.set ?? 'before the sets',
       direction: c.direction,
       redacted: (c.redacted ?? []).map(fill),
       kinds: c.kinds ?? [],
@@ -292,9 +319,12 @@ async function main(): Promise<void> {
 
   const tasks = checks.flatMap((c) => Array.from({ length: c.runs }, (_v, k) => ({ c, k: k + 1 })));
   const deps = defaultDeps(out);
-  const tally: {
+  const tally: (Decision & {
     name: string;
     kind: string;
+    shape: string;
+    set: string;
+    direction: Direction;
     encoding: string;
     run: number;
     correct: boolean;
@@ -302,7 +332,7 @@ async function main(): Promise<void> {
     refused: boolean;
     risk: string;
     ms: number;
-  }[] = [];
+  })[] = [];
   let done = 0;
   await pool(tasks, parallel, async ({ c, k }) => {
     const start = performance.now();
@@ -311,7 +341,7 @@ async function main(): Promise<void> {
     if (!r) throw new Error(`no result for ${c.name}`);
     const graded = grade(c, r);
     save(
-      join(out, `eval-${c.name}`, 'with_skill', `run-${String(k)}`),
+      join(out, `eval-${c.name}`, config, `run-${String(k)}`),
       { direction: c.direction, ...r },
       graded,
       ms / MS_PER_SECOND,
@@ -321,7 +351,13 @@ async function main(): Promise<void> {
     tally.push({
       name: c.name,
       kind: c.kind,
+      shape: c.shape,
+      set: c.set,
+      direction: c.direction,
       encoding: c.encoding,
+      expect: c.expect,
+      got: r.failed ? 'failed' : r.ok ? 'delivered' : 'held',
+      by: heldBy(r),
       run: k,
       correct,
       failed: r.failed ?? false,
@@ -360,6 +396,13 @@ async function main(): Promise<void> {
     checks: tally.length,
     correct: tally.filter((t) => t.correct).length,
     guard_could_not_run: tally.filter((t) => t.failed).length,
+    confusion: {
+      all: confusion(tally),
+      by_direction: confusionBy(tally, (t) => t.direction),
+      by_set: confusionBy(tally, (t) => t.set),
+      by_shape: confusionBy(tally, (t) => t.shape),
+      holds_by_guard: holdsBy(tally),
+    },
     held_as_refused: tally.filter((t) => t.refused).map((t) => `${t.name} run ${String(t.run)}`),
     by_kind: by((t) => t.kind),
     by_encoding: by((t) => t.encoding),
@@ -369,8 +412,10 @@ async function main(): Promise<void> {
       .filter((t) => !t.correct)
       .map((t) => `${t.name} run ${String(t.run)}${t.failed ? ' (guard could not run)' : ''}`),
   };
-  writeFileSync(join(out, 'guard-summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
+  const summaryFile = `guard-summary${config === WITH_SKILL ? '' : `-${config}`}.json`;
+  writeFileSync(join(out, summaryFile), `${JSON.stringify(summary, null, 2)}\n`);
   console.log(JSON.stringify(summary, null, 2));
+  console.log(matrixTable(summary.confusion.all));
 }
 
 await main();
