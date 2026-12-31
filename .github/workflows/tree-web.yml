@@ -64,6 +64,7 @@ jobs:
           repository: labspangaea/tree-web-app
           ref: ${{ steps.pin.outputs.commit }}
           path: tree-web-app
+          fetch-depth: 0 # a test pushes a commit on top of it, which a shallow clone can't
       - run: bun --no-env-file test --timeout=30000 ./dev/tree-web-workspace/tests/
         env:
           TREE_WEB_APP_REPO: ${{ github.workspace }}/tree-web-app

@@ -4,6 +4,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout, spyOn } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import {
   AppError,
@@ -202,6 +204,47 @@ describe('the agent part’s client', () => {
           expect(err.message).not.toContain('approved');
         },
       );
+  });
+
+  it('given a run that still runs, tw wait goes on when the app restarts under it, and ends with the result', async () => {
+    const run = { id: '20270101-000000-abcd', chain: 'run', pane: '2-runs/1-ok.log', ok: true };
+    let waits = 0;
+    const server = createServer((req, res) => {
+      const { port } = server.address() as AddressInfo;
+      const asked = new Request(`http://127.0.0.1:${String(port)}${req.url ?? ''}`, {
+        headers: { 'x-tree-web-agent': String(req.headers['x-tree-web-agent']) },
+      });
+      // Bun repeats by itself what breaks on a connection it uses again: each request has its own.
+      res.setHeader('Connection', 'close');
+      if (isHealth(asked)) {
+        void proven(asked, port)
+          .text()
+          .then((said) => res.end(said));
+        return;
+      }
+      const long = new URL(asked.url).searchParams.get('wait') !== '0';
+      // Killed in the middle of a long wait: the connection breaks.
+      if (long && ++waits === 1) {
+        req.socket.destroy();
+        return;
+      }
+      const body = JSON.stringify({ ...run, state: waits > 1 ? 'done' : 'running' });
+      res.setHeader('X-Tree-Web-Answer', answerSignature(key, nOf(asked), 200, body));
+      res.end(body);
+    });
+    await new Promise<void>((there) => server.listen(0, '127.0.0.1', there));
+    const out = spyOn(console, 'log').mockImplementation(() => undefined);
+    try {
+      const { port } = server.address() as AddressInfo;
+      const none = { values: new Map<string, string[]>(), flags: new Set<string>() };
+      const call = { ...app({ port }), pos: ['wait', S, run.id], ...none };
+      expect(await askVerb({ ...call, textArg: () => Promise.resolve('') })).toBe(0);
+      expect(JSON.parse(String(out.mock.calls[0]?.[0]))).toMatchObject({ state: 'done' });
+    } finally {
+      out.mockRestore();
+      server.close();
+      server.closeAllConnections();
+    }
   });
 
   it('the port changes hands between the proof and the request: it stops', async () => {

@@ -41,7 +41,7 @@ console.log(JSON.stringify({ ms: 1, results: r.items.map((i) => ({ id: i.id, bre
   });
   for (const f of ['judge', 'gitleaks', 'glab']) chmodSync(join(stub, f), EXECUTABLE);
   write(repo, { 'src/a.ts': 'export function route() {\n  return MARKER;\n}\n' });
-  git(repo, 'init', '-q');
+  git(repo, 'init', '-q', '-b', 'master');
   git(repo, 'add', '.');
   git(repo, 'commit', '-qm', 'first');
   git(repo, 'remote', 'add', 'origin', 'git@gitlab.example.com:g/demo.git');
@@ -91,8 +91,10 @@ console.log(JSON.stringify({ ms: 1, results: r.items.map((i) => ({ id: i.id, bre
     cpSync(join(stub, 'gitleaks'), join(bin, 'gitleaks'));
     write(bin, {
       uv: `#!/bin/sh\n[ "$1" = venv ] || exit 0\nmkdir -p "$4/bin" && cp '${join(stub, 'judge')}' "$4/bin/python"\n`,
+      // The guard only looks whether it is installed; the judge above never starts it.
+      claude: '#!/bin/sh\nexit 1\n',
     });
-    chmodSync(join(bin, 'uv'), EXECUTABLE);
+    for (const name of ['uv', 'claude']) chmodSync(join(bin, name), EXECUTABLE);
     const own = { ...process.env, HOME: home, PATH: `${bin}:${process.env.PATH ?? ''}` };
     const there = { TREE_WEB_ROOT: dirs.temp('tw-install-'), TREE_WEB_PORT: freePort() };
     for (const args of [['guard', '--install'], ['down']])

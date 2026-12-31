@@ -343,12 +343,13 @@ describe('the check before each start', () => {
   });
 
   it('judge.py leaves no bytecode, so it does not count as a change', async () => {
-    // Without its packages it ends right after it imported claude_judge.py, which would be compiled.
+    // Without its packages it ends right after it imported claude_judge.py, which would be compiled:
+    // at the first that is missing here.
     const p = Bun.spawnSync(['python3', at('app/judge.py')], {
       env: { PATH: process.env.PATH },
       stdin: 'ignore',
     });
-    expect(p.stderr.toString()).toContain('deepteam');
+    expect(p.stderr.toString()).toMatch(/No module named 'deep(eval|team)/);
     expect(await tw(offline, DEVICES, env)).toEqual({ ...WORKS, err: '' });
   });
 

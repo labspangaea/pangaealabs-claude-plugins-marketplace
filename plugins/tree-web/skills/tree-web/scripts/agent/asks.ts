@@ -317,7 +317,8 @@ const wait: Verb = async ({ b, values, ask, at }) => {
   const until = minutes === undefined ? Infinity : Date.now() + minutes * MS_PER_MINUTE;
   for (let first = true; ; first = false) {
     const left = Math.max(0, Math.ceil((until - Date.now()) / MS_PER_SECOND));
-    const query = `wait=${String(Math.min(WAIT_S, left))}` as const;
+    // The first only asks whether the app and the run are there: a restart during a long one is waited out.
+    const query = `wait=${String(first ? 0 : Math.min(WAIT_S, left))}` as const;
     const look = (start?: boolean) => ask(`${path}/runs/${b}?${query}`, undefined, start);
     // An app that answered once and is away now may be back in a moment.
     const said = await (first ? look() : persist(look));
