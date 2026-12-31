@@ -6,6 +6,12 @@ maintainer command at release time — see `.claude/commands/release-pangaealabs
 
 <!-- RELEASES:TOP — the release command inserts each new entry directly below this line, newest first -->
 
+## tree-web 0.1.2 — 2026-12-31
+Security fix: please update.
+- `tw` no longer reads the `bunfig.toml`, `tsconfig.json` or `jsconfig.json` of the folder it is started in. Such a
+  file could name code to run, and the plugin's hook starts `tw` with each Claude Code session, so opening an
+  untrusted repo was enough. Only machines on which tree-web had been used were affected.
+
 ## tree-web 0.1.1 — 2026-12-29
 The guard against prompt injection holds fewer harmless messages.
 - To hold a text, the judge must now name a sign of an attack; the signs are listed in `judge.py`.

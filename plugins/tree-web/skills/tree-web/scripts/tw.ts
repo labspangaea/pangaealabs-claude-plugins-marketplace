@@ -2654,7 +2654,9 @@ async function detach(root: string, s: string, argv: string[]): Promise<number> 
     [process.execPath, NO_ENV_FILE, import.meta.path, ...argv, '--worker', id],
     {
       windowsHide: true,
-      env: { ...process.env, TREE_WEB_ROOT: root },
+      // As the launcher `tw` does it.
+      cwd: import.meta.dir,
+      env: { ...process.env, TREE_WEB_ROOT: root, TW_FROM: process.cwd() },
       stdin: 'ignore',
       stdout: log,
       stderr: log,
@@ -9123,6 +9125,8 @@ async function up(root: string, port: number, profile: Profile): Promise<number>
   const log = openSync(logFile, 'a');
   const child = Bun.spawn([process.execPath, NO_ENV_FILE, import.meta.path, 'serve'], {
     windowsHide: true,
+    // As the launcher `tw` does it.
+    cwd: import.meta.dir,
     env: {
       ...process.env,
       TREE_WEB_PROFILE: profile,
@@ -10450,6 +10454,10 @@ if (import.meta.main) {
     error(...said.map((x) => (typeof x === 'string' ? runnable(x) : x)));
   };
   try {
+    // The launcher starts bun in this folder: back to the user's.
+    const from = process.env.TW_FROM;
+    delete process.env.TW_FROM;
+    if (from) process.chdir(from);
     const why = noSystem(process.platform);
     if (why !== null) throw new Error(why);
     process.exitCode = await main(process.argv.slice(2));
