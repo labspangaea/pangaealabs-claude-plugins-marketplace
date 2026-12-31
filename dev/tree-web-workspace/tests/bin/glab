@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stands in for glab, first on the PATH of every test (testkit.ts): the real one is never started.
+echo "glab: a stand-in of the tests, logged in nowhere" >&2
+exit 1

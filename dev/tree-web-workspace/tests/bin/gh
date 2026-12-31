@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stands in for gh, first on the PATH of every test (testkit.ts): the real one is never started.
+echo "gh: a stand-in of the tests, logged in nowhere" >&2
+exit 1

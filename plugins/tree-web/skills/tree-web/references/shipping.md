@@ -1,6 +1,7 @@
 # Screenshots, the MR or PR, the deployment
 
-In a repo on GitHub everything here says PR, and the verb stays `tw mr`.
+In a repo on GitHub everything here says PR, and the verb stays `tw mr`. A refusal or a field that isn't clear:
+`mr.md`; the deployment's states: `runs.md`.
 
 ## Screenshots
 
@@ -25,7 +26,7 @@ changed file the MR will hold (fetch the base branch first); without `--base`, w
 
 ## Posting it
 
-Ask with typed actions (`tw ask --do`; `commands.md`, "Typed actions"): the pane that `open` names is
+Ask with typed actions (`tw ask --do`; `typed-actions.md`): the pane that `open` names is
 pinned, so the description may be long, while the ask's own detail stays under 16 KB. After the
 approval run the printed `tw do`.
 

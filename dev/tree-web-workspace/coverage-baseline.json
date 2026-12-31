@@ -1,145 +1,105 @@
 {
-  "evals/confusion.ts": {
+  "scripts/agent/appclient.ts": {
+    "lines": 100,
+    "functions": 94.1
+  },
+  "scripts/agent/asks.ts": {
+    "lines": 43.7,
+    "functions": 48.5
+  },
+  "scripts/agent/collected.ts": {
+    "lines": 94.2,
+    "functions": 81.8
+  },
+  "scripts/agent/deployed.ts": {
+    "lines": 98.4,
+    "functions": 100
+  },
+  "scripts/agent/follow.ts": {
+    "lines": 95.8,
+    "functions": 100
+  },
+  "scripts/agent/launcher.ts": {
     "lines": 100,
     "functions": 100
   },
-  "scripts/aside.ts": {
+  "scripts/agent/program.ts": {
+    "lines": 28,
+    "functions": 25
+  },
+  "scripts/agent/runner.ts": {
+    "lines": 82.6,
+    "functions": 93
+  },
+  "scripts/agent/shipping.ts": {
     "lines": 100,
     "functions": 100
   },
-  "scripts/access.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/chain.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/chatline.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/checkout.ts": {
-    "lines": 100,
-    "functions": 97.5
-  },
-  "scripts/config.ts": {
-    "lines": 100,
-    "functions": 100
+  "scripts/agent/start.ts": {
+    "lines": 47.5,
+    "functions": 50
   },
   "scripts/coverage.ts": {
-    "lines": 57.2,
+    "lines": 57.4,
     "functions": 70
   },
-  "scripts/deployed.ts": {
-    "lines": 98.5,
-    "functions": 100
-  },
-  "scripts/diff.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/digest.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/guard.ts": {
-    "lines": 96.3,
-    "functions": 97.2
-  },
-  "scripts/lessons.ts": {
-    "lines": 97.1,
-    "functions": 97.1
-  },
   "scripts/lint.ts": {
-    "lines": 46.6,
-    "functions": 12.5
+    "lines": 49.1,
+    "functions": 25
   },
-  "scripts/lock.ts": {
-    "lines": 95,
+  "scripts/shared/actions.ts": {
+    "lines": 82.6,
+    "functions": 92.3
+  },
+  "scripts/shared/contract.ts": {
+    "lines": 96.1,
+    "functions": 92.3
+  },
+  "scripts/shared/git.ts": {
+    "lines": 89.8,
+    "functions": 83.3
+  },
+  "scripts/shared/host.ts": {
+    "lines": 72.2,
+    "functions": 80.9
+  },
+  "scripts/shared/images.ts": {
+    "lines": 78.2,
     "functions": 100
   },
-  "scripts/mrtext.ts": {
+  "scripts/shared/links.ts": {
+    "lines": 69.2,
+    "functions": 54.5
+  },
+  "scripts/shared/narrow.ts": {
+    "lines": 88.2,
+    "functions": 86.2
+  },
+  "scripts/shared/question.ts": {
+    "lines": 30.9,
+    "functions": 28.5
+  },
+  "scripts/shared/shape.ts": {
+    "lines": 81.8,
+    "functions": 50
+  },
+  "scripts/shared/tools.ts": {
+    "lines": 71.4,
+    "functions": 0
+  },
+  "scripts/shared/verbs.ts": {
+    "lines": 93.7,
+    "functions": 90.3
+  },
+  "scripts/shared/wire.ts": {
     "lines": 100,
-    "functions": 100
-  },
-  "scripts/narrow.ts": {
-    "lines": 62,
-    "functions": 38
-  },
-  "scripts/outage.ts": {
-    "lines": 99,
-    "functions": 90
-  },
-  "scripts/passkey.ts": {
-    "lines": 99.1,
-    "functions": 100
-  },
-  "scripts/progress.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/qr.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/question.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/render.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/reponotes.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/savename.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/session.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/shape.ts": {
-    "lines": 100,
-    "functions": 100
+    "functions": 0
   },
   "scripts/staged.ts": {
     "lines": 92.1,
     "functions": 93.7
   },
-  "scripts/steps.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/store.ts": {
-    "lines": 98.2,
-    "functions": 99.2
-  },
-  "scripts/tls.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/tree.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/tw.ts": {
-    "lines": 82.4,
-    "functions": 93.6
-  },
-  "scripts/waiting.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/watching.ts": {
-    "lines": 96.1,
-    "functions": 85.7
-  },
-  "scripts/wire.ts": {
+  "tests/agentkit.ts": {
     "lines": 100,
     "functions": 100
   },
@@ -148,39 +108,11 @@
     "functions": 100
   },
   "tests/stubbed.ts": {
-    "lines": 98,
-    "functions": 90
+    "lines": 100,
+    "functions": 100
   },
   "tests/testkit.ts": {
     "lines": 100,
-    "functions": 100
-  },
-  "scripts/verbs.ts": {
-    "lines": 100,
-    "functions": 94.1
-  },
-  "scripts/actions.ts": {
-    "lines": 78.5,
-    "functions": 83.8
-  },
-  "scripts/host.ts": {
-    "lines": 95.2,
-    "functions": 83.9
-  },
-  "scripts/links.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/requests.ts": {
-    "lines": 89,
-    "functions": 86.6
-  },
-  "scripts/hints.ts": {
-    "lines": 100,
-    "functions": 100
-  },
-  "scripts/templates.ts": {
-    "lines": 99.4,
-    "functions": 100
+    "functions": 97.9
   }
 }

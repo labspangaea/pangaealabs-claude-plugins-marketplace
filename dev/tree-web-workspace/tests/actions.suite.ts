@@ -12,24 +12,24 @@ import { join } from 'node:path';
 import {
   LIMITS,
   carryOut,
+  checkPlanned,
+  obeyed,
   planActions,
   sayActions,
   sayCommand,
-} from '../../../plugins/tree-web/skills/tree-web/scripts/actions';
-import {
-  ask,
-  askDo,
-  doApproved,
-  eventHint,
-  loadSession,
-  signedText,
-  whyNotDo,
-} from '../../../plugins/tree-web/skills/tree-web/scripts/tw';
-import { withLongLock } from '../../../plugins/tree-web/skills/tree-web/scripts/lock';
-import { runnable } from '../../../plugins/tree-web/skills/tree-web/scripts/verbs';
+  type Action,
+  type Did,
+} from '../../../plugins/tree-web/skills/tree-web/scripts/shared/actions';
+import { eventHint, signedText, type AskRecord } from './app.suite';
+import { runnable } from '../../../plugins/tree-web/skills/tree-web/scripts/agent/launcher';
 import { softKey } from './softkey';
 import { stubbed } from './stubbed';
-import { git, storePasskey, write } from './testkit';
+import { askApp } from '../../../plugins/tree-web/skills/tree-web/scripts/agent/appclient';
+import { newSecret } from '../../../plugins/tree-web/skills/tree-web/scripts/shared/contract';
+import { sendDo } from '../../../plugins/tree-web/skills/tree-web/scripts/agent/shipping';
+import { approveOnPage } from './runs.suite';
+import { refusal } from './agentkit';
+import { appOf, freePort, git, storePasskey, write } from './testkit';
 
 /**
  * `tw ask --do` and `tw do`, on a stand-in for both hosts that keeps issues, comments and requests
@@ -51,8 +51,8 @@ interface Side {
 }
 /** The whole suite against one host: called once per test file, as `stubbed` sets the environment. */
 export const doSuite = (side: Side) => {
-  const { dirs, root, stub, repo, tw, start, clean } = stubbed();
-  const PORT = '4999';
+  const { dirs, root, stub, repo, tw, start, serve, clean } = stubbed();
+  const PORT = freePort();
   const ORIGIN = `http://localhost:${PORT}`;
   const { web: WEB, tool } = side;
   const PROJECT = WEB.slice('https://'.length);
@@ -87,10 +87,13 @@ const save = () => writeFileSync(DB, JSON.stringify(d));
 const say = (x) => { save(); console.log(JSON.stringify(x)); process.exit(0); };
 const no = (code, why) => { console.error('${tool}: ' + why + ' (HTTP ' + code + ')'); process.exit(1); };
 if (process.env.LOCKED) no(403, 'Forbidden');
+const END = process.env.END_ASK;
+if (END) writeFileSync(END, JSON.stringify({ ...JSON.parse(readFileSync(END, 'utf8')), state: 'expired' }));
 ${answers}
 if (process.argv.includes('--method')) {
   const [kind, change] = written(JSON.parse(await Bun.stdin.text()));
   if (d.fail === kind) no(500, 'Server Error');
+  await Bun.sleep(1000 * Number(process.env.HOLD ?? 0));
   d.writes.push(kind);
   if (kind === 'open') d.pulls.push(change);
   else if (kind === 'comment') d.comments.push(change);
@@ -110,8 +113,8 @@ const pull = (p, i) => ({ number: i + 1, html_url: W + '/pull/' + (i + 1), title
 const read = () => {
   if (path.includes('/pulls?')) say(d.pulls.map(pull));
   if (path.includes('/pulls/')) say(pull(d.pulls[0], 0));
-  if (path.includes('/comments')) say(d.comments.map((c, i) => ({ ...c, html_url: W + '/issues/7#issuecomment-' + i, created_at: 't' + i })));
-  say({ ...d.issue, title: 'T', html_url: W + '/issues/7', created_at: 't' });
+  if (path.includes('/comments')) say(d.comments.map((c, i) => ({ ...c, html_url: W + '/issues/7#issuecomment-' + i, created_at: '2026-11-20T03:04:0' + i + 'Z' })));
+  say({ ...d.issue, title: 'T', html_url: W + '/issues/7', created_at: '2026-11-20T03:04:05Z' });
 };`;
   /** GitLab's own words: `description`, `state_event`, notes with an id, and system notes among them. */
   const LAB = `
@@ -120,10 +123,11 @@ const written = (b) => path.endsWith('/merge_requests') ? ['open', { title: b.ti
 const pull = (p, i) => ({ iid: i + 1, web_url: W + '/-/merge_requests/' + (i + 1), title: p.title, description: p.body, state: 'opened' });
 const read = () => {
   if (path.includes('/merge_requests?')) say(d.pulls.map(pull));
-  if (path.includes('/notes')) say([{ id: 99, body: 'changed the title', system: true, created_at: 't' }, ...d.comments.map((c, i) => ({ id: i + 1, body: c.body, system: false, created_at: 't' + i }))]);
+  if (path.includes('/notes')) say([{ id: 99, body: 'changed the title', system: true, created_at: '2026-11-20T03:04:05Z' }, ...d.comments.map((c, i) => ({ id: i + 1, body: c.body, system: false, created_at: '2026-11-20T03:04:0' + i + 'Z' }))]);
   if (path.includes('/merge_requests/')) say(pull(d.pulls[0], 0));
-  say({ title: 'T', description: d.issue.body, state: d.issue.state === 'open' ? 'opened' : 'closed', web_url: W + '/-/issues/7', created_at: 't' });
+  say({ title: 'T', description: d.issue.body, state: d.issue.state === 'open' ? 'opened' : 'closed', web_url: W + '/-/issues/7', created_at: '2026-11-20T03:04:05Z' });
 };`;
+  const ghBefore = process.env.TREE_WEB_GH;
   beforeAll(async () => {
     writeFileSync(join(stub, tool), toolOf(tool === 'gh' ? HUB : LAB));
     chmodSync(join(stub, tool), 0o755);
@@ -136,15 +140,20 @@ const read = () => {
       '{"issue":{"body":"old","state":"open"},"comments":[],"pulls":[],"writes":[]}',
     );
     await start('do');
-    mkdirSync(join(root, 'do/1-ship'), { recursive: true });
+    mkdirSync(join(root, 'do/2-ship'), { recursive: true });
   });
   afterAll(() => {
-    Reflect.deleteProperty(process.env, 'TREE_WEB_GH');
+    process.env.TREE_WEB_GH = ghBefore;
     clean();
   });
   const text = (name: string, body: string) => {
-    write(root, { [`do/1-ship/${name}`]: body });
+    write(root, { [`do/2-ship/${name}`]: body });
   };
+  const session = () =>
+    JSON.parse(readFileSync(join(root, 'do/session.json'), 'utf8')) as {
+      repos: Parameters<typeof planActions>[1];
+      requests?: object[];
+    };
   const REFS = 'refs/heads/fix/21';
   beforeEach(() => {
     writeFileSync(
@@ -175,9 +184,18 @@ const read = () => {
   });
   const env = (more: Record<string, string> = {}) => ({
     ...TO_BARE,
+    // While the test's app is away `tw` can't start one of its own, which would have none of the stand-ins.
+    TREE_WEB_SETUP_PORT: 'none',
     PATH: `${shim}:${process.env.PATH ?? ''}`,
     ...more,
   });
+  const app = appOf({ ...process.env, TREE_WEB_PORT: PORT });
+  beforeAll(app.up);
+  afterAll(app.down);
+  const agent = (path: string, body?: object) =>
+    askApp({ root, port: Number(PORT) }, `/api/s/do/${path}`, body);
+  const record = (id: string) =>
+    JSON.parse(readFileSync(join(root, 'do/asks', `${id}.json`), 'utf8')) as AskRecord;
 
   /** `actions` asked with `tw ask --do` and approved with the passkey; the ask's id and its card. */
   async function approved(actions: object[], again?: string) {
@@ -196,20 +214,16 @@ const read = () => {
     }
     if (name === undefined) throw new Error(`not asked: ${(await run.done).err}`);
     const id = name.slice(0, -'.json'.length);
-    const a = JSON.parse(readFileSync(join(asks, name), 'utf8')) as Parameters<
-      typeof signedText
-    >[2];
-    const assertion = await key.sign(signedText('do', id, a), ORIGIN);
-    const by = { credential: key.id, answered_at: new Date().toISOString(), by: 'page' };
-    writeFileSync(join(asks, name), JSON.stringify({ ...a, state: 'approved', assertion, ...by }));
+    const a = record(id);
+    expect((await approveOnPage({ root, origin: ORIGIN, key }, 'do', id)).status).toBe(200);
     const said = await run.done;
     expect(said).toMatchObject({ code: 0 });
     expect(JSON.parse(said.out)).toMatchObject({ answer: 'approve', next: doing(id, actions) });
     return { id, said: words(actions), detail: a.detail, file: join(asks, name) };
   }
   /** The command that carries `actions` out, as `tw ask` prints it. */
-  const doing = (id: string, actions: object[]) =>
-    runnable(`tw do do ${id} ${words(actions).join(' ')}`, { ...process.env, ...env() });
+  const doing = (id: string, actions: object[], more = {}) =>
+    runnable(`tw do do ${id} ${words(actions).join(' ')}`, { ...process.env, ...env(), ...more });
   const words = (actions: object[]) =>
     (actions as (typeof PUSH & typeof NOTE)[]).flatMap((a) =>
       a.branch ? [a.do, PROJECT, a.branch] : [a.do, PROJECT, 'issue', String(a.issue)],
@@ -233,18 +247,16 @@ const read = () => {
     branch: 'fix/21',
     into: 'main',
     title: 'Fix',
-    pin: '1.mr-app',
+    pin: '2.mr-app',
   };
-  const NOTE = { do: 'comment', repo: 'app', issue: 7, pin: '1.note' };
+  const NOTE = { do: 'comment', repo: 'app', issue: 7, pin: '2.note' };
   const CLOSE = { do: 'close', repo: 'app', issue: 7 };
-  const EDIT = { do: 'edit', repo: 'app', issue: 7, pin: '1.issue' };
+  const EDIT = { do: 'edit', repo: 'app', issue: 7, pin: '2.issue' };
 
   it('carries out each action once, with its link, and a second run repeats nothing', async () => {
     const ask = await approved([PUSH, OPEN, NOTE, EDIT, CLOSE]);
     const sha = git(repo, 'rev-parse', 'HEAD');
-    expect(ask.detail).toContain(
-      `1. Push commit \`${sha.slice(0, 7)}\` to branch \`fix/21\` of ${WEB}`,
-    );
+    expect(ask.detail).toContain(`1. Push commit \`${sha}\` to branch \`fix/21\` of ${WEB}`);
     expect(ask.detail).toContain(`2. Open a ${side.short} in`);
     const first = await doIt(ask);
     expect(first).toMatchObject({ code: 0 });
@@ -285,11 +297,11 @@ const read = () => {
     const copy = join(root, `do/asks/${pin.id}/1-note.md`);
     chmodSync(copy, 0o644);
     writeFileSync(copy, 'Another comment.\n');
-    expect((await doIt(pin)).err).toContain('the pinned copy of 1.note changed');
+    expect((await doIt(pin)).err).toContain('the pinned copy of 2.note changed');
 
     const signed = await approved([CLOSE]);
     const rec = readFileSync(signed.file, 'utf8');
-    writeFileSync(signed.file, rec.replace(/("do":"close",[^}]*?"issue":)7/, '$18'));
+    writeFileSync(signed.file, rec.replace(/("do": "close",[^}]*?"issue": )7/, '$18'));
     expect((await doIt(signed)).err).toContain('what was signed is not this text');
 
     const edit = await approved([EDIT]);
@@ -300,7 +312,7 @@ const read = () => {
 
   it('plans and carries out in one process: a comment counts only once there is one more of it', async () => {
     change((d) => d.comments.push({ body: 'Same words.' }));
-    const { repos } = loadSession(root, 'do');
+    const { repos } = session();
     const actions = await planActions([PUSH, OPEN, NOTE, EDIT, CLOSE], repos);
     const said = sayActions(actions, repos);
     for (const line of [
@@ -311,21 +323,34 @@ const read = () => {
       '5. Close',
     ])
       expect(said).toContain(line);
-    const kept = new Map<number, object>();
-    const work: Parameters<typeof carryOut>[1] = {
-      check: () =>
-        Promise.resolve({ repos, text: (pin) => (pin === '1.note' ? 'Same words.' : 'New text.') }),
-      did: (i) => kept.get(i) as ReturnType<Parameters<typeof carryOut>[1]['did']>,
-      mark: (i, did) => void kept.set(i, did),
+    const kept = new Map<number, Did>();
+    const last = actions.slice(2);
+    const step = (i: number) => {
+      const action = last[i]!;
+      const text = action.pin === '2.note' ? 'Same words.' : 'New text.';
+      return Promise.resolve({ action, repo: repos[0]!, text, did: kept.get(i) });
+    };
+    const put = (i: number, did: Did) => {
+      kept.set(i, did);
+      return Promise.resolve();
+    };
+    const work: Parameters<typeof carryOut>[0] = {
+      actions: last.map((a) => a.do),
+      step,
+      start: (i, had) => put(i, { state: 'started', had }).then(() => step(i)),
+      done: (i, url) => put(i, { state: 'done', url }),
       opened: () => Promise.resolve(),
     };
-    const out = await carryOut(actions.slice(2), work);
+    const out = await carryOut(work);
     expect(out.failed).toBeUndefined();
     expect(out.done.map((x) => x.action)).toEqual(['comment', 'edit', 'close']);
     expect(read()).toMatchObject({ comments: [{}, {}], writes: ['comment', 'edit', 'close'] });
-    expect((await carryOut(actions.slice(2), work)).done.every((x) => x.before)).toBe(true);
-    const moved = await carryOut([{ ...actions[2]!, web: `${WEB}-other` }], work);
-    expect(moved.failed?.why).toContain('not the approved');
+    expect((await carryOut(work)).done.every((x) => x.before)).toBe(true);
+    // Whatever answers without having it on record gets nothing done.
+    kept.clear();
+    const deaf = await carryOut({ ...work, start: step });
+    expect(deaf.failed?.why).toContain('did not put it on record');
+    expect(read().writes).toHaveLength(3);
   });
 
   it('opens nothing from a branch that is not at the approved commit', async () => {
@@ -372,42 +397,127 @@ const read = () => {
     const before = Object.fromEntries(Object.keys(more).map((k) => [k, process.env[k]]));
     Object.assign(process.env, more);
     try {
-      const file = join(stub, 'actions.json');
-      writeFileSync(file, JSON.stringify([NOTE, CLOSE]));
-      const typed = await askDo(root, 'do', file, 'Why.', []);
-      expect(typed.detail).toStartWith('Why.\n\n');
-      let id = '';
-      const asked = ask(
-        root,
-        'do',
-        { ...typed, title: 'Ship it', minutes: 1, origin: ORIGIN, exact: true },
-        (x) => (id = x),
-      );
-      while (!id) await Bun.sleep(20);
-      const name = join(root, 'do/asks', `${id}.json`);
-      const a = JSON.parse(readFileSync(name, 'utf8')) as Parameters<typeof signedText>[2];
-      expect(await whyNotDo(root, 'do', a)).toBeNull();
-      const assertion = await key.sign(signedText('do', id, a), ORIGIN);
-      const by = { credential: key.id, answered_at: new Date().toISOString(), by: 'page' };
-      writeFileSync(name, JSON.stringify({ ...a, state: 'approved', assertion, ...by }));
-      expect(await asked).toMatchObject({ answer: 'approve' });
+      // Opened by an earlier run whose answer was lost: found, not opened again, and kept by the session.
+      change((d) => d.pulls.push({ title: 'Fix', body: 'The PR text.', head: 'fix/21' }));
+      const all = [OPEN, NOTE, CLOSE];
+      const actions = await planActions(all, session().repos);
+      const { ask: id } = (await agent('asks', typed(actions))) as { ask: string };
+      expect(record(id).detail).toBe(`Why.\n\n${sayActions(actions, session().repos)}`);
+      expect((await approveOnPage({ root, origin: ORIGIN, key }, 'do', id)).status).toBe(200);
       const go = (said: string[]) =>
-        doApproved(root, 'do', id, { origin: ORIGIN, uploads: {}, said });
+        sendDo((path, body) => askApp({ root, port: Number(PORT) }, path, body), {
+          ...{ s: 'do', id, said, uploads: {} },
+        });
       await expect(go(words([NOTE]))).rejects.toThrow('does not say what was approved');
-      const out = await go(words([NOTE, CLOSE]));
-      expect(out.done.map((x) => x.action)).toEqual(['comment', 'close']);
+      const out = await go(words(all));
+      expect(out.done.map((x) => x.action)).toEqual(['open', 'comment', 'close']);
+      expect(session().requests).toMatchObject([{ repo: 'app', n: 1 }]);
       expect(out.next).toBe('tw send do -');
       const answer = { kind: 'answer', ask: id };
-      const next = `tw do do ${id} ${sayCommand(typed.actions)}`;
+      const next = `tw do do ${id} ${sayCommand(actions)}`;
       expect(eventHint(root, 'do', { ...answer, answer: 'approve' })).toEqual({ next });
       expect(eventHint(root, 'do', { ...answer, answer: 'decline' })).toEqual({});
-      await go(words([NOTE, CLOSE]));
-      expect(read().writes).toHaveLength(2);
+      await go(words(all));
+      expect(read().writes).toEqual(['comment', 'close']);
     } finally {
       for (const [k, v] of Object.entries(before))
         if (v === undefined) Reflect.deleteProperty(process.env, k);
         else process.env[k] = v;
     }
+  });
+
+  /** The request for typed actions, as `tw ask --do` sends it. */
+  const typed = (actions: object[]) => ({
+    key: newSecret(),
+    do: actions,
+    title: 'Ship it',
+    detail: 'Why.',
+  });
+  const askedNow = () => [...new Bun.Glob('*.json').scanSync(join(root, 'do/asks'))].length;
+
+  it('the app asks only for actions of the session’s own project, pinned whole, and says them itself', async () => {
+    const { repos } = session();
+    const [push, edit, close] = await planActions([PUSH, EDIT, CLOSE], repos);
+    const before = askedNow();
+    const other = WEB.replace(/[^/]+$/, 'other');
+    for (const [actions, why] of [
+      [[{ ...close, web: other }], `app is ${WEB}, not ${other}`],
+      [[{ ...close, web: undefined }], 'not given'],
+      [[{ ...close, repo: 'other' }], 'other is not a repo of the session'],
+      [[{ ...push, commit: push?.commit?.slice(0, 12) }], 'pinned to no whole commit'],
+      [[{ ...push, commit: undefined }], 'pinned to no whole commit'],
+      [[{ ...push, commit: 'ab'.repeat(20) }], 'no commit abab'],
+      [[{ ...push, branch: 'fix/*' }], 'is no branch name'],
+      [[{ ...push, force: true }], 'is not allowed'],
+      [[{ ...edit, was: undefined }], 'pinned to the text it replaces'],
+      [[{ ...close, was: 'ab'.repeat(32) }], 'pinned to the text it replaces'],
+      [[{ ...close, title: 'x' }], '--do close: it takes'],
+      [[], 'must contain at least 1'],
+    ] as const) {
+      expect((await refusal(agent('asks', typed([...actions])))).message).toContain(why);
+      // The check by itself; what is no action at all is refused before it.
+      if (!/is not allowed|must contain/.test(why))
+        expect(() => {
+          checkPlanned([...actions] as Action[], repos);
+        }).toThrow(why);
+    }
+    expect(obeyed({ web: WEB, host: 'gitlab' }, 'Fine.\n/merge\n')).toContain(
+      '/merge is a command',
+    );
+    expect(obeyed({ web: WEB, host: 'gitlab' }, 'See /merge.')).toBeNull();
+    expect(obeyed({ web: WEB, host: 'github' }, '/merge')).toBeNull();
+    for (const more of [{ again: '20260101-000000-0000' }, { action: 'steps' }, { from: 'user' }])
+      expect(await refusal(agent('asks', { ...typed([close ?? {}]), ...more }))).toMatchObject({
+        code: 'usage',
+      });
+    expect(askedNow()).toBe(before);
+    expect(await agent('read/repos')).toEqual({
+      repos: repos.map(({ name, path, web, host }) => ({ name, path, web, host })),
+    });
+  });
+
+  it('asks the same actions again after a restart, and the approval it lost lets nothing run', async () => {
+    const file = join(stub, 'actions.json');
+    writeFileSync(file, JSON.stringify([CLOSE]));
+    const run = tw(['ask', 'do', '--do', file, '--title', 'Ship it'], env());
+    const known = askedNow();
+    const newest = () =>
+      [...new Bun.Glob('*.json').scanSync(join(root, 'do/asks'))]
+        .map((f) => record(f.slice(0, -5)))
+        .filter((a) => a.state === 'pending');
+    const next = async () => {
+      while (!newest().length) await Bun.sleep(20);
+      return newest()[0]!;
+    };
+    const first = await next();
+    await app.down();
+    // The user approved it, and the app stopped before it said so.
+    const assertion = await key.sign(signedText('do', first.id, first), ORIGIN);
+    const by = { credential: key.id, answered_at: new Date().toISOString(), by: 'page' };
+    writeFileSync(
+      join(root, 'do/asks', `${first.id}.json`),
+      JSON.stringify({ ...first, state: 'approved', assertion, ...by }),
+    );
+    await app.up();
+    const second = await next();
+    expect(second).toMatchObject({ do: first.do ?? [], detail: first.detail });
+    expect((await doIt({ id: first.id, said: words([CLOSE]) })).err).toContain('is expired');
+    expect((await approveOnPage({ root, origin: ORIGIN, key }, 'do', second.id)).status).toBe(200);
+    expect(JSON.parse((await run.done).out)).toMatchObject({
+      ask: second.id,
+      answer: 'approve',
+      next: doing(second.id, [CLOSE]),
+    });
+    expect(read().writes).toEqual([]);
+    expect(askedNow()).toBeGreaterThan(known);
+  });
+
+  it('begins nothing when the approval ends between its check and the action', async () => {
+    const ask = await approved([CLOSE]);
+    const said = await doIt(ask, { END_ASK: ask.file });
+    expect(said.code).toBe(1);
+    expect(said.out.failed?.why).toContain('is expired, not approved');
+    expect(read().writes).toEqual([]);
   });
 
   it('Ask again signs the same actions, unless one of them would be another now', async () => {
@@ -424,25 +534,279 @@ const read = () => {
     expect(no.code).toBe(1);
     expect(no.err).toContain('an issue it acts on changed since it was asked');
     change((d) => (d.issue.body = 'old'));
+    // The app checks it, whatever the agent part says it planned.
+    const old = record(late.ask);
+    const [edit, close] = old.do ?? [];
+    expect(await agent(`read/again?ask=${late.ask}`)).toEqual({ do: old.do });
+    for (const more of [{}, { do: [close] }, { do: [{ ...edit, was: 'ab'.repeat(32) }, close] }]) {
+      const asked = agent('asks', { key: newSecret(), again: late.ask, ...more });
+      expect((await refusal(asked)).message).toContain('changed since it was asked');
+    }
+    for (const more of [{ title: 'x' }, { detail: 'x' }, { action: 'push' }, { pins: [] }])
+      expect(
+        await refusal(agent('asks', { key: newSecret(), again: late.ask, do: old.do, ...more })),
+      ).toMatchObject({ code: 'usage' });
+    // Its record edited: the card's text is not what would be done.
+    const kept = readFileSync(join(root, 'do/asks', `${late.ask}.json`), 'utf8');
+    const edited = kept.replace('"detail": "', '"detail": "Nothing. ').replace(/Close the/, 'See');
+    writeFileSync(join(root, 'do/asks', `${late.ask}.json`), edited);
+    const asked = agent('asks', { key: newSecret(), again: late.ask, do: old.do });
+    expect((await refusal(asked)).message).toContain('does not name its actions');
+    writeFileSync(join(root, 'do/asks', `${late.ask}.json`), kept);
     const ask = await approved([EDIT, CLOSE], late.ask);
+    expect(await agent(`read/again?ask=${ask.id}`)).toEqual({});
     expect(ask.id).not.toBe(late.ask);
     expect((await doIt(ask)).out.done.map((x) => x.action)).toEqual(['edit', 'close']);
   });
 
   it('one tw do at a time for an approval: another exits 3 and does nothing', async () => {
     const ask = await approved([CLOSE]);
-    await withLongLock(root, `do.do-${ask.id}`, 0, async () => {
-      const second = await doIt(ask);
-      expect(second.code).toBe(3);
-      expect(second.err).toContain('at work on ask');
+    // Two at once, and one of them is still at the host.
+    const slow = [doIt(ask, { HOLD: '1' }), doIt(ask, { HOLD: '1' })];
+    const codes = (await Promise.all(slow)).sort((x, y) => x.code - y.code);
+    expect(codes.map((x) => x.code)).toEqual([0, 3]);
+    expect(codes[1]?.err).toContain('at work on ask');
+    expect(read().writes).toEqual(['close']);
+  });
+
+  const claimOf = (said: string[], pid = process.pid) => ({
+    ...{ claim: newSecret(), pid, said, uploads: {} },
+  });
+  const carry = (id: string, body: object) => agent(`asks/${id}/carry`, body);
+  const refused = async (id: string, body: object) => (await refusal(carry(id, body))).message;
+
+  it('a claim holds over a restart, for its own approval, until its process is gone or silent', async () => {
+    const [ask, other] = [await approved([CLOSE]), await approved([CLOSE, NOTE])];
+    const mine = claimOf(ask.said);
+    expect(await carry(ask.id, mine)).toEqual({ actions: ['close'] });
+    await app.down();
+    await app.up();
+    expect((await doIt(ask)).code).toBe(3);
+    // Another approval's words, or its record: a claim gives neither.
+    expect(await refused(other.id, mine)).toContain('does not say what was approved');
+    const done = { at: 0, did: { state: 'done', url: ISSUE } };
+    expect(await refused(other.id, { ...mine, ...done })).toContain('another tw is at work');
+    expect(await refused(ask.id, { ...claimOf(ask.said), ...done })).toContain('at work');
+    expect(record(ask.id).did ?? {}).toEqual({});
+    // Silent for over 10 minutes, though its process lives.
+    const late = new Date(Date.now() - 601_000).toISOString();
+    const rec = record(ask.id);
+    writeFileSync(ask.file, JSON.stringify({ ...rec, carrying: { ...rec.carrying, ts: late } }));
+    expect((await doIt(ask)).code).toBe(0);
+    // Gone.
+    const gone = Bun.spawnSync(['true']).pid;
+    expect(await carry(other.id, claimOf(other.said, gone))).toMatchObject({});
+    expect((await doIt(other)).code).toBe(0);
+  });
+
+  it('each request is checked whole: words, uploads, order, fields; what began is kept as it was', async () => {
+    const ask = await approved([NOTE, CLOSE]);
+    const mine = claimOf(ask.said);
+    const started = { state: 'started', had: 0 };
+    for (const [more, why] of [
+      [{ said: words([CLOSE]), at: 0 }, 'does not say what was approved'],
+      [{ uploads: { 'x.png': '![x](/uploads/aa/x.png)' }, at: 0 }, 'no text shows it'],
+      [{ at: 1 }, 'action 1 of ask'],
+      [{ at: 1, did: started }, 'comes first'],
+      [{ at: 2 }, 'has no action 3'],
+      [{ did: started }, 'did goes with at'],
+      [{ at: 0, did: { state: 'approved' } }, 'must be'],
+      [{ at: 0, did: { ...started, by: 'page' } }, 'is not allowed'],
+      ...['from', 'source', 'by', 'device', 'id', 'ts', 'state'].map(
+        (field) => [{ [field]: 'x' }, 'is not allowed'] as const,
+      ),
+    ] as const)
+      expect(await refused(ask.id, { ...mine, ...more })).toContain(why);
+    expect(record(ask.id).did ?? {}).toEqual({});
+    const first = await carry(ask.id, { ...mine, at: 0, did: started });
+    const { name, path, web, host } = session().repos[0]!;
+    expect(first).toEqual({
+      action: record(ask.id).do?.[0],
+      repo: { name, path, web, ...(host ? { host } : {}) },
+      text: 'A comment.\n',
+      did: started,
     });
+    // Sent again, or begun again later: how many there were at first is what counts.
+    expect(await carry(ask.id, { ...mine, at: 0, did: { ...started, had: 9 } })).toEqual(first);
+    const done = { ...mine, at: 0, did: { state: 'done', url: ISSUE } };
+    const kept = readFileSync(ask.file, 'utf8');
+    writeFileSync(ask.file, kept.replace('"state": "approved"', '"state": "expired"'));
+    expect(await refused(ask.id, done)).toContain('is expired, not approved');
+    writeFileSync(ask.file, kept);
+    expect(await carry(ask.id, done)).toEqual({});
+    expect(await refused(ask.id, { ...mine, at: 0, did: started })).toContain('out already');
+    expect(record(ask.id).did).toEqual({ 0: done.did } as never);
+    // Neither the page's answers nor the page itself has it.
+    const page = serve();
+    const shown = JSON.stringify(await page.get(`s/do/asks/${ask.id}`));
+    page.server.stop();
+    expect(shown).not.toContain(mine.claim);
+    expect(shown).not.toContain('carrying');
+  });
+
+  it('checks everything again before an action begins, not only when it is looked up', async () => {
+    const start = { at: 0, did: { state: 'started' } };
+    const changes: [string, (ask: { id: string; file: string }) => () => void][] = [
+      [
+        'the pinned copy of 2.note changed',
+        ({ id }) => {
+          const copy = join(root, `do/asks/${id}/1-note.md`);
+          chmodSync(copy, 0o644);
+          writeFileSync(copy, 'Another comment.\n');
+          return () => undefined;
+        },
+      ],
+      [
+        'no passkey or no signature',
+        () => {
+          const file = join(root, 'passkeys.json');
+          const was = readFileSync(file, 'utf8');
+          rmSync(file);
+          return () => {
+            writeFileSync(file, was);
+          };
+        },
+      ],
+      [
+        'what was signed is not this text',
+        ({ file }) => {
+          writeFileSync(file, readFileSync(file, 'utf8').replace('"Ship it"', '"Ship"'));
+          return () => undefined;
+        },
+      ],
+      [
+        'approved after it expired',
+        ({ file }) => {
+          const at = new Date(Date.now() + 3_600_000).toISOString();
+          const rec = JSON.parse(readFileSync(file, 'utf8')) as object;
+          writeFileSync(file, JSON.stringify({ ...rec, answered_at: at }));
+          return () => undefined;
+        },
+      ],
+      [
+        'not the approved',
+        () => {
+          const file = join(root, 'do/session.json');
+          const was = readFileSync(file, 'utf8');
+          writeFileSync(file, was.replaceAll(`"${WEB}"`, `"${WEB}-other"`));
+          return () => {
+            writeFileSync(file, was);
+          };
+        },
+      ],
+      [
+        'was asked about again since',
+        ({ id }) => {
+          const later = { ...record(id), id: '20990101-000000-0000', created: '2099-01-01T00:00' };
+          const file = join(root, 'do/asks', `${later.id}.json`);
+          writeFileSync(file, JSON.stringify(later));
+          return () => {
+            rmSync(file);
+          };
+        },
+      ],
+    ];
+    for (const [why, change] of changes) {
+      const ask = await approved([NOTE]);
+      const mine = claimOf(ask.said);
+      expect(await carry(ask.id, { ...mine, at: 0 })).toMatchObject({ text: 'A comment.\n' });
+      const back = change(ask);
+      expect(await refused(ask.id, { ...mine, ...start })).toContain(why);
+      expect(await refused(ask.id, { ...mine, at: 0 })).toContain(why);
+      back();
+      expect(record(ask.id).did ?? {}).toEqual({});
+    }
+    expect(read().writes).toEqual([]);
+  });
+
+  it('a stranger on the port that says approved, and an app that goes away in between, get nothing done', async () => {
+    const ask = await approved([CLOSE]);
+    const yes = { action: record(ask.id).do?.[0], text: '', repo: { path: repo, web: WEB } };
+    const asked: string[] = [];
+    const stranger = Bun.serve({
+      port: 0,
+      hostname: '127.0.0.1',
+      fetch: (req) => {
+        const { pathname } = new URL(req.url);
+        asked.push(pathname);
+        if (pathname === '/health')
+          return Response.json({ ok: true, pid: 1, contract: ['1.0'], agent_proof: newSecret() });
+        return Response.json({ actions: ['close'], ...yes, did: { state: 'started' } });
+      },
+    });
+    const forged = await doIt(ask, { TREE_WEB_PORT: String(stranger.port) });
+    expect(forged).toMatchObject({ code: 1, out: { done: [] } });
+    expect(forged.err).toContain('is not the tree-web app');
+    expect([...new Set(asked)]).toEqual(['/health']);
+    void stranger.stop(true);
+
+    // The port changes hands after the proof: the answer has no signature.
+    const between = Bun.serve({
+      port: 0,
+      hostname: '127.0.0.1',
+      fetch: () => Response.json({ actions: ['close'], ...yes, did: { state: 'started' } }),
+    });
+    const fetched = globalThis.fetch;
+    const swapped = Object.assign(
+      (url: string, init?: RequestInit) =>
+        fetched(
+          url.includes('/carry') ? url.replace(`127.0.0.1:${PORT}`, between.url.host) : url,
+          init,
+        ),
+      { preconnect: fetched.preconnect },
+    );
+    globalThis.fetch = swapped as typeof fetch;
+    try {
+      const go = sendDo((path, body) => askApp({ root, port: Number(PORT) }, path, body), {
+        ...{ s: 'do', id: ask.id, said: ask.said, uploads: {} },
+      });
+      await expect(go).rejects.toThrow('is not the tree-web app');
+    } finally {
+      globalThis.fetch = fetched;
+      void between.stop(true);
+    }
+    expect(read().writes).toEqual([]);
+    expect(record(ask.id).did).toBeUndefined();
+
+    // Off, and it can't be started.
+    await app.down();
+    const off = await doIt(ask);
+    await app.up();
+    expect(off).toMatchObject({ code: 1, out: { done: [] } });
     expect(read().writes).toEqual([]);
     expect((await doIt(ask)).code).toBe(0);
   });
 
+  it('the app killed while the host works: on record first, waited for, and done once', async () => {
+    const ask = await approved([NOTE, CLOSE]);
+    const run = doIt(ask, { HOLD: '2' });
+    while (!record(ask.id).did) await Bun.sleep(20);
+    expect(record(ask.id).did).toEqual({ 0: { state: 'started', had: 0 } } as never);
+    expect(read().writes).toEqual([]);
+    await app.down();
+    await Bun.sleep(1000);
+    await app.up();
+    expect(await run).toMatchObject({ code: 0 });
+    expect(read().writes).toEqual(['comment', 'close']);
+    expect(record(ask.id).did).toMatchObject({ 0: { state: 'done' }, 1: { state: 'done' } });
+    expect(record(ask.id).carrying).toBeUndefined();
+  });
+
+  it('killed after the host took it: the next one looks first and repeats nothing', async () => {
+    const ask = await approved([NOTE]);
+    const run = tw(['do', 'do', ask.id, ...ask.said], env({ HOLD: '1' }));
+    while (!read().writes.length) await Bun.sleep(20);
+    run.kill();
+    await run.done;
+    const next = await doIt(ask);
+    expect(next).toMatchObject({ code: 0, out: { done: [{ action: 'comment' }] } });
+    expect(read().writes).toEqual(['comment']);
+  });
+
   it('tw watch hands on an approval of typed actions with the whole command, and no other answer', async () => {
     const ask = await approved([CLOSE]);
-    const watch = tw(['watch', 'do'], env());
+    const page = serve();
+    const watch = tw(['watch', 'do'], env(page.env));
     await Bun.sleep(1500);
     const answer = { ts: 't', from: 'user', kind: 'answer', answer: 'approve' };
     const lines = [{ ask: 'r-unknown' }, { ask: ask.id, answer: 'decline' }, { ask: ask.id }];
@@ -455,12 +819,14 @@ const read = () => {
     const was = readFileSync(session, 'utf8');
     writeFileSync(session, JSON.stringify({ ...(JSON.parse(was) as object), closed: 't' }));
     const { out } = await watch.done;
+    page.server.stop();
     writeFileSync(session, was);
     const said = out
       .trim()
       .split('\n')
       .map((l) => JSON.parse(l) as object);
-    expect(said).toEqual([{ ...answer, ask: ask.id, s: 'do', next: doing(ask.id, [CLOSE]) }]);
+    const next = doing(ask.id, [CLOSE], page.env);
+    expect(said).toEqual([{ ...answer, ask: ask.id, s: 'do', next }]);
   });
 
   it('says each action in words, a branch name the shell would read in quotes', () => {
@@ -473,7 +839,7 @@ const read = () => {
   });
 
   it('leaves a default or protected branch, a merge, a force and a deletion to the user', async () => {
-    const { repos } = loadSession(root, 'do');
+    const { repos } = session();
     const why = (action: object) =>
       planActions([action], repos).then(
         () => 'asked',
@@ -550,7 +916,7 @@ const read = () => {
     expect(await asked({ ...PUSH, force: true })).toContain('not allowed');
     expect(await asked({ ...PUSH, issue: 7 })).toContain('it takes do, repo, branch, commit');
     expect(await asked({ ...PUSH, branch: '-x..y' })).toContain('is no branch name');
-    expect(await asked({ do: 'comment', repo: 'app', pin: '1.note' })).toContain('one of them');
+    expect(await asked({ do: 'comment', repo: 'app', pin: '2.note' })).toContain('one of them');
     text('2-note.md', '<!-- write: this -->');
     expect(await asked(NOTE)).toContain('parts to write');
     git(repo, 'remote', 'set-url', 'origin', 'git@gitlab.example.com:g/demo.git');

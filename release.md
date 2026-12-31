@@ -6,6 +6,21 @@ maintainer command at release time — see `.claude/commands/release-pangaealabs
 
 <!-- RELEASES:TOP — the release command inserts each new entry directly below this line, newest first -->
 
+## tree-web 0.2.0 — 2027-01-01
+The page and its server are now an app of their own: https://github.com/labspangaea/tree-web-app.
+- **After the update:** run `tw down`, then `tw up`, once per profile. Sessions, passkeys and paired phones stay.
+- **The first start needs the network.** `tw` fetches the app once from GitHub, at the version this plugin names, and
+  checks it before each start. After that it works offline.
+- `tw` starts the app when it is off. A step goes on when the app stops, and reports when it is back.
+- **Windows and keys as in tmux:** progress is window 0, the issue window 1; `^B l` goes back to the window you came
+  from, `^B L` to the last session, `^B '` asks for a number. `h` `j` `k` no longer move between panes: use the arrows.
+  Sessions from before keep their numbers. The progress window shows when a step started.
+- **Safer:** once this computer has a passkey, only the page sets the store and confirms steps that a resume brought.
+- **Fixed:** a resume no longer fails at random on the save's own checksum; larger images are no longer dropped;
+  `tw brief` gives the command that reopens a closed session.
+- **Fewer tokens:** the skill's long references are split into small ones, and it says which work needs no model, a
+  small one or the large one.
+
 ## tree-web 0.1.2 — 2026-12-31
 Security fix: please update.
 - `tw` no longer reads the `bunfig.toml`, `tsconfig.json` or `jsconfig.json` of the folder it is started in. Such a

@@ -58,10 +58,9 @@ beforeEach(() => {
   repo = mkdtempSync(join(top, 'repo-'));
   for (const part of [
     'dev/privacy-check',
-    ...['scripts', 'eslint-rules', 'eslint.config.mjs', '.prettierrc.json'].map(
+    ...['scripts', 'eslint-rules', 'eslint.config.mjs', '.prettierrc.json', 'tsconfig.json'].map(
       (f) => `${DEV}/${f}`,
     ),
-    ...['tsconfig.json', 'tsconfig.page.json'].map((f) => `${DEV}/${f}`),
   ])
     cpSync(join(ROOT, part), join(repo, part), {
       recursive: true,

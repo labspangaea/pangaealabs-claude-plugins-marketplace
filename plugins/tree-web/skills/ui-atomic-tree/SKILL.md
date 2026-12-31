@@ -77,7 +77,7 @@ To render it:
 
 - **With a GitHub or GitLab issue**, through a `tree-web` session, as that skill describes: the tree goes on
   the page, where the user can answer the questions.
-- **Without one** (GitHub, another tracker, or only a question), in the terminal, with `TREE_WEB`
+- **Without one** (another tracker, or only a question), in the terminal, with `TREE_WEB`
   the `tree-web` skill's folder (beside this one: `${CLAUDE_SKILL_DIR}/../tree-web`):
 
   ```
@@ -92,12 +92,19 @@ there; mark what you concluded or couldn't find as such.
 
 ## 4. Settle the open questions
 
+**In a `tree-web` session** the page asks each ❓ and applies the choice, so ask nothing here: put what
+the bullets below say into the question's `text` and `context`, and go on when the answer comes.
+
+**Without a session**, ask here:
+
 - Say in one short paragraph per ❓ where it lives ("section → hint, keeper"), what the options
   are, and what each means one level up or down ("the card's menu still says Delete").
 - Ask the user, recommended option first. A question has to make sense to someone who has not read
   the tree: name the page, the section, the role, and the current and the new text.
-- Apply the answer with the chain (`tw decide`, or `--answer q1=a` on `tw render`), and use that
-  resolved render in the plan and the merge or pull request. Posting it anywhere is the user's call.
+- Apply the answer with `--answer q1=a` on `tw render`, not by hand.
+
+Either way, use the resolved render in the plan and the merge or pull request. Posting it anywhere is
+the user's call.
 
 ## Example
 

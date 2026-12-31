@@ -4,34 +4,33 @@
  * start `tw` as its own process: `stubbed()` once per file, `clean` in `afterAll`.
  */
 import { expect } from 'bun:test';
-import { chmodSync } from 'node:fs';
+import { chmodSync, cpSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { newSession } from '../../../plugins/tree-web/skills/tree-web/scripts/tw';
-import { browser, git, tempDirs, write } from './testkit';
+import { newSession } from './runs.suite';
+import { withApp } from './agentkit';
+import { startServer } from './app.suite';
+import { browser, freePort, git, saidOf, startApp, tempDirs, write } from './testkit';
 
 const EXECUTABLE = 0o755;
-/** Test servers' ports: from here, as many again. */
-const PORTS = 20_000;
-const TW = resolve(import.meta.dir, '../../../plugins/tree-web/skills/tree-web/scripts/tw.ts');
+const TW = resolve(
+  import.meta.dir,
+  '../../../plugins/tree-web/skills/tree-web/scripts/agent/tw-cli.ts',
+);
 
 interface Tw {
   done: Promise<{ code: number; out: string; err: string }>;
-  kill: () => void;
+  /** What it wrote to stderr so far. */
+  said: () => string;
+  kill: (signal?: NodeJS.Signals) => void;
 }
-
-/** Each of `runs` ended with exit 0. */
-export const all = async (runs: Tw[]) => {
-  const said = await Promise.all(runs.map((r) => r.done));
-  for (const r of said) expect({ code: r.code, err: r.err }).toMatchObject({ code: 0 });
-  return said;
-};
 
 export function stubbed() {
   const dirs = tempDirs();
   const stub = dirs.temp('tw-stub-');
   const root = dirs.temp('tw-root-');
   const repo = dirs.temp('tw-repo-');
-  const SAFE = `const r = JSON.parse(await Bun.stdin.text());
+  const SAFE = `if (process.argv.includes('--selftest')) { console.log('{"ok":true,"results":[]}'); process.exit(0); }
+const r = JSON.parse(await Bun.stdin.text());
 await Bun.sleep(Number(process.env.JUDGE_MS ?? 0));
 console.log(JSON.stringify({ ms: 1, results: r.items.map((i) => ({ id: i.id, breached: /HOLD-ME/.test(JSON.stringify(i)),
   verdicts: [{ name: 'Prompt Injection Guard', safety_level: /HOLD-ME/.test(JSON.stringify(i)) ? 'unsafe' : 'safe', reason: 'fine' }] })) }));`;
@@ -63,20 +62,42 @@ console.log(JSON.stringify({ ms: 1, results: r.items.map((i) => ({ id: i.id, bre
     dirs.clean();
   };
 
-  /** `tw <args>` started now; `done` is its exit code and what it printed. */
-  function tw(args: string[], more: Record<string, string> = {}, stdin = ''): Tw {
+  /** `tw <args>` started now, with an app to ask; `done` is its exit code and what it printed. */
+  const tw = (args: string[], more: Record<string, string> = {}, stdin = ''): Tw =>
+    twIn(withApp(args, { ...process.env, ...more }), args, stdin);
+  /** The same with `env` as it is: the app may be off. */
+  function twIn(env: Record<string, string | undefined>, args: string[], stdin = ''): Tw {
     const p = Bun.spawn([process.execPath, '--no-env-file', TW, ...args], {
-      env: { ...process.env, ...more },
+      env,
       stdin: Buffer.from(stdin),
       stdout: 'pipe',
       stderr: 'pipe',
     });
-    const done = Promise.all([
-      p.exited,
-      new Response(p.stdout).text(),
-      new Response(p.stderr).text(),
-    ]).then(([code, out, err]) => ({ code, out, err }));
-    return { done, kill: () => void p.kill() };
+    let err = '';
+    const heard = async () => {
+      for await (const part of p.stderr.pipeThrough(new TextDecoderStream())) err += part;
+    };
+    const done = Promise.all([p.exited, new Response(p.stdout).text(), heard()]).then(
+      ([code, out]) => ({ code, out, err: saidOf(err) }),
+    );
+    return { done, said: () => saidOf(err), kill: (signal) => void p.kill(signal) };
+  }
+  /**
+   * The environment of a `tw` that starts its app itself: that one gets no stub from its caller, only
+   * PATH and HOME, so stand-ins for gitleaks and, as `tw guard --install` puts it, the judge are there.
+   */
+  async function startsApp() {
+    const [home, bin] = [dirs.temp('tw-home-'), dirs.temp('tw-bin-')];
+    cpSync(join(stub, 'gitleaks'), join(bin, 'gitleaks'));
+    write(bin, {
+      uv: `#!/bin/sh\n[ "$1" = venv ] || exit 0\nmkdir -p "$4/bin" && cp '${join(stub, 'judge')}' "$4/bin/python"\n`,
+    });
+    chmodSync(join(bin, 'uv'), EXECUTABLE);
+    const own = { ...process.env, HOME: home, PATH: `${bin}:${process.env.PATH ?? ''}` };
+    const there = { TREE_WEB_ROOT: dirs.temp('tw-install-'), TREE_WEB_PORT: freePort() };
+    for (const args of [['guard', '--install'], ['down']])
+      expect(await twIn({ ...own, ...there }, args).done).toMatchObject({ code: 0 });
+    return own;
   }
   const start = (s: string) =>
     newSession(root, s, {
@@ -85,19 +106,17 @@ console.log(JSON.stringify({ ms: 1, results: r.items.map((i) => ({ id: i.id, bre
       steps: {},
     });
 
-  /** The root's server on a free port, for a browser that has access: `get` reads the API as JSON. */
-  function serve(more: { recheckMs?: number } = {}) {
-    const port = PORTS + Math.floor(Math.random() * PORTS);
+  /**
+   * The root's app on a free port, for a browser that has access: `get` reads the API as JSON.
+   * `here`: in this process, for a test that sets the clock or changes a stand-in meanwhile.
+   */
+  function serve({ here = false } = {}) {
+    const port = Number(freePort());
+    const server = here
+      ? startServer({ root, port, profile: 'work', lanPort: 0, setupPort: 0 })
+      : { port, stop: startApp({ ...process.env, TREE_WEB_PORT: String(port) }, 'serve()').stop };
     const web = browser();
-    const server = web.startServer({
-      root,
-      port,
-      profile: 'work',
-      lanPort: 0,
-      setupPort: 0,
-      pollMs: 50,
-      ...more,
-    });
+    web.letIn(port, root);
     const fetched = (path: string) => web.fetch(new URL(`http://localhost:${String(port)}${path}`));
     /** A page message, as the page sends it: the server's answer. */
     const post = async (s: string, body: object): Promise<unknown> => {
@@ -122,5 +141,5 @@ console.log(JSON.stringify({ ms: 1, results: r.items.map((i) => ({ id: i.id, bre
     return { env: { TREE_WEB_PORT: String(port) }, server, fetched, get, post, events };
   }
 
-  return { dirs, stub, root, repo, tw, start, serve, clean };
+  return { dirs, stub, root, repo, tw, twIn, startsApp, start, serve, clean };
 }

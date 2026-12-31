@@ -334,7 +334,7 @@ async function main() {
     const res = args.noProfile
       ? { status: "skipped" }
       : await runTreeWebWizard(p, {
-          scriptPath: path.join(treeWeb.srcDir, "scripts", "tw.ts"),
+          scriptPath: path.join(treeWeb.srcDir, "scripts", "agent", "tw-cli.ts"),
           env: ctx.env,
           dryRun: args.dryRun,
         });

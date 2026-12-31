@@ -1,12 +1,12 @@
 /** `tw render`: a tree.json checked and drawn with no session, on the two tree skills' examples. */
 import { afterAll, describe, expect, it } from 'bun:test';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderTree } from '../../../plugins/tree-web/skills/tree-web/scripts/render';
+import { withApp } from './agentkit';
 import { git, tempDirs, tree, write } from './testkit';
 
 const SKILLS = join(import.meta.dir, '../../../plugins/tree-web/skills');
-const TW = join(SKILLS, 'tree-web/scripts/tw.ts');
+const TW = join(SKILLS, 'tree-web/scripts/agent/tw-cli.ts');
 const { temp, clean } = tempDirs();
 afterAll(clean);
 
@@ -33,12 +33,15 @@ function tw(args: string[], preload?: string) {
   const { TREE_WEB_ROOT: _r, TREE_WEB_PROFILE: _p, CLAUDE_CONFIG_DIR: _c, ...rest } = process.env;
   const load = preload === undefined ? [] : ['--preload', preload];
   const p = Bun.spawnSync([process.execPath, '--no-env-file', ...load, TW, ...args], {
-    env: { ...rest, HOME: home },
+    env: withApp(args, { ...rest, HOME: home }),
     stdin: 'ignore',
     stdout: 'pipe',
     stderr: 'pipe',
   });
-  expect(existsSync(join(home, '.cache/tree-web'))).toBe(false);
+  // The app has its own files there, but no session.
+  const root = join(home, '.cache/tree-web/work');
+  const made = existsSync(root) ? readdirSync(root, { withFileTypes: true }) : [];
+  expect(made.filter((d) => d.isDirectory() && !d.name.startsWith('.'))).toEqual([]);
   return { code: p.exitCode, out: p.stdout.toString(), err: p.stderr.toString() };
 }
 
@@ -66,9 +69,6 @@ describe('tw render', () => {
       const done = tw(['render', `${file}.tree.json`, '--repo', `${repo}=${path}`, ...answers]);
       expect(done.code).toBe(0);
       expect(shown).toContain(done.out.trimEnd());
-      const at = [{ name: repo, path, ref: 'HEAD' }];
-      expect(`${renderTree(`${file}.tree.json`, at, []).ascii}\n`).toBe(open.out);
-      expect(`${renderTree(`${file}.tree.json`, at, picked).ascii}\n`).toBe(done.out);
     });
 
   it('names each problem of the tree (exit 1), and a call that lacks something is exit 2', () => {
@@ -100,11 +100,6 @@ describe('tw render', () => {
       expect(r).toMatchObject({ code: 1, out: '' });
       expect(r.err).toContain(said);
     }
-    const here = (file: string, ref = 'HEAD') =>
-      renderTree(join(path, file), [{ name: 'app', path, ref }], []);
-    expect(() => here('bad.tree.json')).toThrow('src/gone.ts');
-    expect(() => here('cut.tree.json')).toThrow('cut.tree.json is not JSON');
-    expect(() => here('ok.tree.json', 'nope')).toThrow(`app: no commit nope in ${path}`);
     for (const more of [[], [...at, '--answer', 'q1'], ['--repo', 'app']])
       expect(run('ok.tree.json', ...more).code).toBe(2);
     expect(tw(['render', ...at]).err).toContain('render <file>.tree.json --repo');

@@ -2,7 +2,7 @@
   "name": "tree-web-workspace",
   "private": true,
   "type": "module",
-  "description": "Tests, lint and evals of plugins/tree-web. The plugin itself installs nothing: joi is bundled in its scripts/vendor.",
+  "description": "Tests, lint and evals of plugins/tree-web. The plugin itself installs nothing: joi is bundled in its scripts/shared/vendor.",
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/bun": "1.4.0",

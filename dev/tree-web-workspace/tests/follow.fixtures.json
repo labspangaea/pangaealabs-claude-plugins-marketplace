@@ -1,0 +1,104 @@
+{
+  "watch": {
+    "code": 0,
+    "out": "{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"text\",\"text\":\"message 10\",\"id\":\"m-20261102-080000-0010\",\"s\":\"kinds\",\"next\":\"tw send kinds \\\"<your reply>\\\" --re m-20261102-080000-0010\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"script\",\"kind\":\"text\",\"text\":\"message 11\",\"id\":\"m-20261102-080000-0011\",\"s\":\"kinds\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"run\",\"step\":\"ok\",\"id\":\"m-20261102-080000-0012\",\"s\":\"kinds\",\"next\":\"tw run kinds ok --re m-20261102-080000-0012\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"decision\",\"pane\":\"2-plan/1-none.tree.json\",\"q\":\"q1\",\"other\":\"both\",\"id\":\"m-20261102-080000-0013\",\"s\":\"kinds\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"held\",\"run\":\"20261102-080000-abcd\",\"id\":\"m-20261102-080000-0014\",\"s\":\"kinds\",\"next\":\"tell the user in the terminal that the guard held a page message, and wait; do not open run 20261102-080000-abcd\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"held\",\"failed\":true,\"run\":\"20261102-080000-abcd\",\"waited\":\"m-20261102-080000-0015\",\"id\":\"m-20261102-080000-0017\",\"s\":\"kinds\",\"next\":\"tell the user in the terminal that the guard held a page message, and wait; do not open run 20261102-080000-abcd\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"save\",\"run\":\"20261102-080000-abcd\",\"closed\":false,\"id\":\"m-20261102-080000-0018\",\"s\":\"kinds\",\"next\":\"tw summarize kinds 20261102-080000-abcd --re m-20261102-080000-0018 --file <why it failed: its failing step's note>; the session stays open\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"guard\",\"mode\":\"off\",\"id\":\"m-20261102-080000-0019\",\"s\":\"kinds\",\"next\":\"tell the user the guard's judge is off now, then tw ack kinds m-20261102-080000-0019 done\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"chain\",\"kind\":\"merged\",\"repo\":\"app\",\"n\":8,\"id\":\"m-20261102-080000-0020\",\"s\":\"kinds\",\"next\":\"tw send kinds \\\"Merged. Nothing here waits any more: close this session when you like (^B s, then x).\\\"\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"text\",\"text\":\"please keep this as feedback\",\"id\":\"m-20261102-080000-0022\",\"next\":\"tw lessons add kinds --from m-20261102-080000-0022\",\"question\":\"planted\",\"s\":\"kinds\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"text\",\"text\":\"message 40\",\"id\":\"m-20261102-080000-0040\",\"s\":\"kinds\",\"next\":\"tw send kinds \\\"<your reply>\\\" --re m-20261102-080000-0040\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"script\",\"kind\":\"text\",\"text\":\"message 41\",\"id\":\"m-20261102-080000-0041\",\"s\":\"kinds\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"run\",\"step\":\"ok\",\"id\":\"m-20261102-080000-0042\",\"s\":\"kinds\",\"next\":\"tw run kinds ok --re m-20261102-080000-0042\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"decision\",\"pane\":\"2-plan/1-flow.tree.json\",\"q\":\"q1\",\"option\":\"a\",\"run\":\"20261102-080000-abcd\",\"s\":\"kinds\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"decision\",\"pane\":\"2-plan/1-none.tree.json\",\"q\":\"q1\",\"other\":\"both\",\"id\":\"m-20261102-080000-0043\",\"s\":\"kinds\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"held\",\"run\":\"20261102-080000-abcd\",\"id\":\"m-20261102-080000-0044\",\"s\":\"kinds\",\"next\":\"tell the user in the terminal that the guard held a page message, and wait; do not open run 20261102-080000-abcd\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"held\",\"failed\":true,\"run\":\"20261102-080000-abcd\",\"waited\":\"m-20261102-080000-0045\",\"id\":\"m-20261102-080000-0047\",\"s\":\"kinds\",\"next\":\"tell the user in the terminal that the guard held a page message, and wait; do not open run 20261102-080000-abcd\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"save\",\"run\":\"20261102-080000-abcd\",\"closed\":false,\"id\":\"m-20261102-080000-0048\",\"s\":\"kinds\",\"next\":\"tw summarize kinds 20261102-080000-abcd --re m-20261102-080000-0048 --file <why it failed: its failing step's note>; the session stays open\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"guard\",\"mode\":\"off\",\"id\":\"m-20261102-080000-0049\",\"s\":\"kinds\",\"next\":\"tell the user the guard's judge is off now, then tw ack kinds m-20261102-080000-0049 done\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"chain\",\"kind\":\"merged\",\"repo\":\"app\",\"n\":8,\"id\":\"m-20261102-080000-0050\",\"s\":\"kinds\",\"next\":\"tw send kinds \\\"Merged. Nothing here waits any more: close this session when you like (^B s, then x).\\\"\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"chain\",\"kind\":\"passkey\",\"device\":{\"id\":\"d-1\",\"name\":\"Phone\"},\"s\":\"kinds\",\"next\":\"tell the user now: it can approve from here on; when it was not them: tw revoke d-1\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"chain\",\"kind\":\"paired\",\"device\":{\"id\":\"d-1\",\"name\":\"Phone\"},\"s\":\"kinds\",\"next\":\"tell the user now: it can approve from here on; when it was not them: tw revoke d-1\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"text\",\"text\":\"without an id\",\"s\":\"kinds\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"text\",\"text\":\"please keep this as feedback\",\"id\":\"m-20261102-080000-0052\",\"next\":\"tw lessons add kinds --from m-20261102-080000-0052\",\"question\":\"planted\",\"s\":\"kinds\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"text\",\"text\":\"message 53\",\"id\":\"m-20261102-080000-0053\",\"s\":\"kinds\",\"next\":\"tw send kinds \\\"<your reply>\\\" --re m-20261102-080000-0053\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"text\",\"text\":\"message 54\",\"id\":\"m-20261102-080000-0054\",\"s\":\"kinds\",\"next\":\"tw send kinds \\\"<your reply>\\\" --re m-20261102-080000-0054\",\"progress\":\"tw progress kinds \\\"<what you do now>\\\" doing\"}\n{\"ts\":\"2026-11-02T08:00:00.000Z\",\"from\":\"user\",\"source\":\"page\",\"kind\":\"close\",\"save\":{\"run\":\"20261102-080000-abcd\",\"level\":\"warning\"},\"id\":\"m-20261102-080000-0070\",\"s\":\"kinds\",\"next\":\"tw ack kinds m-20261102-080000-0070 done; tell the user in the terminal that kinds was closed and saved, and that tw resume kinds picks it up; name the files the guard held (guard.held in run 20261102-080000-abcd); do not start this watch again; then tw lessons\"}\n",
+    "err": "",
+    "acks": [
+      "m-20261102-080000-0010",
+      "m-20261102-080000-0011",
+      "m-20261102-080000-0012",
+      "m-20261102-080000-0013",
+      "m-20261102-080000-0014",
+      "m-20261102-080000-0017",
+      "m-20261102-080000-0018",
+      "m-20261102-080000-0019",
+      "m-20261102-080000-0020",
+      "m-20261102-080000-0022",
+      "m-20261102-080000-0040",
+      "m-20261102-080000-0041",
+      "m-20261102-080000-0042",
+      "m-20261102-080000-0043",
+      "m-20261102-080000-0044",
+      "m-20261102-080000-0047",
+      "m-20261102-080000-0048",
+      "m-20261102-080000-0049",
+      "m-20261102-080000-0050",
+      "m-20261102-080000-0052",
+      "m-20261102-080000-0070"
+    ]
+  },
+  "refused": [
+    {
+      "args": [],
+      "code": 2,
+      "out": "",
+      "err": "watch <s> [<s2>]…: name the sessions to watch\n"
+    },
+    {
+      "args": ["no-such"],
+      "code": 1,
+      "out": "",
+      "err": "no session no-such in ROOT (run new-session first)\n"
+    },
+    {
+      "args": ["shut"],
+      "code": 2,
+      "out": "",
+      "err": "session shut is closed on the page: tw brief shut says how to reopen it\n"
+    },
+    {
+      "args": ["base", "../x"],
+      "code": 2,
+      "out": "",
+      "err": "session id \"../x\" must match /^[a-z0-9-]+$/\n"
+    },
+    {
+      "args": ["base", "shut"],
+      "code": 2,
+      "out": "",
+      "err": "session shut is closed on the page: tw brief shut says how to reopen it\n"
+    }
+  ],
+  "hook": [
+    {
+      "code": 0,
+      "out": "tree-web session base is open for this folder: http://localhost:PORT/?s=base. Ask the user every question on its page, not in the terminal: tw question base \"<text>\" --option a=\"<label>\" --option b=\"<label>\" --context \"<why it matters>\". The answers come through tw watch base; where the work stands: tw brief base\n",
+      "err": ""
+    },
+    {
+      "code": 0,
+      "out": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"tree-web session base is open for this folder, so ask on its page instead:\\ntw question base 'Go?' --option a=Yes --recommend a --option b=No\\nThe answer comes through tw watch base (arm it with Monitor when it is not running).\\nIf the command fails, or the page may not decide this, ask here again with the header \\\"terminal\\\".\"}}\n",
+      "err": ""
+    },
+    {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    {
+      "code": 0,
+      "out": "",
+      "err": ""
+    }
+  ]
+}

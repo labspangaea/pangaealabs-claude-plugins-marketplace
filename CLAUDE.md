@@ -33,7 +33,7 @@ change on a local web page.
 | `plugins/agent-profiles/` | sixth plugin — **multi-subscription setup + session hand-off**; three skills, no assets/agents |
 | `plugins/agent-profiles/skills/{publish-session,consume-session}/` | the session hand-off pair — `publish_session.py` (nonce-grep → copy to `~/claude-profiles/shared-conversation/`) and `consume_session.py` (`list`/`digest`/`resume`/`delete`). Tested by `dev/agent-profiles-workspace/test_session_share.py`. |
 | `plugins/agent-profiles/skills/setup-claude-profiles/scripts/` | `profiles_doctor.py` (read-only report + `--selfcheck`), `link_shared_config.py` (dry-run-first symlink sharing, reversible), `sync_mcp.py` (mirrors `mcpServers`), `shell_wrapper.py` (registers the per-profile launcher in `~/.zshrc`/`~/.bashrc`). Shared helpers in `_profiles.py`. |
-| `plugins/tree-web/` | **a change on a local web page**: the bun CLI `tw` and its page (`skills/tree-web/tw`, a launcher, and `scripts/`, joi bundled in `vendor/`; every verb and flag is in `scripts/verbs.ts`), two hooks that send questions to the page (`hooks/`, run by `tw hook`), plus the `ui-atomic-tree` and `request-flow-tree` skills |
+| `plugins/tree-web/` | **a change on a local web page**: the bun CLI `tw` (`skills/tree-web/tw`, a launcher, and `scripts/agent/`; every verb and flag is in `scripts/shared/verbs.ts`), two hooks that send questions to the page (`hooks/`, run by `tw hook`), plus the `ui-atomic-tree` and `request-flow-tree` skills. The page and its server are **not here**: they are the app, https://github.com/labspangaea/tree-web-app, which `tw` fetches at the commit `scripts/agent/program.ts` names. `scripts/shared/` is a copy of the app's: change it there first |
 | `dev/tree-web-workspace/` | tree-web's tests, lint, coverage and evals (its `README.md` has the commands), and `test_wizard.mjs`, the end-to-end test of its installer step |
 | `dev/prompt_stub.mjs` | the scripted clack prompts the installer's wizard tests share |
 | `dev/agent-profiles-workspace/test_*.py` / `test_*.mjs` | the test suite — `python3 -m unittest discover -s dev/agent-profiles-workspace -p 'test_*.py'` (68 unit tests) and `node dev/agent-profiles-workspace/test_wizard.mjs /tmp/wiz` (installer wizard, end to end). Both run against a temporary HOME and assert the real profiles are untouched. |
@@ -204,7 +204,8 @@ npx github:labspangaea/pangaealabs-claude-plugins-marketplace
   Verify: `node installer/index.mjs add agent-profiles -g --symlink -a claude-code --dry-run`
   (the no-TTY guard fires) and the harness pattern in `dev/agent-profiles-workspace/`.
 - **`installer/treeweb.mjs` (tree-web)** has no rules of its own: `tw config set` writes each answer,
-  and also judges it while it is typed, against a throwaway `TREE_WEB_ROOT`. Every question can be
+  and also judges it while it is typed, against a throwaway `TREE_WEB_ROOT` with an app (and a free port) of its own, which the first run fetches; an app it started is
+  stopped at the end. Every question can be
   left blank, and nothing is written before the last answer. `treeWebNotes()` names the missing
   tools before the install; it installs nothing and blocks nothing. Its placeholders are the current
   settings or none (the placeholder rule above). Without a TTY and on native Windows the step

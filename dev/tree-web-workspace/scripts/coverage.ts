@@ -7,9 +7,8 @@
  * Runs the skill's tests once with coverage (`bun test --coverage --coverage-reporter=lcov` into a
  * temporary dir, from the repo root) and compares each source file's line % and function % with
  * coverage-baseline.json, both rounded down to 0.1. A source file is one the lcov lists (a test
- * loads it) under the skill folder, not a test and not in node_modules: page.ts (bundled for the
- * browser, checked by evals/page_checks.js) and the evals' runners are loaded by no test, so they
- * are not measured. Bun's lcov has no per-function records (FN, FNDA), only each file's totals
+ * loads it) under the skill folder, not a test and not in node_modules: the app's code
+ * is measured in its own repo. Bun's lcov has no per-function records (FN, FNDA), only each file's totals
  * (FNF, FNH): the function % comes from those, and a file without them is compared on lines only.
  *
  * Exit 1 when the tests fail (nothing is compared: a failed test leaves code unrun; when a test only
@@ -34,8 +33,8 @@ import {
   isShape,
   opt,
   recordOf,
-} from '../../../plugins/tree-web/skills/tree-web/scripts/narrow';
-import { MS_PER_SECOND } from '../../../plugins/tree-web/skills/tree-web/scripts/wire';
+} from '../../../plugins/tree-web/skills/tree-web/scripts/shared/narrow';
+import { MS_PER_SECOND } from '../../../plugins/tree-web/skills/tree-web/scripts/shared/wire';
 
 /** The workspace: the tests and the baseline. */
 const WORKSPACE = resolve(import.meta.dir, '..');

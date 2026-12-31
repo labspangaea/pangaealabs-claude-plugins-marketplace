@@ -1,7 +1,7 @@
 import { afterAll, expect, it, setDefaultTimeout } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
-import { deploy, newSession } from '../../../plugins/tree-web/skills/tree-web/scripts/tw';
+import { newSession, deploy } from './runs.suite';
 import { stubbed } from './stubbed';
 import { git, write } from './testkit';
 
@@ -101,7 +101,7 @@ async function deployed(
     level: out?.result.level,
     text: out?.result.text ?? '',
     notes: run.steps.map((x) => x.note ?? '').join('\n'),
-    log: readFileSync(join(root, s, '1-deployment/1-deploy.log'), 'utf8'),
+    log: readFileSync(join(root, s, '2-deployment/1-deploy.log'), 'utf8'),
   };
 }
 const short = (sha: string) => sha.slice(0, 7);
@@ -304,5 +304,30 @@ it('a target the repo does not have, also after the fetch, ends the deploy befor
   expect(run.ok).toBe(false);
   expect(run.notes).toContain('p=deadbeef: no commit of this repo, also after a fetch');
   expect(run.log).toContain('p=deadbeef: no commit');
+  expect(asked).toHaveLength(0);
+});
+
+it('a folder that goes while it waits ends it, and the app says what to do', async () => {
+  const at = project();
+  const { url } = dev((n) => {
+    if (n === 2) renameSync(at.path, `${at.path}-gone`);
+    return at.old;
+  });
+  const run = await deployed({ p: { at, url } }, 60);
+  expect(run).toMatchObject({ ok: false, states: undefined });
+  expect(run.notes).toContain('tw repoint');
+  expect(run.log).toContain('tw repoint');
+  expect(run.log).toEndWith('STOPPED\n');
+});
+
+it('a fetch that fails ends the deploy before it asks dev, and its log says so', async () => {
+  const at = project();
+  const { url, asked } = dev(() => at.target);
+  const run = await deployed({ p: { at: { ...at, origin: '/no/such.git' }, url } }, 60);
+  expect(run).toMatchObject({ ok: false, states: undefined });
+  expect(run.notes).toContain('git fetch in p: ');
+  expect(run.log).toMatch(
+    /^\$ tw deploy p=\w{7}\n\d\d:\d\d:\d\d git fetch in p: .+\nFETCH FAILED\n$/,
+  );
   expect(asked).toHaveLength(0);
 });

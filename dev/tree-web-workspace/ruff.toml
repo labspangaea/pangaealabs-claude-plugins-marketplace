@@ -1,6 +1,6 @@
-# tree-web's Python helpers (scripts/judge.py, scripts/claude_judge.py, evals/geval_grade.py).
-# scripts/lint.ts runs `uvx ruff@0.14.8 check` with this file. They stay Python: DeepTeam and
-# DeepEval are Python-only.
+# tree-web's Python helpers (evals/).
+# scripts/lint.ts runs `uvx ruff@0.14.8 check` with this file. They stay Python: DeepEval is
+# Python-only.
 line-length = 100
 
 [lint]

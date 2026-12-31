@@ -7,6 +7,7 @@
 
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 
@@ -23,8 +24,20 @@ const TOOLS = [
   { cmd: "claude", why: "the guard's judge runs on it, whichever agent you use, and without it every page message waits", url: "https://code.claude.com/docs/en/setup" },
 ];
 
-const run = (cmd, argv, env, cwd) =>
-  spawnSync(cmd, argv, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 15_000, env: { ...process.env, ...env } });
+/** The first `tw` downloads the app, for which it allows git 2 minutes. */
+const FIRST_TW_MS = 180_000;
+
+const run = (cmd, argv, env, cwd, timeout = 15_000) =>
+  spawnSync(cmd, argv, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout, env: { ...process.env, ...env } });
+
+const freePort = () =>
+  new Promise((ok, no) => {
+    const server = net.createServer().once("error", no);
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      server.close(() => ok(port));
+    });
+  });
 
 /** One line for each thing tree-web would miss on this machine. Installs nothing. */
 export function treeWebNotes({ env = process.env, platform = process.platform } = {}) {
@@ -63,7 +76,26 @@ export async function runTreeWebWizard(p, { scriptPath, env = process.env, dryRu
   if (platform === "win32") return { status: "unavailable", message: "native Windows is not supported" };
   if (!process.stdin.isTTY) return { status: "unavailable", message: "no TTY" };
 
-  const tw = (argv, extra) => run("bun", ["--no-env-file", scriptPath, ...argv], { ...env, ...extra }, path.dirname(scriptPath)); // not this folder: its bunfig.toml or tsconfig.json could name code to run
+  // `tw config` asks the page's app, and starts it where it is off. One started here is stopped again:
+  // the user's own `tw up` starts the installed copy.
+  const started = [];
+  const tw = (argv, extra) => {
+    const r = run("bun", ["--no-env-file", scriptPath, ...argv], { ...env, ...extra }, path.dirname(scriptPath), FIRST_TW_MS); // not this folder: its bunfig.toml or tsconfig.json could name code to run
+    const said = r.stderr?.replace(/^tree-web's page was off: starting it.*\n/m, "");
+    if (said !== r.stderr) started.push(extra);
+    return { ...r, stderr: said };
+  };
+  const stop = () => {
+    for (const extra of started.splice(0)) tw(["down"], extra);
+  };
+  try {
+    return await askSettings(p, { tw, stop, dryRun });
+  } finally {
+    stop();
+  }
+}
+
+async function askSettings(p, { tw, stop, dryRun }) {
   const why = (r) => (r.stderr || r.error?.message || "tw config failed").trim();
   const settings = (extra) => {
     const r = tw(["config"], extra);
@@ -92,14 +124,16 @@ export async function runTreeWebWizard(p, { scriptPath, env = process.env, dryRu
   if (p.isCancel(picked)) return { status: "cancelled" };
   const profile = picked === here.profile ? undefined : picked;
   const as = { TREE_WEB_PROFILE: picked };
+  if (profile) stop(); // with TREE_WEB_PORT set, both profiles' apps want that port
   const now = settings(as);
   if (now.failed) return { status: "error", message: why(now.failed) };
 
   const answers = []; // [key, value]
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "tree-web-check-"));
+  const scratchPort = String(await freePort()); // its own app: the profile's answers for its own root alone
   // Undefined when the plugin takes the setting, else what it says is wrong with it.
   const refused = (key, value) => {
-    const r = tw(["config", "set", key, value], { ...as, TREE_WEB_ROOT: scratch });
+    const r = tw(["config", "set", key, value], { ...as, TREE_WEB_ROOT: scratch, TREE_WEB_PORT: scratchPort });
     return r.status === 0 ? undefined : why(r);
   };
   /** A setting's new value, "" when skipped, or null when cancelled. */
@@ -149,6 +183,7 @@ export async function runTreeWebWizard(p, { scriptPath, env = process.env, dryRu
       if (url) answers.push([key, url]);
     }
   } finally {
+    stop();
     fs.rmSync(scratch, { recursive: true, force: true });
   }
 

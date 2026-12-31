@@ -1,24 +1,23 @@
-import { afterAll, beforeAll, expect, it, setDefaultTimeout } from 'bun:test';
-import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
+import { afterAll, beforeAll, expect, it, setDefaultTimeout, spyOn } from 'bun:test';
+import { chmodSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  ask,
-  mrDraft,
-  newSession,
-  shot,
-  signedText,
-} from '../../../plugins/tree-web/skills/tree-web/scripts/tw';
+import { askVerb } from '../../../plugins/tree-web/skills/tree-web/scripts/agent/asks';
 import { softKey } from './softkey';
 import { stubbed } from './stubbed';
+import { approveOnPage, ask, newSession, shot, mrDraft } from './runs.suite';
 import { git, storePasskey, write } from './testkit';
 
 /** `tw mr`: the final text is the approved text with only the images swapped, or it is refused. */
 
 setDefaultTimeout(20_000);
-const { dirs, root, stub, tw, start, clean } = stubbed();
-afterAll(clean);
+const { dirs, root, stub, tw, start, serve, clean } = stubbed();
+const { server } = serve({ here: true });
+afterAll(() => {
+  server.stop();
+  clean();
+});
 
-const ORIGIN = 'http://localhost:0';
+const ORIGIN = `http://localhost:${String(server.port)}`;
 const key = await softKey();
 const HEX = 'ab081234567890cdef0123456789abcd'; // holds a run that reads as a phone number
 const PNG = Buffer.from(
@@ -33,22 +32,15 @@ beforeAll(() => {
 
 const PARTS = { what: 'Totals are right again.', captures: 'None.', words: 'None.' };
 /** The MR draft of session `s`, pinned to an MR approval the user gave; the ask's id. */
-async function approved(s: string): Promise<string> {
+async function approved(s: string, action = 'mr'): Promise<string> {
   const { pane } = await mrDraft(root, s, 'app', PARTS);
-  const signed: Promise<void>[] = [];
-  const o = { action: 'mr', title: 'Open the MR', detail: 'd', minutes: 1, origin: ORIGIN };
+  const yes: Promise<Response>[] = [];
+  const o = { action, title: 'Open the MR', detail: 'd', minutes: 1, origin: ORIGIN };
   const pins = [`${pane.split('-')[0] ?? ''}.mr-app`];
   const { ask: id, answer } = await ask(root, s, { ...o, pins }, (asked) => {
-    const file = join(root, s, 'asks', `${asked}.json`);
-    const a = JSON.parse(readFileSync(file, 'utf8')) as Parameters<typeof signedText>[2];
-    signed.push(
-      key.sign(signedText(s, asked, a), ORIGIN).then((assertion) => {
-        const by = { credential: key.id, answered_at: new Date().toISOString(), by: 'page' };
-        writeFileSync(file, JSON.stringify({ ...a, state: 'approved', assertion, ...by }));
-      }),
-    );
+    yes.push(approveOnPage({ root, origin: ORIGIN, key }, s, asked));
   });
-  await Promise.all(signed);
+  expect((await Promise.all(yes)).map((res) => res.status)).toEqual([200]);
   expect(answer).toBe('approve');
   return id;
 }
@@ -107,11 +99,180 @@ it('uploads.json may hold the draft’s images and nothing else: any other value
   const file = join(dirs.temp('tw-up-'), 'uploads.json');
   writeFileSync(file, JSON.stringify({ [asset]: `${good} x` }));
   const cli = await tw(['mr', 'only', 'app', '--final', '--uploads', file, '--ask', id], {
-    TREE_WEB_PORT: '0',
+    TREE_WEB_PORT: String(server.port),
   }).done;
   expect(cli).toMatchObject({ code: 2, err: expect.stringContaining('uploads.json, ') as string });
   const draft = await mrDraft(root, 'only', 'app', PARTS);
   expect(draft.text).toBe(pinned('only', id));
+});
+
+const recordOf = (s: string, id: string) => join(root, s, 'asks', `${id}.json`);
+/** Ask `id` with `change` in its file; what puts the file back. */
+const edited = (s: string, id: string, change: object) => {
+  const [file, was] = [recordOf(s, id), readFileSync(recordOf(s, id), 'utf8')];
+  writeFileSync(file, JSON.stringify({ ...(JSON.parse(was) as object), ...change }));
+  return () => {
+    writeFileSync(file, was);
+  };
+};
+
+it('only an approval that holds makes a final, and one that does not leaves pane and approval as they are', async () => {
+  await start('holds');
+  const { asset } = await screen('holds', 'Menu');
+  const uploads = { [asset]: '![x](/uploads/aa/x.png)' };
+  const id = await approved('holds');
+  const draft = await mrDraft(root, 'holds', 'app', PARTS);
+  const record = JSON.parse(readFileSync(recordOf('holds', id), 'utf8')) as {
+    pins: { file: string }[];
+    created: string;
+  };
+  const copy = join(root, 'holds', record.pins[0]?.file ?? '');
+  const keys = join(root, 'passkeys.json');
+  const cases: [string, () => () => void][] = [
+    ['is pending, not approved', () => edited('holds', id, { state: 'pending' })],
+    ['is expired, not approved', () => edited('holds', id, { state: 'expired' })],
+    [
+      'approved after it expired',
+      () => edited('holds', id, { answered_at: '2099-01-01T00:00:00.000Z' }),
+    ],
+    ['what was signed is not this text', () => edited('holds', id, { detail: 'Another.' })],
+    ['no passkey or no signature', () => edited('holds', id, { assertion: undefined })],
+    [
+      'no passkey or no signature',
+      () => {
+        const was = readFileSync(keys, 'utf8');
+        writeFileSync(keys, '[]');
+        return () => {
+          writeFileSync(keys, was);
+        };
+      },
+    ],
+    [
+      'the pinned copy of 3.mr-app changed',
+      () => {
+        const was = readFileSync(copy, 'utf8');
+        chmodSync(copy, 0o644);
+        writeFileSync(copy, `${was}\nCloses #999.\n`);
+        return () => {
+          writeFileSync(copy, was);
+        };
+      },
+    ],
+    [
+      '3.mr-app was asked about again since',
+      () => {
+        const other = '20991231-000000-0000';
+        const created = '2099-12-31T00:00:00.000Z';
+        write(join(root, 'holds/asks'), {
+          [`${other}.json`]: JSON.stringify({ ...record, id: other, created, state: 'pending' }),
+        });
+        return () => {
+          rmSync(recordOf('holds', other));
+        };
+      },
+    ],
+  ];
+  const before = readFileSync(recordOf('holds', id), 'utf8');
+  for (const [why, change] of cases) {
+    const back = change();
+    try {
+      await expect(final('holds', id, uploads)).rejects.toThrow(why);
+    } finally {
+      back();
+    }
+  }
+  await expect(final('holds', id, {})).rejects.toThrow(`not uploaded yet: ${asset}`);
+  expect(readFileSync(draft.file, 'utf8')).toBe(draft.text);
+  expect(readFileSync(recordOf('holds', id), 'utf8')).toBe(before);
+  // As it was: the final is made, and its record says so.
+  expect((await final('holds', id, uploads)).text).toContain('](/uploads/aa/x.png)');
+  expect(JSON.parse(readFileSync(recordOf('holds', id), 'utf8'))).toMatchObject({
+    state: 'approved',
+    did: { final: { state: 'started' } },
+  });
+  const comment = await approved('holds', 'comment');
+  await expect(final('holds', comment, uploads)).rejects.toThrow('approved a comment, not an MR');
+});
+
+it('an approval that ends while the guard reads its text makes no final', async () => {
+  await start('ends');
+  const id = await approved('ends');
+  const draft = await mrDraft(root, 'ends', 'app', { ...PARTS, words: 'Another draft.' });
+  const file = recordOf('ends', id);
+  const slow = join(stub, 'gitleaks-ends');
+  writeFileSync(
+    slow,
+    `#!/bin/sh\nsed 's/"approved"/"expired"/' '${file}' > '${file}.new' && mv '${file}.new' '${file}'\necho '[]'\n`,
+  );
+  chmodSync(slow, 0o755);
+  const before = process.env.TREE_WEB_GITLEAKS;
+  process.env.TREE_WEB_GITLEAKS = slow;
+  try {
+    await expect(final('ends', id, {})).rejects.toThrow(`ask ${id} is expired, not approved`);
+  } finally {
+    process.env.TREE_WEB_GITLEAKS = before;
+  }
+  expect(readFileSync(draft.file, 'utf8')).toBe(draft.text);
+  expect(JSON.parse(readFileSync(file, 'utf8'))).not.toHaveProperty('did');
+});
+
+it('tw mr --final --ask prints the final from the app, and takes nothing that would change it', async () => {
+  await start('cli');
+  const { asset } = await screen('cli', 'Menu');
+  const id = await approved('cli');
+  const text = pinned('cli', id);
+  const file = join(dirs.temp('tw-up-'), 'uploads.json');
+  writeFileSync(file, JSON.stringify({ [asset]: '![x](/uploads/aa/x.png)' }));
+  const run = (...args: string[]) =>
+    tw(['mr', 'cli', 'app', '--ask', id, ...args], { TREE_WEB_PORT: String(server.port) }).done;
+  const none = { code: 2, out: '' };
+  expect(await run('--draft', '--uploads', file)).toMatchObject({
+    ...none,
+    err: '--ask <id> goes with --final\n',
+  });
+  expect(await run('--final', '--uploads', file, '--what', file)).toMatchObject({
+    ...none,
+    err: expect.stringContaining("which --what can't change") as string,
+  });
+  const { code, out, err } = await run('--final', '--uploads', file);
+  expect({ code, err }).toEqual({ code: 0, err: '' });
+  expect(out.trimEnd()).not.toContain('\n');
+  const said = JSON.parse(out) as { next: string };
+  expect(Object.keys(said)).toEqual(['pane', 'file', 'text', 'next', 'assets']);
+  expect(said).toMatchObject({
+    text: text.replaceAll(`/api/s/cli/asset/${asset}`, '/uploads/aa/x.png'),
+    assets: [{ name: asset, path: join(root, 'cli/assets', asset) }],
+  });
+  expect(said.next).toContain(
+    ' mr cli app --opened https://gitlab.example.com/g/demo/-/merge_requests/<n>',
+  );
+});
+
+it('the same way in this process: refused, then made', async () => {
+  await start('here');
+  const id = await approved('here');
+  const file = join(dirs.temp('tw-up-'), 'uploads.json');
+  writeFileSync(file, '{}');
+  const out = spyOn(console, 'log').mockImplementation(() => undefined);
+  const here = (values: Record<string, string>, ...flags: string[]) =>
+    askVerb({
+      ...{ root, port: server.port ?? 0, pos: ['mr', 'here', 'app'], flags: new Set(flags) },
+      values: new Map(Object.entries({ ask: id, ...values }).map(([k, v]) => [k, [v]])),
+      textArg: () => Promise.resolve(''),
+    });
+  try {
+    await expect(here({})).rejects.toThrow('--draft');
+    await expect(here({}, 'draft')).rejects.toThrow('--ask <id> goes with --final');
+    await expect(here({}, 'final')).rejects.toThrow('--final needs --uploads');
+    await expect(here({ uploads: file, tree: '1.x', words: file }, 'final')).rejects.toThrow(
+      "which --tree, --words can't change",
+    );
+    expect(out).not.toHaveBeenCalled();
+    expect(await here({ uploads: file }, 'final')).toBe(0);
+    expect(JSON.parse(String(out.mock.lastCall?.[0]))).toMatchObject({ text: pinned('here', id) });
+  } finally {
+    out.mockRestore();
+  }
 });
 
 it('a final the guard would redact once more is refused, naming the line, and nothing is written', async () => {
