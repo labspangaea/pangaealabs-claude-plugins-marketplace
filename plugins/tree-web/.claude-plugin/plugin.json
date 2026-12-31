@@ -1,7 +1,7 @@
 {
   "name": "tree-web",
   "description": "Plan, check and ship a change on a local tmux-style web page (session, window, pane) whose chat brings your feedback back to the agent. A bun CLI (tw) collects the GitHub or GitLab issues, renders trees with open decisions, runs steps or a test ladder and grades their logs, keeps before/after screenshots, drafts the pull or merge request and waits for the deployment. Outward actions (push, pull or merge request, comments) wait for your approval with a passkey, on the computer or a paired phone. Sessions can be saved to a private git repo and resumed on another machine. Needs bun, git and gh or glab; the guard needs gitleaks, uv and a signed-in claude CLI.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": {
     "name": "Pangaea Labs"
   }

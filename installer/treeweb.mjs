@@ -23,8 +23,8 @@ const TOOLS = [
   { cmd: "claude", why: "the guard's judge runs on it, whichever agent you use, and without it every page message waits", url: "https://code.claude.com/docs/en/setup" },
 ];
 
-const run = (cmd, argv, env) =>
-  spawnSync(cmd, argv, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 15_000, env: { ...process.env, ...env } });
+const run = (cmd, argv, env, cwd) =>
+  spawnSync(cmd, argv, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 15_000, env: { ...process.env, ...env } });
 
 /** One line for each thing tree-web would miss on this machine. Installs nothing. */
 export function treeWebNotes({ env = process.env, platform = process.platform } = {}) {
@@ -63,7 +63,7 @@ export async function runTreeWebWizard(p, { scriptPath, env = process.env, dryRu
   if (platform === "win32") return { status: "unavailable", message: "native Windows is not supported" };
   if (!process.stdin.isTTY) return { status: "unavailable", message: "no TTY" };
 
-  const tw = (argv, extra) => run("bun", ["--no-env-file", scriptPath, ...argv], { ...env, ...extra });
+  const tw = (argv, extra) => run("bun", ["--no-env-file", scriptPath, ...argv], { ...env, ...extra }, path.dirname(scriptPath)); // not this folder: its bunfig.toml or tsconfig.json could name code to run
   const why = (r) => (r.stderr || r.error?.message || "tw config failed").trim();
   const settings = (extra) => {
     const r = tw(["config"], extra);
