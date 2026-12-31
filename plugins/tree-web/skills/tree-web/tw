@@ -1,7 +1,7 @@
 #!/bin/sh
 # tw, from any folder and shell: this skill's CLI on bun. --no-env-file keeps the current folder's .env
 # out of the steps it runs. bun starts in the skill's own folder, since a bunfig.toml or tsconfig.json
-# where it starts can name code to run; tw.ts goes back to TW_FROM. A symlink to this file works too.
+# where it starts can name code to run; tw-cli.ts goes back to TW_FROM. A symlink to this file works too.
 me=$0
 while [ -L "$me" ]; do
   to=$(readlink "$me")
@@ -13,5 +13,5 @@ command -v bun >/dev/null 2>&1 || {
 }
 TW_FROM=$(pwd)
 export TW_FROM
-CDPATH= cd -- "$(dirname "$me")/scripts" || exit 127
-exec bun --no-env-file "$(pwd)/tw.ts" "$@"
+CDPATH= cd -- "$(dirname "$me")/scripts/agent" || exit 127
+exec bun --no-env-file "$(pwd)/tw-cli.ts" "$@"

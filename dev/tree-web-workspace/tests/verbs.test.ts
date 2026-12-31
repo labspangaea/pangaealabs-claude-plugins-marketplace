@@ -1,13 +1,17 @@
 import { afterAll, describe, expect, it } from 'bun:test';
 import { cpSync, readFileSync, realpathSync, symlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { LAUNCHER } from '../../../plugins/tree-web/skills/tree-web/scripts/checkout';
+import {
+  LAUNCHER,
+  runnable,
+  sayRunnable,
+} from '../../../plugins/tree-web/skills/tree-web/scripts/agent/launcher';
 import {
   UsageError,
   helpText,
   parseArgs,
-  runnable,
-} from '../../../plugins/tree-web/skills/tree-web/scripts/verbs';
+} from '../../../plugins/tree-web/skills/tree-web/scripts/shared/verbs';
+import { withApp } from './agentkit';
 import { tempDirs } from './testkit';
 
 /** verbs.ts: the verbs and their flags, `--help`, and the `tw` launcher every printed command names. */
@@ -22,7 +26,8 @@ const names = helpText('')
   .slice(1)
   .map((line) => line.trim().split(/\s+/)[0] ?? '');
 const spawn = (cmd: string[], more: Record<string, string> = {}, cwd = dirs.temp('tw-cwd-')) => {
-  const env = { ...process.env, TREE_WEB_ROOT: join(cwd, 'root'), ...more };
+  // With an app, for the calls that ask one.
+  const env = withApp(['sessions'], { ...process.env, TREE_WEB_ROOT: join(cwd, 'root'), ...more });
   const p = Bun.spawnSync(cmd, { cwd, env, stdout: 'pipe', stderr: 'pipe' });
   return { code: p.exitCode, out: p.stdout.toString(), err: p.stderr.toString() };
 };
@@ -112,7 +117,11 @@ describe('the launcher', () => {
     expect(r.err).toContain(`${quoted} guard <s> --on`);
     const root = join(dirs.temp('tw-hint-'), 'a b');
     const hint = runnable('run tw sessions --json', { TREE_WEB_ROOT: root }).slice('run '.length);
-    expect(spawn(['sh', '-c', hint])).toEqual({ code: 0, out: '[]\n', err: '' });
+    expect(spawn(['sh', '-c', hint], { TREE_WEB_ROOT: root })).toEqual({
+      code: 0,
+      out: '[]\n',
+      err: '',
+    });
   });
 
   it('is what the documented permission rules match, as is the script behind it, and nothing else', () => {
@@ -130,7 +139,7 @@ describe('the launcher', () => {
           .replace(/ \.\*$/, '( .*)?')}$`,
       ).test(command);
     const said = 'do be-21 r1 push github.com/acme/demo fix/21';
-    const script = join(SKILL, 'scripts/tw.ts');
+    const script = join(SKILL, 'scripts/agent/tw-cli.ts');
     for (const command of [
       runnable(`tw ${said}`, { TREE_WEB_PROFILE: 'work' }),
       `"${LAUNCHER}" ${said}`,
@@ -142,6 +151,20 @@ describe('the launcher', () => {
     for (const other of ['ask be-21 --action push --title x', 'send be-21 "I push it"', 'up'])
       expect(covers(push, `${LAUNCHER} ${other}`)).toBe(false);
     expect(covers(push, 'for x in a; do git push origin b; done')).toBe(false);
+  });
+
+  it('is what a message for the terminal says, and nothing else is changed', () => {
+    const { error } = console;
+    const said: unknown[][] = [];
+    console.error = (...all: unknown[]) => void said.push(all);
+    try {
+      sayRunnable();
+      console.error('run tw up', 7);
+    } finally {
+      console.error = error;
+    }
+    expect(said).toEqual([[runnable('run tw up'), 7]]);
+    expect(said[0]?.[0]).toContain(`${LAUNCHER} up`);
   });
 
   it('changes nothing but commands, and keeps a profile that is named', () => {

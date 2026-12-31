@@ -7,22 +7,19 @@
  * never fail. The tools live in this workspace (`bun install` there once), never in the plugin. Test coverage is not a gate here: scripts/coverage.ts runs the
  * whole suite, which takes over a minute.
  *
- * - tsc: strict, over the plugin's scripts, tests/ and evals/ (tsconfig.json), and page.ts with the browser's types
- *   instead of Bun's (tsconfig.page.json).
- * - eslint: eslint.config.mjs (no `any`, names, the project selectors, raw strings for named
- *   constants, numbers that are not named constants outside tests, unawaited test assertions).
+ * - tsc: strict, over the plugin's scripts, this folder's and tests/ (tsconfig.json).
+ * - eslint: eslint.config.mjs (no `any`, names, the project selectors, the border between agent/ and
+ *   shared/, raw strings for named constants, numbers that are not named constants outside tests, unawaited test assertions).
  * - prettier: `--check` with the repo's .prettierrc.json (found by walking up) over the files
  *   PRETTIER names, the one place the scope is written: the code and config. Not markdown (written
- *   by hand for people), what a tool writes in its own format (bun.lock, .jscpd-baseline.json) or
- *   evals/fixtures/ (coverage.ts writes coverage-baseline.json as Prettier does: it is checked).
+ *   by hand for people), what a tool writes in its own format (bun.lock, .jscpd-baseline.json) (coverage.ts writes coverage-baseline.json as Prettier does: it is checked).
  *   Run from the skill folder, so the repo's .prettierignore (it skips `.claude/`) does not apply.
  *   To fix a file it names: `node_modules/.bin/prettier --write <file>`.
  * - jscpd: fails on a copied block that is not in .jscpd-baseline.json. After removing a copy,
  *   shrink the baseline: `node_modules/.bin/jscpd --format typescript --baseline
- *   .jscpd-baseline.json --update-baseline scripts evals`.
+ *   .jscpd-baseline.json --update-baseline scripts tests`.
  * - knip: no unused export (value or type) and no unused file (knip.json). Entries are what runs:
- *   tw.ts, lint.ts, coverage.ts, page.ts and phone.ts (the page's and the phone's bundles), the
- *   evals' runners and the tests, so an export a test imports counts as used. Used only in its own file: drop the `export`.
+ *   tw-cli.ts, lint.ts, staged.ts, coverage.ts and the tests, so an export a test imports counts as used. Used only in its own file: drop the `export`.
  *   Dependencies are not checked (the scripts run on the repo's).
  * - import cycles: between the skill's modules.
  * - file names: each path segment in lower case (`SKILL.md` is the skill format's own name).
@@ -38,7 +35,9 @@ export const ROOT = resolve(WORKSPACE, '..', '..');
 export const DEV = relative(ROOT, WORKSPACE);
 const PLUGIN = 'plugins/tree-web';
 const SCRIPTS = `${PLUGIN}/skills/tree-web/scripts`;
-export const SOURCES = [SCRIPTS, `${DEV}/scripts`, `${DEV}/tests`, `${DEV}/evals`];
+/** The agent part, and what it shares with the app: no code is beside these folders. */
+const PARTS = ['agent', 'shared'].map((part) => `${SCRIPTS}/${part}`);
+export const SOURCES = [...PARTS, `${DEV}/scripts`, `${DEV}/tests`];
 /** Names other tools read as written: the skill's file, and the workspace's readme. */
 const UPPER = new Set(['SKILL.md', 'README.md']);
 const NAME = /^\.?[a-z0-9][a-z0-9._-]*$/;
@@ -48,8 +47,8 @@ export const bin = (name: string) =>
 const RUFF = 'ruff@0.14.8';
 /** Prettier's scope, as globs Prettier expands itself (relative to the skill folder). */
 export const PRETTIER = [
-  `${SCRIPTS}/*.{ts,html}`,
-  `${DEV}/{scripts,tests,evals}/**/*.{ts,js}`,
+  `${SCRIPTS}/{agent,shared}/*.ts`,
+  `${DEV}/{scripts,tests}/**/*.ts`,
   `${DEV}/{tests,evals}/*.json`,
   `${DEV}/eslint-rules/**/*.mjs`,
   `${DEV}/*.{mjs,json}`,
@@ -125,7 +124,7 @@ function ruff(): boolean {
     return false;
   }
   const run = Bun.spawnSync(
-    ['uvx', RUFF, 'check', '--no-cache', '--config', `${DEV}/ruff.toml`, ...SOURCES],
+    ['uvx', RUFF, 'check', '--no-cache', '--config', `${DEV}/ruff.toml`, `${DEV}/evals`],
     {
       cwd: ROOT,
       stdout: 'inherit',
@@ -137,7 +136,6 @@ function ruff(): boolean {
 
 const GATES: [string, () => boolean][] = [
   ['tsc', () => tool('tsc', ['-p', `${DEV}/tsconfig.json`])],
-  ['tsc (page)', () => tool('tsc', ['-p', `${DEV}/tsconfig.page.json`])],
   ['eslint', () => tool('eslint', ['-c', `${DEV}/eslint.config.mjs`, ...SOURCES])],
   [
     'prettier',

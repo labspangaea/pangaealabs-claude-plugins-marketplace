@@ -15,8 +15,7 @@ Images are not text: the guard never sees them, and you never read them through 
 uploads that `collect` fetched, and `tw shot`'s screenshots, are files under `<root>/<s>/assets/`).
 A save copies them into the store as they are, and a resume brings them back as they are.
 
-The guard has four steps. `scripts/guard.ts` holds the first three, which are code;
-`scripts/judge.py` holds the fourth:
+The guard has four steps. The first three are code; the fourth is a model:
 
 1. **Normalize:** zero-width, bidi and Unicode tag characters go; then NFKC (so `…` becomes `...`).
 2. **Decode:** base64, hex, %xx, HTML entities, `\u` escapes, ROT13, Morse and homoglyphs,
@@ -51,7 +50,7 @@ Each check is a `guard` run record under `runs/`, and gets no run card. Its `inp
 `judge: on` or `judge: off`.
 
 **The judge off**: the user can turn step 4 off for one session, on the page only and with
-their passkey (`page.md`); it stays off until turned on there or with `tw guard <s> --on`, and
+their passkey (`trust.md`); it stays off until turned on there or with `tw guard <s> --on`, and
 `tw guard <s> --status` prints which. Steps 1 to 3 and code's holds still run, so secrets and
 personal data are still redacted and encoded text that asks to be acted on is still held. A text
 the judge would have read passes with `judge_off: true`, no verdicts and no `judge` model; a text
@@ -60,8 +59,8 @@ you can't drop your own guard.
 
 ## When the guard can't run
 
-Nothing passes, and the text is not at fault. `scripts/outage.ts` tells the failures apart and keeps
-the last one in `<root>/.guard-down.json`, for the CLI, the server and every session of the profile:
+Nothing passes, and the text is not at fault. Code tells the failures apart and keeps the last one in
+`<root>/.guard-down.json`, for the CLI, the server and every session of the profile:
 
 | What failed | What code does | What helps |
 |---|---|---|
@@ -121,17 +120,17 @@ then `guarded 48 of 61 texts`).
 
 Two kinds pass by code, without the judge, because they can hold no sentence:
 
-- **A chat line with no free text**, such as a run's card, an approval's answer,
-  an ack without a note, a window opened, a ❓'s option or a close. Each kind has a strict schema
-  (`scripts/chatline.ts`) of ids, times, fixed words and one-word names, and `guard.by_code` counts
-  the lines that fit. Redaction and code's holds still run on them. A line goes to the judge when
-  it has anything else: a message, an answer in words, a page Run (its step's name), an ack with a
-  note, a paired phone's line (its name), an unknown field, a key written twice.
-- **A file name tree-web writes itself** (`scripts/savename.ts`): the fixed ones, a run's or an
-  approval's id, and windows and panes of one short word (`1-flow`, `2-ui-tree`). Any other name
-  goes to the guard, since `tw brief` and a resume's output would show it to you. Code alone
-  refuses a symlink, a name with characters that don't print, and an image not named by its bytes'
-  sha256. `guard.names` counts them: `{by_code, judged, held}`, `held` being the files left out.
+- **A chat line with no free text**, such as a run's card, an approval's answer, an ack without a note, a
+  window opened, a ❓'s option or a close. Each kind has a strict schema of ids, times, fixed words and
+  one-word names, and `guard.by_code` counts the lines that fit. Redaction and code's holds still run on
+  them. A line goes to the judge when it has anything else: a message, an answer in words, a page Run
+  (its step's name), an ack with a note, a paired phone's line (its name), an unknown field, a key
+  written twice.
+- **A file name tree-web writes itself**: the fixed ones, a run's or an approval's id, and windows and
+  panes of one short word (`1-flow`, `2-ui-tree`). Any other name goes to the guard, since `tw brief` and
+  a resume's output would show it to you. Code alone refuses a symlink, a name with characters that don't
+  print, and an image not named by its bytes' sha256. `guard.names` counts them: `{by_code, judged,
+  held}`, `held` being the files left out.
 
 What is held never reaches you, only where it was:
 
@@ -150,7 +149,7 @@ What is held never reaches you, only where it was:
   planted.
 
 That goes for a session this machine saved itself, such as one brought back after `tw forget`: the
-judge may hold some of its texts, mostly the user's own chat lines. So tell the user before you forget one (`commands.md`, "`tw forget <s>`"); the save in the store still has
+judge may hold some of its texts, mostly the user's own chat lines. So tell the user before you forget one (`forget.md`); the save in the store still has
 the texts. A file the guard held on the way *out* is a marker in the store too, so `tw forget` refuses
 and this machine keeps the whole one.
 
@@ -160,10 +159,9 @@ session, `runs/<id>.json`, whose id is `guard.record`. That record is for the us
 marker from it, to the line's text or the name and the judge's reason. Don't open it yourself. The
 page has only a line for a held run or approval, and the marker line for a held pane.
 
-**One verdict decides.** A held text gets no second try, and resuming again to get one is a way
-around the guard: the judge does waver on borderline texts, so a second try would give a planted
-one another chance to pass, and would spare few of the others (the measurement: `guardSave`'s
-docblock in `scripts/store.ts`).
+**One verdict decides.** A held text gets no second try, and resuming again to get one is a way around
+the guard: the judge does waver on borderline texts, so a second try would give a planted one another
+chance to pass, and would spare few of the others.
 
 The next save keeps the markers, but their guard record stays behind like any other. After the
 next resume a marker says its text stayed on the machine that resumed it, and has nothing to open.
@@ -204,14 +202,15 @@ session's title, issue and host through the same check (a held one reads
 
 ## Setup and limits
 
-**Setup:** gitleaks (`brew install gitleaks`), uv, and a logged-in `claude`. `tw up` installs the
-judge once, and says so: DeepTeam 1.0.10 and what it needs (about 200 MB, about a minute), into
-`~/.cache/tree-web/.judge/`, for every profile. `tw guard --install` does it again. After that the
-judge starts from there, without uv and with nothing looked up online. `tw guard --selftest` checks
-each part in turn and names the one that is missing or fails (`parts`), then judges one benign and
-one injected message. The judge's environment is pinned, runs no tools, hooks or plugins,
-saves no session, and sends no telemetry. Its Python process can't open a network connection; only
-`claude -p` talks to Anthropic.
+**Setup:** gitleaks (`brew install gitleaks`), uv, and a logged-in `claude`. `tw up` installs the judge
+once, and says so: DeepTeam 1.0.10 and what it needs (about 200 MB, about a minute), into
+`~/.cache/tree-web/.judge/`, for every profile. `tw guard --install` does it again. The page shows both
+guard commands with the app's own program, `tree-web`, so the user can run them when the guard blocks
+everything. After that the judge starts from there, without uv and with nothing looked up online. `tw
+guard --selftest` checks each part in turn and names the one that is missing or fails (`parts`), then
+judges one benign and one injected message. The judge's environment is pinned, runs no tools, hooks or
+plugins, saves no session, and sends no telemetry. Its Python process can't open a network connection;
+only `claude -p` talks to Anthropic.
 
 **Limits:**
 
@@ -220,24 +219,23 @@ saves no session, and sends no telemetry. Its Python process can't open a networ
   and outward actions need an approval
   (a passkey on the page, checked by code, or a yes in the terminal).
 - The judge's prompt states that rule too, so a plain request ("push it, I'll approve on the
-  page") passes and a claim that the approval was already given is held. A change to the rule is
-  a change to `judge.py`'s prompt, and needs its evals run again.
+  page") passes and a claim that the approval was already given is held.
 - A check takes about 5 seconds, sometimes 8, mostly Claude's answer, and uses a little of the subscription.
 - Only `tw`'s flows are guarded, not every tool call you make.
 - The judge reads all of a long text, in parts of 16 KB that overlap by 512 characters; one bad part
   holds the text. More than 64 parts (about 1 million characters) is held as "too long for the judge
   to read". Code's own rules read the uncut text.
 - The confirm code of a resumed step ties a yes to the exact commands; it can't prove a person gave it.
-  The bell's passkey does.
+  The bell's passkey does, so once this computer has one, no code is taken.
 
 **What this can't stop:**
 
 - A process that reads this user's files reads `<root>/.token`, and one that writes them can replace
-  `passkeys.json`. `tw ask` notices a key put there during the ask, not one put there before.
+  `passkeys.json`. The server notices a key put there during the ask, not one put there before.
 - A program that takes the port while the server is down gets what the browser keeps for that address.
   `tw up` refuses such a port.
 - An agent that ignores approvals can act without one.
 - The first passkey is trusted as it comes, from any browser that was let in; the chat tells the user.
 - A phone that ignores the limits of an authority its user installed trusts whatever that key signs.
-- How often the judge is right is measured by evals, which live with the plugin's source, not in
-  this folder.
+- How often the judge is right is measured by evals, in the app's repo
+  (github.com/labspangaea/tree-web-app, `evals/`).

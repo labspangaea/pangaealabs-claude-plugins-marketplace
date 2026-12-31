@@ -17,8 +17,8 @@ the user's decisions before any code.
    on the page. When the user asks something in page text ("does the copy hold every product
    field?"), the answer goes in as a pane: what the copy keeps beside what the popup shows.
 4. **Notes, approved by passkey.** The note on what is missing and the Decisions note go on #25, each
-   through `tw ask --action comment`: pin the note's pane (`--pin <n>.<note>`) and post the copy
-   `tw ask` returns.
+   in its own md pane. One `actions.json` with a `comment` action per note, its pane as `pin`; `tw ask
+   be-25 --do actions.json --title "…"`; then the printed `tw do` posts exactly the pinned texts.
 5. **A claim is checked before it is offered.** A fallback for "the product is gone" sounds right,
    but the code shows a product is only ever marked inactive. Look before you offer such an
    option, and say so when one is withdrawn. The decision here: a new endpoint for paid orders only,
@@ -27,12 +27,13 @@ the user's decisions before any code.
    response captured before and after.
 7. **The MRs.** `tw mr be-25 backend --draft --tree <n>.flow --what what.md …`, with only what a
    reviewer needs: without `--tree` and `--screen` a long session's draft takes every tree. Then
-   `tw ask be-25 --action mr … --pin <n>.mr-backend --pin <n>.mr-frontend` (a pin has no 16 KB
-   limit, the detail has), and after the approval `tw mr … --final --uploads uploads.json --ask
-   <id>`. `glab api … -F description=@<file>` takes the text from its file.
+   `tw ask be-25 --do actions.json --title "…"`, with a `push` and an `open` per repo, each `open` with
+   its draft as `pin` (a pin has no 16 KB limit, the detail has). After the approval, upload the images
+   and run the printed `tw do` with `--uploads uploads.json`.
 8. **Deployed, checked on dev.** Two repos rarely reach dev together, whatever order they merged in,
    so `tw deploy` waits for both merges. Then the check: a paid order's popup calls the new route
    and shows the price paid; an open cart keeps the old call.
 9. **What dev shows next.** A cause outside the fix, such as a setting that differs on dev, becomes a
-   follow-up issue, created on the user's yes to its text. The dev result goes on #25, and #25 is
-   closed, both under one more approval.
+   follow-up issue. Creating an issue has no typed action yet: pin its text and ask with `--action
+   other`, or get a yes in the terminal to that exact text. The dev result on #25 and closing it are a
+   `comment` and a `close` in one more `tw ask --do`.

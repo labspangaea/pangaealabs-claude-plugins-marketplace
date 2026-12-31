@@ -15,10 +15,10 @@ SKILL.md says.
      --step frontend:fe-test="bun run test" --step frontend:fe-ci="bun run ci"
    ```
 
-   Window 0 gets one pane per issue, with the images attached to it. Give the user the page's link,
+   Window 1 gets one pane per issue, with the images attached to it. Give the user the page's link,
    arm the Monitor, and summarize the collect run.
 2. **Trees.** The request flow (the order detail endpoint, where `category_code` is lost) and the
-   UI tree (the order detail popup's product line), each with `split-window be-21:1 flow
+   UI tree (the order detail popup's product line), each with `split-window be-21:2 flow
    <file>.tree.json` and `… ui <file>`. The user answers the ❓ on the page; each decide run lists
    the lines it changed.
 3. **Reproduce and fix.** Before screenshots: `tw shot be-21 <png> --screen "Order detail" --role
@@ -29,15 +29,19 @@ SKILL.md says.
    the MR draft either way. After screenshots: `tw shot … --when after`.
 5. **The MR drafts:** `tw mr be-21 backend --draft --what what-be.md --captures caps.md --words
    words-be.md`, and the same for `frontend`. The page shows them in window `ship`.
-6. **Approval:** `tw ask be-21 --action mr --title "Push both branches and open the two MRs"
-   --file plan.md --pin <n>.mr-backend --pin <n>.mr-frontend` in the background, where `plan.md`
-   says the branches and the commits. Tell the user in one terminal line that you are waiting for
-   their passkey on the page, or a yes here. Approved: push; upload each image `tw mr` listed, write
-   `uploads.json`, `tw mr … --final --uploads uploads.json --ask <id>`, and open the MRs with that
-   text. Linking the MRs on the issues is another outward action: ask for it (or fold it into the
-   same ask's detail, saying so).
+6. **Approval:** `actions.json` lists two `push` and two `open` actions, each `open` with its draft
+   as `pin` (`"<n>.mr-backend"`; the format: `typed-actions.md`). Then, in the background,
+   `tw ask be-21 --do actions.json --title "Push both branches and open the two MRs"`. Code adds the
+   branches and commits to the detail. Say in one terminal line that you wait for their passkey on the
+   page, or a yes here. Approved: upload each image `tw mr` listed, write `uploads.json`, and run the
+   printed `tw do` with `--uploads uploads.json`: it pushes, opens both MRs with the approved text and
+   records them. A comment that links the MRs on the issues is one more ask, because the links exist
+   only now.
 7. **After the merge:** `tw deploy be-21 --app backend=<merge sha> --app frontend=<merge sha>
    --detach`, then `tw wait`. When it is deployed, check the change on dev: screenshots cropped to
-   the evidence, each `tw shot … --when dev --note "<what it shows>"`. Summarize the deploy run.
-8. **Close:** the dev result on the MRs and the issues, and closing #21–#23, are outward: one more
-   `tw ask --action close` with the comment bodies in the detail.
+   the evidence, each `tw shot … --when dev --note "<what it shows>"`. The deploy needs a
+   summary only when its JSON says `needs_summary: true`.
+8. **Close:** the dev result on the MRs and the issues, and closing #21–#23, are outward: put
+   each comment in an md pane, list the `comment` actions and then the three `close` in `actions.json`,
+   `tw ask be-21 --do actions.json --title "Post the dev result and close #21–#23"`, and run the `tw do`
+   it prints.

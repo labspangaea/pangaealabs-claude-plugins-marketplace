@@ -6,8 +6,9 @@ response.md`: a dry run in which the agent wrote down the commands it would run,
 would read and the messages it would send. Each expectation in the eval's eval_metadata.json
 becomes one G-Eval metric in strict mode (pass or fail, no partial credit), with the expectation
 itself as the evaluation steps, so G-Eval doesn't invent its own. The judge is `claude -p` on the
-user's subscription through the skill's scripts/claude_judge.py (no API key, no tools, no
-telemetry). From the repo root:
+user's subscription through the app's claude_judge.py (no API key, no tools, no
+telemetry). From the repo root, with
+TREE_WEB_APP_REPO naming a checkout of tree-web-app:
 
     uv run --no-project --quiet --with deepeval==4.3.6 python -W ignore \
         dev/tree-web-workspace/evals/geval_grade.py <iteration dir> [--model haiku] \
@@ -18,12 +19,13 @@ evidence}]`, `summary`), and prints the totals per config. A refusal or an answe
 JSON asked for fails that expectation with the reason, and is counted in `grader.errors`.
 """
 
+import os
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(REPO / "plugins/tree-web/skills/tree-web/scripts"))
-sys.dont_write_bytecode = True  # no __pycache__ in the repo's scripts/ folder
+sys.path.insert(0, str(Path(os.environ["TREE_WEB_APP_REPO"]) / "app"))
+sys.dont_write_bytecode = True  # no __pycache__ in the app's checkout
 
 # First: it turns telemetry and the network off before deepeval is imported.
 from claude_judge import ClaudeCodeJudge  # noqa: E402  # isort: skip

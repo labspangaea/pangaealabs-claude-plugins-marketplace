@@ -4,15 +4,11 @@
  * DER, so a test signed with WebCrypto alone would pass a verifier that fails on Touch ID).
  * Tests only; tw never imports it.
  */
-import {
-  AUTH_FLAG,
-  DER_TAG,
-  P256_BYTES,
-  RP_ID,
-  b64url,
-  type Assertion,
-  type Registration,
-} from '../../../plugins/tree-web/skills/tree-web/scripts/passkey';
+const RP_ID = 'localhost';
+const AUTH_FLAG = { UP: 0x01, UV: 0x04 } as const;
+const DER_TAG = { SEQUENCE: 0x30, INTEGER: 0x02 } as const;
+const P256_BYTES = 32;
+const b64url = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64url');
 
 /** A DER INTEGER whose first byte has this bit set gets a 0 byte before it, or it reads negative. */
 const SIGN_BIT = 0x80;
@@ -21,7 +17,7 @@ const CREDENTIAL_ID_BYTES = 16;
 const PRESENT_VERIFIED = AUTH_FLAG.UP | AUTH_FLAG.UV;
 
 /** Raw r‖s (64 bytes) → ASN.1 DER, as an authenticator sends an ES256 signature. */
-export function rawToDer(raw: Uint8Array): Uint8Array {
+function rawToDer(raw: Uint8Array): Uint8Array {
   const int = (v: Uint8Array) => {
     let i = 0;
     while (i < v.length - 1 && v[i] === 0) i++;
@@ -50,14 +46,14 @@ export async function softKey(rpId = RP_ID) {
     new TextEncoder().encode(JSON.stringify({ type, challenge, origin, crossOrigin: false }));
   return {
     id,
-    register: (challenge: string, origin: string): Registration => ({
+    register: (challenge: string, origin: string) => ({
       id,
       clientDataJSON: b64url(client('webauthn.create', challenge, origin)),
       authenticatorData: b64url(authData()),
       spki: b64url(spki),
       alg: -7,
     }),
-    async sign(challenge: string, origin: string, flags = PRESENT_VERIFIED): Promise<Assertion> {
+    async sign(challenge: string, origin: string, flags = PRESENT_VERIFIED) {
       const data = client('webauthn.get', challenge, origin);
       const auth = authData(flags);
       const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data));

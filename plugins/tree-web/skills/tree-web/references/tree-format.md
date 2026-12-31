@@ -1,8 +1,7 @@
 # The `tree.json` format
 
-The types and the schema are in `scripts/tree.ts`; a full example is `example-issue-16.tree.json`,
-drawn as `example-issue-16.ascii.txt`. Code checks every field, file and line, and a ✗ names each
-problem.
+A full example is `example-issue-16.tree.json`, drawn as `example-issue-16.ascii.txt`. Code checks every
+field, file and line, and a ✗ names each problem.
 
 ```
 Tree  { kind: "ui"|"flow", title, issue: 16, repo: "frontend", nodes: [Node], questions: [Q] }

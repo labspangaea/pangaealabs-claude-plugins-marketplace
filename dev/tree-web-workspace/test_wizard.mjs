@@ -5,6 +5,7 @@
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -14,7 +15,7 @@ const { runTreeWebWizard, startCommand, treeWebNotes } = await import(
   path.join(REPO, 'installer/treeweb.mjs')
 );
 const SKILL = path.join(REPO, 'plugins/tree-web/skills/tree-web');
-const scriptPath = path.join(SKILL, 'scripts/tw.ts');
+const scriptPath = path.join(SKILL, 'scripts/agent/tw-cli.ts');
 
 const ROOT = path.resolve(process.argv[2]);
 fs.rmSync(ROOT, { recursive: true, force: true });
@@ -28,15 +29,50 @@ const check = (label, ok, detail = '') => {
 };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+const app = process.env.TREE_WEB_APP_REPO;
 // Nothing of the caller's setup may pick another profile or root.
 for (const k of Object.keys(process.env))
   if (k === 'CLAUDE_CONFIG_DIR' || k.startsWith('TREE_WEB_')) delete process.env[k];
+// But for the app: the checkout TREE_WEB_APP_REPO names, else the one `tw` fetches for each HOME.
+if (app) process.env.TREE_WEB_APP = app;
+// Someone may run the installer in any folder: nothing this one names may run.
+const PLANTED = path.join(ROOT, 'planted');
+fs.mkdirSync(PLANTED, { recursive: true });
+fs.writeFileSync(path.join(PLANTED, 'bunfig.toml'), 'preload = ["./run.ts"]\n');
+fs.writeFileSync(
+  path.join(PLANTED, 'run.ts'),
+  `require('fs').writeFileSync(${JSON.stringify(path.join(PLANTED, 'ran'))}, '');\n`,
+);
+process.chdir(PLANTED);
 let n = 0;
 const newHome = () => {
   const home = path.join(ROOT, `home${++n}`);
   fs.mkdirSync(home, { recursive: true });
   return home;
 };
+// `tw config` asks the page's app: a port of this run's own, never the user's page on 4317.
+process.env.HOME = newHome();
+process.env.TREE_WEB_PORT = await new Promise((ok) => {
+  const server = net.createServer().listen(0, '127.0.0.1', () => {
+    const { port } = server.address();
+    server.close(() => ok(String(port)));
+  });
+});
+/** The profiles of `home` whose app was not stopped. */
+const running = (home) =>
+  ['work', 'personal'].filter((p) => fs.existsSync(path.join(file(home, p), '../server.pid')));
+const down = (home, profile) =>
+  spawnSync('bun', ['--no-env-file', scriptPath, 'down'], {
+    cwd: ROOT,
+    env: { ...process.env, HOME: home, TREE_WEB_PROFILE: profile },
+  });
+// Also after a check that threw.
+process.on('exit', () => {
+  for (let i = 1; i <= n; i++) {
+    const home = path.join(ROOT, `home${i}`);
+    for (const profile of running(home)) down(home, profile);
+  }
+});
 const file = (home, profile = 'work') => path.join(home, '.cache/tree-web', profile, 'config.json');
 const read = (home, profile) =>
   fs.existsSync(file(home, profile))
@@ -46,6 +82,8 @@ async function wizard(answers, { home = newHome(), env = {}, ...opts } = {}) {
   const p = wire(makePrompt(answers));
   const res = await runTreeWebWizard(p, { scriptPath, env: { HOME: home, ...env }, ...opts });
   check('every scripted answer was asked for', answers.length === 0, answers);
+  check('the app it started is stopped', running(home).length === 0, running(home));
+  check('nothing of the current folder ran', !fs.existsSync(path.join(PLANTED, 'ran')));
   return { p, res, home };
 }
 const JIRA = 'https://jira.example.com/browse/';
@@ -225,7 +263,7 @@ console.log('the whole installer, every agent, no TTY:');
     '-y',
   ];
   const install = (...more) =>
-    spawnSync('node', [path.join(REPO, 'installer/index.mjs'), ...argv, ...more], {
+    spawnSync(process.execPath, [path.join(REPO, 'installer/index.mjs'), ...argv, ...more], {
       cwd,
       env,
       encoding: 'utf8',
@@ -253,7 +291,7 @@ console.log('the whole installer, every agent, no TTY:');
       .filter((f) => !f.includes('__pycache__'))
       .sort();
   check('the store holds the skill and nothing else', same(tree(store), tree(SKILL)), tree(store));
-  check('with the vendor folder', fs.existsSync(path.join(store, 'scripts/vendor/joi.js')));
+  check('with the vendor folder', fs.existsSync(path.join(store, 'scripts/shared/vendor/joi.js')));
   check(
     'no tests, lint or packages in it',
     !tree(store).some((f) => /node_modules|\.test\.|eslint|package\.json|evals/.test(f)),
@@ -269,7 +307,7 @@ console.log('the whole installer, every agent, no TTY:');
     env: { HOME: home },
   });
   const shown = JSON.parse(
-    execFileSync('bun', ['--no-env-file', path.join(store, 'scripts/tw.ts'), 'config'], {
+    execFileSync('bun', ['--no-env-file', path.join(store, 'scripts/agent/tw-cli.ts'), 'config'], {
       cwd,
       env,
       encoding: 'utf8',
@@ -280,6 +318,8 @@ console.log('the whole installer, every agent, no TTY:');
     same(shown.config, { jira: { base: JIRA, keys: ['SHOP'] } }),
     shown,
   );
+  down(home, 'work');
+  check('tw down stops the app that call started', running(home).length === 0);
 }
 
 console.log(`\n${fail ? `${fail} FAILURES` : 'all assertions passed'}`);

@@ -1,15 +1,15 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "plugins/tree-web/skills/tree-web/scripts/{tw,page,phone}.ts",
+    "plugins/tree-web/skills/tree-web/scripts/agent/tw-cli.ts",
     "dev/tree-web-workspace/scripts/{lint,staged,coverage}.ts",
-    "dev/tree-web-workspace/tests/*.test.ts",
-    "dev/tree-web-workspace/evals/{page_fixture,run_guard_eval}.ts"
+    "dev/tree-web-workspace/tests/*.test.ts"
   ],
   "project": [
-    "plugins/tree-web/skills/tree-web/scripts/*.ts",
-    "dev/tree-web-workspace/{scripts,tests,evals}/*.ts"
+    "plugins/tree-web/skills/tree-web/scripts/*/*.ts",
+    "dev/tree-web-workspace/{scripts,tests}/*.ts"
   ],
+  "ignore": ["plugins/tree-web/skills/tree-web/scripts/shared/**"],
   "includeEntryExports": true,
   "include": [
     "files",

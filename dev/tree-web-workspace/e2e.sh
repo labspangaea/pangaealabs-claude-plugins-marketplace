@@ -2,7 +2,8 @@
 # The installed skill end to end, from `tw up` to the page: a copy of plugins/tree-web/skills run
 # through its launcher from any folder, on a temporary HOME, with stand-ins for glab, gitleaks and the
 # judge. The page is read as a browser that was let in reads it: with the token its link gives, once.
-# Prints a line per check; exit 1 when one fails. Needs bun, git and curl. TREE_WEB_PORT (4417) must
+# Prints a line per check; exit 1 when one fails. Needs bun, git, curl and,
+# without TREE_WEB_APP_REPO, the network. TREE_WEB_PORT (4417) must
 # be free.
 set -u
 top=$(cd "$(dirname "$0")/../.." && pwd)
@@ -12,6 +13,8 @@ export TREE_WEB_GLAB="$tmp/bin/glab" TREE_WEB_JUDGE="$tmp/bin/judge" TREE_WEB_GI
 unset TREE_WEB_ROOT CLAUDE_CONFIG_DIR
 page="http://localhost:$TREE_WEB_PORT"
 skills="$HOME/.agents/skills"
+# The checkout TREE_WEB_APP_REPO names, else the app `tw up` fetches, as for a user.
+export TREE_WEB_APP="${TREE_WEB_APP_REPO:-}"
 up=
 failed=0
 # Only the server this run started: a `tw up` that failed may have met another one on the port.
@@ -85,18 +88,20 @@ check 'without access there is no API' '^401$' status /api/sessions
 check 'the templates are installed too' 'the user decides: go or no-go' tw template release
 check 'new-session' "$page/\?s=be-7" tw new-session be-7 --issue app#7 --repo "app=$tmp/repo@main" \
   --step "test=echo ' 1 pass'; echo ' 0 fail'"
-check 'new-window' '^be-7:1$' tw new-window be-7 plan
-check 'split-window draws a tree' '"ok": true' tw split-window be-7:1 flow "$tmp/flow.tree.json"
-check 'decide' '"ok": true' tw decide be-7:1.flow q1 a
-check 'tree --ascii has the decision' '20 a page' tw tree be-7:1.flow --ascii
+check 'new-window' '^be-7:2$' tw new-window be-7 plan
+check 'split-window draws a tree' '"ok": true' tw split-window be-7:2 flow "$tmp/flow.tree.json"
+check 'decide' '"ok": true' tw decide be-7:2.flow q1 a
+check 'tree --ascii has the decision' '20 a page' tw tree be-7:2.flow --ascii
 check 'run a step' '1 pass' tw run be-7 test
-check 'mr --draft writes the text' 'Request flow \(resolved\): GET /orders' tw mr be-7 app --draft --tree 1.flow
+check 'mr --draft writes the text' 'Request flow \(resolved\): GET /orders' tw mr be-7 app --draft --tree 2.flow
 check 'brief' 'be-7' tw brief be-7
 
 check 'the page names its profile' '<meta name="tw-profile" content="work"' read_page '/?s=be-7'
-check 'the page has its command' '<meta name="tw-cli" content="[^"]*/tree-web/tw' read_page /
+check 'the page has its command' '<meta name="tw-cli" content="[^"]*/app/tree-web"' read_page /
+app=$(read_page / | sed -nE 's/.*name="tw-cli" content="([^"]*)".*/\1/p')
+check 'that command runs' '^tree-web up' sh -c "$app --help"
 check 'page.js is built' 'user:waiting' read_page /page.js
 check 'the API lists the session' '"id": ?"be-7"' read_page /api/sessions
-check 'the API has the tree' '20 a page' read_page '/api/s/be-7/w/1-plan/1-flow.tree.json'
+check 'the API has the tree' '20 a page' read_page '/api/s/be-7/w/2-plan/1-flow.tree.json'
 check 'the API has the chat' '"kind": ?"run"' read_page /api/s/be-7/chat
 exit $failed

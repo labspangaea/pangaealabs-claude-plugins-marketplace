@@ -3,10 +3,11 @@
 // `warn` is a report (printed, never fails).
 import tseslint from 'typescript-eslint';
 import sonarjs from 'eslint-plugin-sonarjs';
+import border from './eslint-rules/border.mjs';
 import noLiteralForConstant from './eslint-rules/no-literal-for-constant.mjs';
 
 /** Local rules (eslint-rules/), as the `tree-web` plugin. */
-const treeWeb = { rules: { 'no-literal-for-constant': noLiteralForConstant } };
+const treeWeb = { rules: { border, 'no-literal-for-constant': noLiteralForConstant } };
 
 /** Project rules as AST selectors; each held with 0 findings when it was added. */
 const SELECTORS = [
@@ -35,11 +36,11 @@ const SELECTORS = [
 export default tseslint.config(
   { ignores: ['**/node_modules/**', '**/vendor/**', '**/*.js', '**/*.mjs'] },
   {
-    files: ['plugins/tree-web/skills/tree-web/scripts/*.ts', 'dev/tree-web-workspace/**/*.ts'],
+    files: ['plugins/tree-web/skills/tree-web/scripts/**/*.ts', 'dev/tree-web-workspace/**/*.ts'],
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: {
-        project: ['./tsconfig.json', './tsconfig.page.json'],
+        project: './tsconfig.json',
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -82,6 +83,8 @@ export default tseslint.config(
       'sonarjs/no-identical-functions': 'error',
       // A fixed set's value is compared through its constant (RUN_STATE.DONE), not 'done'.
       'tree-web/no-literal-for-constant': 'error',
+      // The app and the agent part take nothing of each other's, and shared/ nothing of either.
+      'tree-web/border': 'error',
       // The same string 3 times in one file is a named constant. Not counted: strings
       // under 10 characters or of word characters only, object keys (an h() prop 'aria-label': …),
       // types and imports.

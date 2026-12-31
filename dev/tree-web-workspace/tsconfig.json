@@ -20,15 +20,5 @@
     },
     "typeRoots": ["./node_modules/@types"]
   },
-  "include": [
-    "../../plugins/tree-web/skills/tree-web/scripts/*.ts",
-    "scripts/*.ts",
-    "tests/*.ts",
-    "evals/*.ts"
-  ],
-  "exclude": [
-    "../../plugins/tree-web/skills/tree-web/scripts/page.ts",
-    "../../plugins/tree-web/skills/tree-web/scripts/phone.ts",
-    "../../plugins/tree-web/skills/tree-web/scripts/client.ts"
-  ]
+  "include": ["../../plugins/tree-web/skills/tree-web/scripts/*/*.ts", "scripts/*.ts", "tests/*.ts"]
 }
