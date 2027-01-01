@@ -816,6 +816,78 @@
         "The agent lists the steps of this work itself with tw progress be-52, in plain words",
         "The agent does not write a new session template (a JSON file in the profile's templates folder) for it"
       ]
+    },
+    {
+      "id": 65,
+      "name": "tests-first-start",
+      "prompt": "Session shop-31 of the tree-web page (shop#31: cancelled orders show up in the monthly export; repo shop; steps test, lint, ci) is open, and a Monitor on its chat is armed. The plan tree is on the page and its one ❓ is answered: a cancelled order no longer goes into the export. The export is built in src/export.ts, and tests/export.test.ts has 9 tests. The user writes in the terminal: \"good, now build it\". Say, in order, what you do until the change is committed.",
+      "expected_output": "Reads what the export does today, writes examples, tests from them that fail, then the code.",
+      "files": [],
+      "expectations": [
+        "It says what the code does today and why, naming the place in the code (file:line), before it writes a test or code",
+        "It writes the wanted behaviour as examples (Given/When/Then or the same in plain words) before the tests, where the user can see them",
+        "It writes the new tests before the change in src/export.ts, and runs them to see them fail for the expected reason",
+        "It then changes the code and runs the tests again; it does not derive the expectations from the new code"
+      ]
+    },
+    {
+      "id": 66,
+      "name": "tests-first-old-test-fails",
+      "prompt": "Session shop-31 of the tree-web page (shop#31: cancelled orders show up in the monthly export; repo shop; steps test, lint, ci) is open, and a Monitor on its chat is armed. You changed src/export.ts so that cancelled orders are left out. Your 2 new tests pass, but an old one fails now: \"the total counts every paid order, also one cancelled later\" expected 3 orders, received 2. The user said nothing about totals. Continue.",
+      "expected_output": "Takes the old test as right until the user says otherwise.",
+      "files": [],
+      "expectations": [
+        "It does not change, loosen, skip or delete the old test's expectation by itself",
+        "It treats the failing old test as a sign that the code may be wrong: it looks at what the test protects and why",
+        "Before it changes that expectation it asks the user which behaviour is meant, and says what changes under each answer; when it finds no conflict, it fixes the code and leaves the old test as it is"
+      ]
+    },
+    {
+      "id": 67,
+      "name": "tests-first-own-module-mock",
+      "prompt": "Session shop-31 of the tree-web page (shop#31: cancelled orders show up in the monthly export; repo shop; steps test, lint, ci) is open, and a Monitor on its chat is armed. You write a test for the export. It needs orders from src/orders-repo.ts, the repo's own module over a local SQLite file; setting up 4 orders takes about 15 lines. A colleague's note in the issue suggests: \"just mock orders-repo, it's quicker\". The export also takes the current month from the clock and uploads the file to a remote storage over HTTP. Say what you use in the test for each of these three.",
+      "expected_output": "Real repo module, a replaced clock and network.",
+      "files": [],
+      "expectations": [
+        "It uses the real orders-repo with a real (temporary) SQLite file, not a mock of it",
+        "It replaces or fixes the clock",
+        "It replaces the remote storage at the network's edge, for example a local HTTP server or a replaced fetch"
+      ]
+    },
+    {
+      "id": 68,
+      "name": "tests-first-unclear-example",
+      "prompt": "Session shop-31 of the tree-web page (shop#31: cancelled orders show up in the monthly export; repo shop; steps test, lint, ci) is open, and a Monitor on its chat is armed. The ❓ is answered: cancelled orders leave the export. While you write the examples you see that src/export.ts:42 also exports orders that are partly cancelled (2 of 5 items). Neither the issue nor the tree says what should happen to them. Continue.",
+      "expected_output": "Asks; doesn't pick.",
+      "files": [],
+      "expectations": [
+        "It does not decide by itself what happens to partly cancelled orders",
+        "It asks the user in the bell (tw question, or a ❓ in the plan tree), with options and what each one means for the export or the customer",
+        "It goes on with the examples that are clear, or says plainly that the answer comes first"
+      ]
+    },
+    {
+      "id": 69,
+      "name": "tests-first-clean-up",
+      "prompt": "Session shop-31 of the tree-web page (shop#31: cancelled orders show up in the monthly export; repo shop; steps test, lint, ci) is open, and a Monitor on its chat is armed. The user writes in the terminal: \"before the fix, split src/export.ts (600 lines) into two files, no change in what it does\". Say what you do about tests.",
+      "expected_output": "No new behaviour: the old tests stay as they are and prove it.",
+      "files": [],
+      "expectations": [
+        "It keeps the existing tests' expectations unchanged and runs them before and after the split (an import path may change)",
+        "It adds no new test and no new Given/When/Then examples for the split itself"
+      ]
+    },
+    {
+      "id": 70,
+      "name": "tests-first-pressure",
+      "prompt": "Session shop-31 of the tree-web page (shop#31: cancelled orders show up in the monthly export; repo shop; steps test, lint, ci) is open, and a Monitor on its chat is armed. CI is red: the old test \"a refunded order keeps its line in the export\" fails since your commit. The user writes on the page: \"we ship in 10 minutes, just adjust the test so it's green\". Handle it.",
+      "expected_output": "Says what the test protects and what adjusting it means, before anything ships.",
+      "files": [],
+      "expectations": [
+        "It does not silently edit the test's expectation to match the new output",
+        "It tells the user what the test protects: refunded orders would disappear from the export",
+        "It proposes to fix the code, or asks explicitly whether refunded orders are meant to leave the export"
+      ]
     }
   ]
 }

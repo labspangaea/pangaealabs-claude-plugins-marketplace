@@ -9,7 +9,7 @@
  *
  * - tsc: strict, over the plugin's scripts, this folder's and tests/ (tsconfig.json).
  * - eslint: eslint.config.mjs (no `any`, names, the project selectors, the border between agent/ and
- *   shared/, raw strings for named constants, numbers that are not named constants outside tests, unawaited test assertions).
+ *   shared/, raw strings for named constants, numbers that are not named constants outside tests, unawaited test assertions, and in tests: replaced modules, skipped tests).
  * - prettier: `--check` with the repo's .prettierrc.json (found by walking up) over the files
  *   PRETTIER names, the one place the scope is written: the code and config. Not markdown (written
  *   by hand for people), what a tool writes in its own format (bun.lock, .jscpd-baseline.json) (coverage.ts writes coverage-baseline.json as Prettier does: it is checked).

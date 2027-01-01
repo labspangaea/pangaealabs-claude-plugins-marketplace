@@ -6,6 +6,14 @@ maintainer command at release time — see `.claude/commands/release-pangaealabs
 
 <!-- RELEASES:TOP — the release command inserts each new entry directly below this line, newest first -->
 
+## tree-web 0.2.1 — 2027-01-01
+Tests first.
+- **The skill** now has the agent say what the code does today, write the wanted behaviour as examples you can see,
+  then the tests, then the code. An older test that fails isn't bent to fit: you are asked first. Only the edge of a
+  test (network, clock, random numbers) is replaced, never the repo's own modules.
+- **The template for fixes** has a window `examples` after the plan. Open sessions keep their list.
+- **After the update:** run `tw up` once per profile; the first start downloads the new app version once.
+
 ## tree-web 0.2.0 — 2027-01-01
 The page and its server are now an app of their own: https://github.com/labspangaea/tree-web-app.
 - **After the update:** run `tw down`, then `tw up`, once per profile. Sessions, passkeys and paired phones stay.
