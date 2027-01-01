@@ -478,6 +478,7 @@ describe('a watch, with an app that says what the test wants', () => {
   /** Runs a watch on `a`; each of `answers` in turn is thrown, or said. */
   const watch = async (answers: unknown[], writes = Infinity) => {
     const [asked, printed, told]: [object[], unknown[], unknown[]] = [[], [], []];
+    // eslint-disable-next-line tree-web/few-mocks -- the watch writes to the terminal with it, and a reader that is gone (EPIPE) is a case
     const out = spyOn(fs, 'writeSync').mockImplementation(((_fd: number, text: Buffer) => {
       if (printed.length >= writes) throw new Error('EPIPE');
       printed.push(field(JSON.parse(text.toString()), 'id'));

@@ -1416,7 +1416,7 @@
   },
   "template": {
     "code": 0,
-    "out": "architecture  design a system for a client: sources → gaps → domains → options → stack → cost → screens → documents → ship\ndocument      write a document or draw diagrams: brief → outline → research → drafts → render → ship\nissue         fix or build something: issue → plan → screens → runs → ship → deployment\nown           ours: scope → findings → drafts → ship → recheck (ROOT/templates/own.json)\nrca           find out why something broke: issue → timeline → evidence → cause → fix → report\nrelease       go live, with the same checks before and after: checklist → changes → before → go-live → after\nreview        check someone else's change, release or document: scope → findings → drafts → ship → recheck\nskill         change a skill and measure it: issue → plan → change → evals → ship\n",
+    "out": "architecture  design a system for a client: sources → gaps → domains → options → stack → cost → screens → documents → ship\ndocument      write a document or draw diagrams: brief → outline → research → drafts → render → ship\nissue         fix or build something: issue → plan → examples → screens → runs → ship → deployment\nown           ours: scope → findings → drafts → ship → recheck (ROOT/templates/own.json)\nrca           find out why something broke: issue → timeline → evidence → cause → fix → report\nrelease       go live, with the same checks before and after: checklist → changes → before → go-live → after\nreview        check someone else's change, release or document: scope → findings → drafts → ship → recheck\nskill         change a skill and measure it: issue → plan → change → evals → ship\n",
     "err": ""
   },
   "template review": {
@@ -1441,7 +1441,7 @@
   },
   "template ": {
     "code": 0,
-    "out": "architecture  design a system for a client: sources → gaps → domains → options → stack → cost → screens → documents → ship\ndocument      write a document or draw diagrams: brief → outline → research → drafts → render → ship\nissue         fix or build something: issue → plan → screens → runs → ship → deployment\nown           ours: scope → findings → drafts → ship → recheck (ROOT/templates/own.json)\nrca           find out why something broke: issue → timeline → evidence → cause → fix → report\nrelease       go live, with the same checks before and after: checklist → changes → before → go-live → after\nreview        check someone else's change, release or document: scope → findings → drafts → ship → recheck\nskill         change a skill and measure it: issue → plan → change → evals → ship\n",
+    "out": "architecture  design a system for a client: sources → gaps → domains → options → stack → cost → screens → documents → ship\ndocument      write a document or draw diagrams: brief → outline → research → drafts → render → ship\nissue         fix or build something: issue → plan → examples → screens → runs → ship → deployment\nown           ours: scope → findings → drafts → ship → recheck (ROOT/templates/own.json)\nrca           find out why something broke: issue → timeline → evidence → cause → fix → report\nrelease       go live, with the same checks before and after: checklist → changes → before → go-live → after\nreview        check someone else's change, release or document: scope → findings → drafts → ship → recheck\nskill         change a skill and measure it: issue → plan → change → evals → ship\n",
     "err": ""
   },
   "template a&name=b": {

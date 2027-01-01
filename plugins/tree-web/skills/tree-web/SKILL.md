@@ -172,6 +172,24 @@ it, and a ✗ names what to fix. Never draw a tree by hand: `tw tree <s>:<n>.<pa
   option, and the patches that apply it. Set `priority: "high"` when the next step waits on it.
 - An answer given in the terminal: `tw decide <s>:<n>.<pane> <q> <option>`.
 
+## Tests first
+
+Code written first drags its tests along: they then prove what it does, not what it should do.
+
+1. **Understand.** Say what the code does today, for which role, and why, at `file:line`.
+2. **Examples.** Write the wanted behaviour as 3 to 7 sentences "Given …, when …, then …" in a window
+   `examples` after the plan. One the issue and the code leave open is a `tw question`, never your guess.
+3. **Tests** from those examples, not from the code. Run them and see each fail for the reason you expect.
+4. **Code**, as little as makes them pass.
+
+- **An older test fails:** the code is wrong until shown otherwise. Say what the test protects. Change its
+  expectation only when that behaviour is meant to change, and ask first, also when the user is in a hurry
+  or asks for a green test: they may not know what it protects.
+- **Replace only the edge** in a test: network, clock, random numbers. Use the repo's own modules, files,
+  git and database for real, since a replaced one proves nothing.
+- **A clean-up changes no behaviour,** so it needs no new test: the old ones stay as they are, green before
+  and after.
+
 ## Runs and summaries
 
 For more than a minute or two add `--detach`, then `tw wait <s> <id>` in the background (a Bash call stops
