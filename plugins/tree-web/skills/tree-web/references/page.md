@@ -39,6 +39,11 @@ without a reload.
 saving (`y`) and Cancel (`n`), and names each repo with commits not pushed or files not committed. A save that
 fails keeps the session open.
 
+With a passkey and a store on the web it offers **Save, comment and close** (`c`) too, else it says why not.
+It shows the comment, its issues and who can open the link, and Touch ID signs just that. After the close
+each issue gets one comment that links the save; a later close changes it. An issue that got none is named
+in the prompt, with the reason.
+
 **The bell** counts what waits on the user in this session. It opens "Waiting on you", one item at a time:
 approvals first, then each ❓ by priority. A ❓ shows its context, its options (★ recommended) with what each
 would redraw, and **Other** for an answer in words. Later leaves it waiting. An answer in words waits on you,
@@ -72,8 +77,8 @@ approvals" is there and under ^B ?, Approvals.
 
 **Folds over the message box**
 
-- **"Nobody is watching: messages wait":** no `tw watch` follows the session for a minute. It has the line to
-  paste into Claude Code.
+- **"Nobody is watching: messages wait":** nothing has followed the session for a minute, neither Claude
+  Code's hooks nor a `tw watch`. It has the line to paste into Claude Code.
 - **"Messages and replies are blocked until …":** the guard can't run (`guard.md`, "When the guard can't
   run"). Messages sent meanwhile wait, and arrive in order.
 
@@ -84,7 +89,7 @@ one pane shows at a time, picked from a strip.
 
 A paired phone opens `https://<host>.local:4318/` (personal's 4328) and gets its own view
 (`phone.html`, which loads `/phone.js`), never the page: the bell of every open session of that
-profile and nothing else. The header says "Waiting on you" with the count and the connection
+profile, the status line of each, and nothing else. The header says "Waiting on you" with the count and the connection
 (Connecting, Live, Reconnecting…, Offline, Not paired); the foot names the computer and how many
 sessions are open. It stays live through `/events` while it is open, and reads what waits again
 when it comes back to the front. It gets no push notifications.
@@ -108,9 +113,13 @@ when it comes back to the front. It gets no push notifications.
   · its label. Claude goes on with it.") for a moment, then goes; an expired approval says so and
   has no buttons.
 
+- **The status line** of each open session, under what waits, in the words of the page's line: its state,
+  the session, since when, and the sentence. Never the lists of what runs and what ended, nor Claude's
+  answers. While the phone is offline, or just back from sleep, only the session's name shows.
+
 Its states:
 
-- **Loading:** a skeleton. **Nothing waiting:** "Nothing waits on you".
+- **Loading:** a skeleton. **Nothing waiting:** "Nothing to answer here" (the terminal may still wait: the line says so).
 - **Needs a passkey:** while the phone has none, the card "Approve from this phone" offers "Set
   up Face ID / fingerprint for approvals" (it goes through an open session's route, so it shows
   only while one is open). Approval cards meanwhile offer Decline only, and say to answer this one

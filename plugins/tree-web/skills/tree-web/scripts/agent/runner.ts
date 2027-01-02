@@ -178,7 +178,7 @@ export function reporter(ask: Ask, path: `/${string}`, seq = 0): Reporter {
 // ---- the step's process ---------------------------------------------------------------------
 
 /** The signals passed on to the step (a Ctrl-C, the agent's Bash timeout, `kill`). */
-const FORWARDED = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
+export const FORWARDED = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
 /** A step a signal killed exits as a shell says: this plus the signal's number. */
 const SIGNAL_EXIT_BASE = 128;
 /** How long what a step left running may hold its output after the shell ended, and has to stop. */

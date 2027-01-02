@@ -70,6 +70,15 @@ export interface Host {
   guarded: (branch: string) => Promise<'default' | 'protected' | null>;
   open: (r: { branch: string; into: string; title: string; body: string }) => Promise<void>;
   comment: (on: Thread, body: string) => Promise<void>;
+  /**
+   * The id of the newest comment on an issue that the login in use wrote and that starts with `mark`;
+   * null when there is none. Not in `comments`, whose shape is the contract's (contract.ts).
+   */
+  ownComment: (issue: number, mark: string) => Promise<number | null>;
+  /** Changes a comment of an issue, by its id. */
+  recomment: (issue: number, id: number, body: string) => Promise<void>;
+  /** Whether anyone can read the project, without a login. */
+  isPublic: () => Promise<boolean>;
   close: (issue: number) => Promise<void>;
   edit: (issue: number, body: string) => Promise<void>;
 }
@@ -297,7 +306,22 @@ function client(repo: OnHost, tool: Tool, base: string) {
     const kept = there === null ? await also() : mustShape(path, there, BRANCH).protected;
     return kept ? 'protected' : null;
   };
-  return { host, pathname, api, all, write, guarded };
+  /** The login in use, as `schema` finds it in the host's answer. */
+  const me = async <T>(schema: Joi.ObjectSchema<T>): Promise<T> => {
+    const out = await call(tool, host, 'user');
+    return mustShape('user', JSON.parse(Buffer.from(out).toString()), schema);
+  };
+  return { host, pathname, api, all, write, guarded, me };
+}
+
+/** `Host.ownComment`'s choice among an issue's comments, each with its author. */
+function newestOwn(
+  comments: { id: number; created_at: string; body?: string | null; by: string | undefined }[],
+  login: string,
+  mark: string,
+): number | null {
+  const own = comments.filter((c) => c.by === login && (c.body ?? '').startsWith(mark));
+  return own.sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)?.id ?? null;
 }
 
 /** The attached images `pattern` finds in `text`, as `make` reads each match; null: not one. */
@@ -343,6 +367,16 @@ const LAB_NOTES = Joi.array().items(
     id: Joi.number(),
     body: TEXT.required(),
     system: Joi.boolean().required(),
+    created_at: TEXT.required(),
+    author: WHO('username'),
+  }),
+);
+const LAB_LOGIN = Joi.object<{ username: string }>({ username: TEXT.required() });
+const LAB_PROJECT = Joi.object<{ visibility: string }>({ visibility: TEXT.required() });
+const LAB_OWN = Joi.array().items(
+  Joi.object<LabNote & { id: number }>({
+    id: Joi.number().required(),
+    body: TEXT.required(),
     created_at: TEXT.required(),
     author: WHO('username'),
   }),
@@ -393,7 +427,7 @@ const labRequest = (r: LabRequest): MergeRequest => {
 
 function gitlab(repo: OnHost, tool: Tool): Host {
   const id = encodeURIComponent(new URL(repo.web).pathname.slice(1));
-  const { host, pathname, api, all, write, guarded } = client(repo, tool, `projects/${id}`);
+  const { host, pathname, api, all, write, guarded, me } = client(repo, tool, `projects/${id}`);
   const issueAt = (n: number) => `/issues/${String(n)}`;
   const at = (on: Thread) =>
     on.kind === 'issue' ? issueAt(on.n) : `/merge_requests/${String(on.n)}`;
@@ -472,6 +506,18 @@ function gitlab(repo: OnHost, tool: Tool): Host {
         description: r.body,
       }),
     comment: (on, body) => write('POST', `${at(on)}/notes`, { body }),
+    ownComment: async (n, mark) => {
+      const path = `${issueAt(n)}/notes`;
+      const [{ username }, notes] = await Promise.all([me(LAB_LOGIN), all(path)]);
+      const read = mustShape(path, notes, LAB_OWN);
+      return newestOwn(
+        read.map((x) => ({ ...x, by: x.author?.username })),
+        username,
+        mark,
+      );
+    },
+    recomment: (n, note, body) => write('PUT', `${issueAt(n)}/notes/${String(note)}`, { body }),
+    isPublic: async () => mustShape(pathname, await api(''), LAB_PROJECT).visibility === 'public',
     close: (n) => write('PUT', issueAt(n), { state_event: 'close' }),
     edit: (n, description) => write('PUT', issueAt(n), { description }),
   };
@@ -503,6 +549,16 @@ const HUB_ISSUE = Joi.object<HubIssue>({
 type HubComment = Pick<HubIssue, 'body' | 'body_html' | 'html_url' | 'created_at' | 'user'>;
 const HUB_COMMENTS = Joi.array().items(
   Joi.object<HubComment>({ ...HUB_TEXT, created_at: TEXT.required(), user: WHO('login') }),
+);
+const HUB_LOGIN = Joi.object<{ login: string }>({ login: TEXT.required() });
+const HUB_REPO = Joi.object<{ private: boolean }>({ private: Joi.boolean().required() });
+const HUB_OWN = Joi.array().items(
+  Joi.object<Pick<HubComment, 'body' | 'created_at' | 'user'> & { id: number }>({
+    id: Joi.number().required(),
+    body: TEXT.allow(null),
+    created_at: TEXT.required(),
+    user: WHO('login'),
+  }),
 );
 interface HubRequest {
   number: number;
@@ -566,7 +622,7 @@ async function download(url: string): Promise<Uint8Array> {
 
 function github(repo: OnHost, tool: Tool): Host {
   const path = new URL(repo.web).pathname.slice(1);
-  const { host, api, all, write, guarded } = client(repo, tool, `repos/${path}`);
+  const { host, api, all, write, guarded, me } = client(repo, tool, `repos/${path}`);
   const issueAt = (n: number) => `/issues/${String(n)}`;
   // An attachment opens only with a browser's login. The page GitHub makes of a text has a signed
   // address for each, good for minutes and with the attachment's id in it. Kept here only.
@@ -647,6 +703,18 @@ function github(repo: OnHost, tool: Tool): Host {
     open: (r) =>
       write('POST', '/pulls', { title: r.title, head: r.branch, base: r.into, body: r.body }),
     comment: (on, body) => write('POST', `${issueAt(on.n)}/comments`, { body }),
+    ownComment: async (n, mark) => {
+      const at = `${issueAt(n)}/comments`;
+      const [{ login }, comments] = await Promise.all([me(HUB_LOGIN), all(at)]);
+      const read = mustShape(at, comments, HUB_OWN);
+      return newestOwn(
+        read.map((x) => ({ ...x, by: x.user?.login })),
+        login,
+        mark,
+      );
+    },
+    recomment: (_, id, body) => write('PATCH', `/issues/comments/${String(id)}`, { body }),
+    isPublic: async () => !mustShape(path, await api(''), HUB_REPO).private,
     close: (n) => write('PATCH', issueAt(n), { state: 'closed' }),
     edit: (n, body) => write('PATCH', issueAt(n), { body }),
   };

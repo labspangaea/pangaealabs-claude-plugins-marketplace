@@ -23,8 +23,8 @@ import { rootsBase } from '../shared/verbs';
 /** `tree` is `git rev-parse <commit>^{tree}`: another one than the commit's is never started. */
 const PIN = {
   url: 'https://github.com/labspangaea/tree-web-app.git',
-  commit: 'bdd8f854d160654b126737e82a70bbd454266096',
-  tree: 'db3b27799917d5b03c77ed1fbbfe737c0006ab06',
+  commit: '88cf6b88a4b3498b4d0ce78479fb41de98263627',
+  tree: '887b22793a4e121c3dba97048b6c95e78f02e3d8',
 };
 /** How long each git of a fetch may take. */
 const GIT_MS = 120_000;

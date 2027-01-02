@@ -37,6 +37,8 @@ export interface Action {
   pin?: string;
   /** edit: the SHA-256 of the issue's text when asked (pinned). */
   was?: string;
+  /** push, open: why the commit may go without full proof from `tw red`; the user reads it. */
+  reason?: string;
 }
 const NUMBER = Joi.number().integer().min(1);
 const PINNED = { web: TEXT, commit: Joi.string().hex(), was: Joi.string().hex() };
@@ -49,6 +51,7 @@ const ACTION_SCHEMA = Joi.object<Action>({
   issue: NUMBER,
   request: NUMBER,
   pin: Joi.string(),
+  reason: Joi.string().pattern(/^(?=.*\S)[^\n\r]{1,500}$/),
   ...PINNED,
 });
 export const ACTIONS_SCHEMA = Joi.array<Action[]>().items(ACTION_SCHEMA).min(1);
@@ -62,8 +65,8 @@ const TAKES: Readonly<Record<Action['do'], readonly (keyof Action)[]>> = {
   edit: ['issue', 'pin'],
 };
 const MAY: Partial<Record<Action['do'], readonly (keyof Action)[]>> = {
-  push: ['commit'],
-  open: ['commit'],
+  push: ['commit', 'reason'],
+  open: ['commit', 'reason'],
   comment: ['issue', 'request'],
 };
 
@@ -221,11 +224,15 @@ export function sayActions(actions: readonly Action[], repos: readonly ActionRep
     const branch = `\`${a.branch ?? ''}\``;
     // Whole: it comes from the agent part, and `tw do` pushes just this one.
     const commit = `\`${a.commit ?? ''}\``;
+    const why =
+      a.reason === undefined
+        ? ''
+        : `. Claude's reason to let it go without full proof: ${a.reason}`;
     switch (a.do) {
       case 'push':
-        return `Push commit ${commit} to branch ${branch} of ${repo.web}`;
+        return `Push commit ${commit} to branch ${branch} of ${repo.web}${why}`;
       case 'open':
-        return `Open a ${short} in ${repo.web} from ${branch} (at ${commit}) into \`${a.into ?? ''}\`, titled "${a.title ?? ''}", with the text of ${a.pin ?? ''}`;
+        return `Open a ${short} in ${repo.web} from ${branch} (at ${commit}) into \`${a.into ?? ''}\`, titled "${a.title ?? ''}", with the text of ${a.pin ?? ''}${why}`;
       case 'comment':
         return `Post the text of ${a.pin ?? ''} as a comment on ${at}`;
       case 'close':

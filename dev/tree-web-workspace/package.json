@@ -9,11 +9,13 @@
     "@typescript-eslint/utils": "8.69.0",
     "eslint": "10.9.1",
     "eslint-plugin-sonarjs": "4.2.3",
+    "jest": "30.5.2",
     "joi": "18.2.5",
     "jscpd": "5.4.3",
     "knip": "6.51.1",
     "prettier": "3.9.6",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.69.0"
+    "typescript-eslint": "8.69.0",
+    "vitest": "5.1.2"
   }
 }

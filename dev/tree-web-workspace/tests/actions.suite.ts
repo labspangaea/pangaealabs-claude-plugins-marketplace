@@ -402,7 +402,10 @@ const read = () => {
       const all = [OPEN, NOTE, CLOSE];
       const actions = await planActions(all, session().repos);
       const { ask: id } = (await agent('asks', typed(actions))) as { ask: string };
-      expect(record(id).detail).toBe(`Why.\n\n${sayActions(actions, session().repos)}`);
+      expect(record(id).detail).toMatch(
+        /^Why\.\n\n\*\*What `tw red` says of app at \w+:\*\* nothing was proven: /,
+      );
+      expect(record(id).detail).toEndWith(`\n\n${sayActions(actions, session().repos)}`);
       expect((await approveOnPage({ root, origin: ORIGIN, key }, 'do', id)).status).toBe(200);
       const go = (said: string[]) =>
         sendDo((path, body) => askApp({ root, port: Number(PORT) }, path, body), {

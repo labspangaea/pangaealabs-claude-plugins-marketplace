@@ -145,7 +145,7 @@ export const answerSignature = (
  * miss (a route, an optional field), the major with what it would get wrong (a field taken away, a
  * new check).
  */
-export const CONTRACT = '1.0';
+export const CONTRACT = '1.2';
 
 /** `/health?n=` as the agent part reads it; an app from before the contract has no `contract`. */
 export interface AppHealth {

@@ -1,7 +1,7 @@
 # Runs, ladders and deployments
 
-Contents: [the verbs](#the-verbs) · [result levels](#result-levels) · [what `tw deploy` waits
-for](#what-tw-deploy-waits-for)
+Contents: [the verbs](#the-verbs) · [what `tw red` checks](#what-tw-red-checks) · [result
+levels](#result-levels) · [what `tw deploy` waits for](#what-tw-deploy-waits-for)
 
 ## The verbs
 
@@ -24,6 +24,36 @@ for](#what-tw-deploy-waits-for)
 - **Refused before they start** (exit 1, no run): `run`, `ladder` and `deploy` when the folder of a repo they
   need is gone (`folder-gone.md`); and with exit 2 when `scripts/agent/tw-cli.ts` runs with plain `bun`,
   which would load the current folder's `.env` into the step. The launcher `tw` doesn't.
+
+## What `tw red` checks
+
+`tw red <s> <repo>` shows that the new tests prove the change. It compares the checkout's commit with where it
+left the branch its request goes into (`--into <branch>` for another one; use the same one in `open`), and runs
+the tests of Bun, Vitest, Jest and Go in two temporary copies. It can take minutes and then wait for the user, so
+run it in the background. Commit first: other work in the checkout stays as it is and is not checked. Ignored
+files, such as `.env` or generated code, are not in the copies; `node_modules` is.
+
+Each new or changed test, in `output.tests`:
+
+| state | means | then |
+| --- | --- | --- |
+| `proven` | fails in an expectation on the old code, passes now | good |
+| `weaker` | fails there for another reason, such as a function that wasn't there yet | good; the user sees it |
+| `passes-before` | passes on the old code too, so it proves nothing | fix the test. Only when it tests what was there already: `--keeps "<why>"`, which makes it `kept`. One reason counts for every such test of the run, so fix the others first |
+| `fails`, `not-run` | on the new code | fix it; `said` and the log pane say why |
+| `no-runner` | its file has none of the four runners | it needs a `reason` at the push |
+
+- **`failing`**: older tests that fail now. The code is wrong until shown otherwise.
+- **`older`**: what older tests lost: a changed or deleted test, an added `.skip` or `.only`, a changed helper.
+  When only these are left, the command asks the user in the bell, old and new side by side, and waits
+  (`--minutes`). Their answer is `asked`; exit 0 on a yes, which holds for just this change, in later commits
+  too. A yes to a `tw question` doesn't count. A test that now expects less passes on the old code as well:
+  it needs `--keeps` before the user is asked.
+- **After a no:** put the test back and commit. Run it again with no change only when they say so: it asks again.
+- **No new test**: exit 0 when the older ones pass, but the push needs a `reason`.
+- **Nothing was proven**: only texts changed, or no test has one of the four runners. Exit 0.
+- **^C or a kill** removes the copies and ends the run (exit 1). One test file has 5 minutes.
+- The result counts for that content and base: after another commit or an update from main, run it again.
 
 ## Result levels
 

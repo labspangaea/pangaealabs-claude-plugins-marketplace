@@ -27,11 +27,14 @@ to be at it, or `contract.test.ts` fails where its `shared/` differs from the pl
 | `fetch` | the app `tw` fetches, checks before each start and replaces when the plugin names another |
 | `start`, `program` | the app a verb starts when it is off; the commands `tw` hands to the app's own program, and an app of an older version |
 | `launcher` | nothing a `bunfig.toml` or `tsconfig.json` of the current folder names runs |
+| `red` | what `tw red` runs on the old and the new code: small real repos with the real Bun, Vitest, Jest and Go (without Go its tests are skipped), and nothing left behind or changed |
+| `redcmd` | `tw red` from the command to the push: the verdict, the user's yes or no in the bell, `tw ask --do` and `tw do` to a bare repo, ^C; the real app, git and Bun |
 | `agent`, `act` | the agent part's requests: what is signed, strangers on the port, slow work |
 | `testrun` | the script that runs the tests: how many at once, two runs, a file that crashes |
 | `contract` | `agent/` loads all of itself and of `shared/` and nothing else; `shared/` is the pinned app's, byte for byte |
 | `runner`, `deploy`, `steps` | a step, a ladder and a deploy over the two parts: an app killed meanwhile, lost and stopped runs |
 | `follow` | `tw watch` and `tw hook` the same way (`follow.fixtures.json`) |
+| `live` | what Claude Code's hooks run (`scripts/live.sh`): what is reported of the real one's events (`live.fixtures.json`), which session a conversation is on, the watch that wakes it, and that nothing is started, printed or held up otherwise |
 | `asking` | `tw ask`, `tw step confirm --bell`, `tw lessons file`: files edited while they wait, another passkey, a restart, a slow guard |
 | `jobs` | `tw save`, `tw forget`, `tw resume`: stopped in the middle, one job asked for twice |
 | `collect`, `shipping`, `mr` | `tw new-session`; `tw shot` and `tw mr`; the final text is the approved one |
@@ -41,7 +44,7 @@ to be at it, or `contract.test.ts` fails where its `shared/` differs from the pl
 
 `stubbed.ts` gives a root with a stub judge, gitleaks and glab, and `serve()`, the app on it for a browser that has access
 (`here`: in the test's process, for one that sets the clock). `runs.suite.ts` has `newSession`, `runStep`, `deploy`,
-`shot`, `mrDraft` and `ask`, with `approveOnPage` for the user's yes. `testkit.ts` puts the stand-ins of `tests/bin` in
+`shot`, `mrDraft` and `ask`, with `approveOnPage` for the user's yes. `chats.suite.ts` has sessions with a chat of their own. `testkit.ts` puts the stand-ins of `tests/bin` in
 the place of gh and glab, so no test starts the real ones, and gives a verb that asks the app one on the test's root
 (`withApp`); `appOf` is one the test kills and starts again.
 

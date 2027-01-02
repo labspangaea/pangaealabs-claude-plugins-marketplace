@@ -3,6 +3,7 @@
  * in one call, and the flow tree they render and decide.
  */
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -12,7 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { APP, APP_DIR } from './app.suite';
 import { viaFile } from '../../../plugins/tree-web/skills/tree-web/scripts/shared/git';
 
@@ -20,6 +21,10 @@ import { viaFile } from '../../../plugins/tree-web/skills/tree-web/scripts/share
 // real host.
 process.env.GIT_CONFIG_GLOBAL = '/dev/null';
 process.env.GIT_CONFIG_NOSYSTEM = '1';
+// Nor the conversation of who runs them: each `tw` would go on a session with it (live.test.ts has that).
+delete process.env.CLAUDE_CODE_SESSION_ID;
+delete process.env.CLAUDE_PID;
+delete process.env.CLAUDE_CODE_SESSION_ATTENDED;
 /** Nothing listens there, and nothing may: `tw` can start no app on it, nor reach the user's. */
 export const NO_PORT = '2';
 process.env.TREE_WEB_PORT = NO_PORT;
@@ -96,6 +101,20 @@ export function runApp(root: string, env: Env, waitMs: number, asked: string): E
   return { ...env, TREE_WEB_PORT: port };
 }
 
+/** Stops the app that a `tw` started by itself under `dir`: no test has its process. */
+function stopLeft(dir: string): void {
+  if (!existsSync(dir)) return;
+  const left = readdirSync(dir, { recursive: true, encoding: 'utf8' });
+  for (const file of left.filter((name) => basename(name) === 'server.pid')) {
+    const pid = Number(readFileSync(join(dir, file), 'utf8'));
+    if (!(pid > 0)) continue;
+    const { stdout } = Bun.spawnSync(['ps', '-ww', '-o', 'command=', '-p', String(pid)]);
+    // The pid may be another program's by now.
+    if (/ --no-env-file \/.*\/tw\.ts serve$/.test(stdout.toString().trim()))
+      process.kill(pid, 'SIGKILL');
+  }
+}
+
 /** `temp(prefix)` makes a folder under the OS's temp folder; `clean()` (in `afterAll`) removes them. */
 export function tempDirs(): { temp: (prefix: string) => string; clean: () => void } {
   const made: string[] = [];
@@ -107,6 +126,7 @@ export function tempDirs(): { temp: (prefix: string) => string; clean: () => voi
     },
     clean: () => {
       for (const [root, app] of apps) if (made.some((dir) => root.startsWith(dir))) app.stop();
+      made.forEach(stopLeft);
       for (const dir of made) rmSync(dir, { recursive: true, force: true });
     },
   };
@@ -175,6 +195,16 @@ export function write(dir: string, files: Record<string, string | Uint8Array>): 
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     writeFileSync(join(dir, path), content);
   }
+}
+
+/** A commit of `files` in the repo at `dir` (null: deleted), by its id. */
+export function commitOf(dir: string, files: Record<string, string | null>): string {
+  for (const [path, text] of Object.entries(files))
+    if (text === null) git(dir, 'rm', '-q', path);
+    else write(dir, { [path]: text });
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-qm', 'x', '--allow-empty');
+  return git(dir, 'rev-parse', 'HEAD');
 }
 
 /** A flow tree on src/a.ts with one question: a blocks Crew (recommended), b allows it. */
@@ -280,16 +310,19 @@ export function storePasskey(
   });
 }
 
+/** The most that one round of `until` counts for: the computer slept through the rest. */
+const ROUND_MS = 1000;
 export const until = async (what: () => unknown, ms = APP_WAIT_MS) => {
-  const end = Date.now() + ms;
-  while (!(await what())) {
-    if (Date.now() > end) throw new Error(`waited in vain: ${String(what)}`);
+  let left = ms;
+  for (let from = Date.now(); !(await what()); from = Date.now()) {
+    if (left <= 0) throw new Error(`waited in vain: ${String(what)}`);
     await Bun.sleep(APP_POLL_MS);
+    left -= Math.min(Math.max(Date.now() - from, APP_POLL_MS), ROUND_MS);
   }
 };
 
 /** The app as a process of its own on `env`'s port, to be killed and started again. */
-export function appOf(env: Env & { TREE_WEB_PORT: string }) {
+export function appOf(env: Env & { TREE_WEB_PORT: string }, program = APP) {
   let server: Bun.Subprocess | undefined;
   const answers = () =>
     fetch(`http://127.0.0.1:${env.TREE_WEB_PORT}/health`).then(
@@ -299,7 +332,7 @@ export function appOf(env: Env & { TREE_WEB_PORT: string }) {
   return {
     answers,
     up: async () => {
-      server = Bun.spawn([process.execPath, '--no-env-file', APP, 'serve'], {
+      server = Bun.spawn([process.execPath, '--no-env-file', program, 'serve'], {
         env: { ...env, TREE_WEB_LAN_PORT: '0', TREE_WEB_SETUP_PORT: '0' },
         stdin: 'ignore',
         stdout: 'ignore',
@@ -313,6 +346,20 @@ export function appOf(env: Env & { TREE_WEB_PORT: string }) {
     },
     pid: () => server?.pid,
   };
+}
+
+/** The program of an app from before the live line, made in `dir` from the one under test: contract 1.1. */
+export function olderApp(dir: string): string {
+  for (const part of ['app', 'shared'])
+    cpSync(join(APP_DIR, part), join(dir, part), { recursive: true });
+  const without = (file: string, from: string, to: string) => {
+    const was = readFileSync(join(dir, file), 'utf8');
+    if (was.split(from).length !== 2) throw new Error(`${file} has not one ${from}`);
+    writeFileSync(join(dir, file), was.replace(from, to));
+  };
+  without('shared/contract.ts', "CONTRACT = '1.2'", "CONTRACT = '1.1'");
+  without('app/tw.ts', "seg[1] === 'live') return livePost", "seg[1] === 'none') return livePost");
+  return join(dir, 'app/tw.ts');
 }
 
 /** Each file under `dir` with its content, a character a byte. */

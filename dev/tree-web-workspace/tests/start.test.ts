@@ -4,7 +4,7 @@ import { chmodSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { stubbed } from './stubbed';
 import { withApp } from './agentkit';
-import { freePort, write } from './testkit';
+import { freePort, tempDirs, until, write } from './testkit';
 
 setDefaultTimeout(40_000);
 const { dirs, root, tw, start, clean } = stubbed();
@@ -44,6 +44,21 @@ describe('a verb that finds the app off', () => {
     await tw(['guard', 's-1', 'a normal text'], { ...env, ...own }).done;
     expect(existsSync(ran)).toBe(false);
     expect(starts()).toHaveLength(1);
+  });
+
+  it('ends with the temporary folder it is on, when a test leaves it', async () => {
+    const own = tempDirs();
+    const at = own.temp('tw-start-left-');
+    const left = { ...env, TREE_WEB_ROOT: at, TREE_WEB_PORT: freePort() };
+    expect(await tw(['store'], left).done).toMatchObject({ code: 0 });
+    const health = () =>
+      fetch(`http://127.0.0.1:${left.TREE_WEB_PORT}/health`).then(
+        () => true,
+        () => false,
+      );
+    expect(await health()).toBe(true);
+    own.clean();
+    await until(async () => !(await health()));
   });
 
   it('starts on a port that something held only for a moment, as another start does when it looks', async () => {

@@ -1,6 +1,81 @@
 ---
 name: tree-web
 description: Plan, run and ship a change on a local tmux-style web page (session, window, pane) that the user follows and answers from, with GitHub or GitLab issues, trees with open decisions, progress, test runs, screenshots, the MR or PR, the deployment, and a chat with a bell. Use it whenever the user mentions tw, tree web, the page, the bell or a session such as be-21 ("open a tw session for issue 21", "show it on the page", "ask me in the bell", "why is window 9 empty", "continue be-21 on my laptop"); when they want to follow or steer longer work on an issue in a browser or from a phone; when a tw page event arrives; and before a push, MR or PR while a tw session is open, because approvals go through its bell. Also for saving, resuming or forgetting a session, its work and personal profiles, lessons from past sessions, and before removing a worktree a session uses. Not for working out what a tree says (ui-atomic-tree for a screen, request-flow-tree for a backend request).
+# For Claude Code without the plugin: there CLAUDE_PLUGIN_ROOT is this folder. In the plugin it is another,
+# whose hooks.json has the same hooks: these do nothing then.
+hooks:
+  UserPromptSubmit:
+    - hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f"'
+          timeout: 5
+    - hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f" wait'
+          asyncRewake: true
+          timeout: 86400
+  PreToolUse:
+    - hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f"'
+          timeout: 5
+  PostToolUse:
+    - hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f"'
+          timeout: 5
+    - matcher: Bash
+      hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f" wait'
+          asyncRewake: true
+          timeout: 86400
+  PostToolUseFailure:
+    - hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f"'
+          timeout: 5
+  PostToolBatch:
+    - hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f"'
+          timeout: 5
+  Notification:
+    - matcher: permission_prompt
+      hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f"'
+          timeout: 5
+  SubagentStop:
+    - hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f"'
+          timeout: 5
+  Stop:
+    - hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f"'
+          timeout: 5
+    - hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f" wait'
+          asyncRewake: true
+          timeout: 86400
+  StopFailure:
+    - hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f"'
+          timeout: 5
+  Interrupt:
+    - hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f"'
+          timeout: 5
+  SessionEnd:
+    - hooks:
+        - type: command
+          command: 'f="${CLAUDE_PLUGIN_ROOT}/scripts/live.sh"; [ ! -f "$f" ] || "$f" ended'
+          timeout: 5
 ---
 
 # tree web (supply, chain, summarize)
@@ -48,7 +123,7 @@ other profile, before every one, the watch too. Work's page is on port 4317, per
 ## Start
 
 - **A session exists** (the user names one, after `/clear`, or a hook says one is open here): `tw brief
-  <s>` first. It says where the work stands, what comes `next:`, and the watch to start. Go on from that:
+  <s>` first. It says where the work stands, what comes `next:`, and whether to start a watch. Go on from that:
   don't collect again, and don't read `session.json`, `chat.jsonl`, run records or whole panes to find
   your way. Without the plugin's hooks, which announce an open session (another agent, the npx installer),
   run `tw sessions --cwd "$PWD"` when a conversation starts.
@@ -65,21 +140,23 @@ other profile, before every one, the watch too. Work's page is on port 4317, per
   pane to window 4 …" `tw split-window be-21:4`, "Reopen …" the `next:` of `tw brief`. "In repo … :
   <what>": do it in that checkout.
 
-Then, in each case, start the watch with Monitor:
+**Page messages wake you by themselves** in Claude Code, through this skill's hooks. Start a Monitor only when
+`next:` or `tw brief` names the watch (another agent, `claude -p`, an older Claude Code or app): with both,
+each message comes twice. Its command is `"<this skill's folder>/tw" watch be-21`, its `timeout_ms` 1800000.
+When it ends after 30 minutes, start it again at once, until the user closes the session: it prints what came
+in between. When `tw brief` says that another conversation has the session, start none and tell the user. An
+agent other than Claude Code runs `tw brief` after `tw new-session` too. When everything is done, say with
+`tw send` that they can close the session (^B s, then `x`).
 
-```
-command: "<this skill's folder>/tw" watch be-21
-description: page messages of be-21     timeout_ms: 1800000
-```
-
-It ends after 30 minutes: start it again at once. It prints what came in between, so don't read the chat.
-Keep it until the user closes the session, also when the work is done: a message to an unwatched page sits
-unread. When everything is done, say with `tw send` that they can close the session (^B s, then `x`).
+**The page shows by itself**, where the hooks run: what you run, for how long, and your last answer. So don't
+send a message for each command, or your answer a second time. None of it is saved, so you still report the
+progress items (`tw progress`), decisions and questions, and results worth keeping (a summary, a pane). A page
+message still gets its reply with `--re`.
 
 ## Page events
 
-Each line of the watch is one page message, with `next` (what to do) and `--re <id>` in it (else add it: `send --re <id>`), which marks
-the message as worked on or answered. So don't `tw ack` a message that a `--re` names.
+Each line that wakes you, or that the Monitor prints, is one page message, with `next` (what to do) and `--re
+<id>` in it (else add it: `send --re <id>`), which marks it as worked on or answered: don't `tw ack` it too.
 
 - `run`: run it at once (`--detach` when it is long).
 - `text`: reply, change a tree, or run a chain and answer from its result (`summarize … --re`, `send
@@ -144,7 +221,9 @@ A merge, a forced push, a remote deletion and a push to a default or protected b
 to do. `tw ask --do` refuses them: leave them to the user, and don't ask for them as another action.
 
 1. Write down exactly what will happen: branches and commits, targets, titles. Put each text that will be
-   posted in an md pane (`tw mr <s> <repo> --draft` makes the MR's), however long.
+   posted in an md pane (`tw mr <s> <repo> --draft` makes the MR's), however long. A push, MR or PR first
+   needs a good `tw red` of that very commit, else the ask is refused and says what is missing. What you
+   can't put right needs a `"reason"` on the action, which the user reads.
 2. Ask in the background, and say in one terminal line what you wait for, answered on the page or here:
    - push, open, comment, edit or close an issue: list them in `actions.json` (format:
      `references/typed-actions.md`) and run `tw ask <s> --do actions.json --title "…"`. The texts are
@@ -181,14 +260,18 @@ Code written first drags its tests along: they then prove what it does, not what
    `examples` after the plan. One the issue and the code leave open is a `tw question`, never your guess.
 3. **Tests** from those examples, not from the code. Run them and see each fail for the reason you expect.
 4. **Code**, as little as makes them pass.
+5. **Commit, then `tw red <s> <repo>`** in the background. Each new or changed test must fail on the code from
+   before and pass now. Exit 1 names what to put right: the test when it passes on the old code, the code
+   when it fails now. `--keeps "<why>"` is only for a test of what was there already (`references/runs.md`).
 
 - **An older test fails:** the code is wrong until shown otherwise. Say what the test protects. Change its
   expectation only when that behaviour is meant to change, and ask first, also when the user is in a hurry
-  or asks for a green test: they may not know what it protects.
+  or asks for a green test: they may not know what it protects. `tw red` then shows them old and new in the
+  bell, and the push waits for that yes.
 - **Replace only the edge** in a test: network, clock, random numbers. Use the repo's own modules, files,
   git and database for real, since a replaced one proves nothing.
-- **A clean-up changes no behaviour,** so it needs no new test: the old ones stay as they are, green before
-  and after.
+- **A clean-up changes no behaviour,** so add no test for it: the old ones stay as they are, green before and
+  after. Run `tw red` all the same: it finds no new test, so give the push a `reason`.
 
 ## Runs and summaries
 
@@ -253,8 +336,8 @@ Read `references/sessions.md` before the first of these. In short:
 
 ## Ending a turn
 
-Leave the server and the watch running; `tw down` only when the user asks, never `pkill`. Before a wait
-that may pass an hour, end with one line: "Away for more than an hour? `/clear`, then `tw brief <s>`",
+Leave the server and a Monitor you started running; `tw down` only when the user asks, never `pkill`. Before
+a wait that may pass an hour, end with one line: "Away for more than an hour? `/clear`, then `tw brief <s>`",
 because the prompt cache is gone by then.
 
 When the user asks what to improve, or a `next` names it: `tw lessons`, then `references/lessons.md`. File

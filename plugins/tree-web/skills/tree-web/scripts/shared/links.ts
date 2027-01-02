@@ -39,12 +39,19 @@ const PATHS = {
     request: '/-/merge_requests/',
     commit: '/-/commit/',
     code: '/-/blob/',
+    tree: '/-/tree/',
   },
-  [HOST.GITHUB]: { issue: '/issues/', request: '/pull/', commit: '/commit/', code: '/blob/' },
+  [HOST.GITHUB]: {
+    issue: '/issues/',
+    request: '/pull/',
+    commit: '/commit/',
+    code: '/blob/',
+    tree: '/tree/',
+  },
 } as const;
 type Kind = keyof (typeof PATHS)[HostKind];
 
-/** The address in `repo` of an issue or a request (its number), a commit, or code (`<sha>/<path>`). */
+/** The address in `repo` of an issue or a request (its number), a commit, or a file or folder (`<sha>/<path>`). */
 export const repoUrl = (repo: OnHost, kind: Kind, ref: string | number): string =>
   `${repo.web.replace(/\/+$/, '')}${PATHS[kindOf(repo)][kind]}${String(ref)}`;
 

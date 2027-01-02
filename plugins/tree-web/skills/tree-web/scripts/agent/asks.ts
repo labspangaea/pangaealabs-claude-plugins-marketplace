@@ -19,10 +19,12 @@ import {
 } from '../shared/narrow';
 import { hookOutput, type ActiveSession, type Asked } from '../shared/question';
 import { runCollect } from './collected';
+import { runRedChain } from './red';
 import { CODE, WAIT_S, newSecret, readAgentKey } from '../shared/contract';
 import { HOSTS } from '../shared/links';
 import { runDeploy } from './deployed';
 import { runWatch } from './follow';
+import { bind, conversationOf, holderOf, isArmed, isOn, willCome, type Holder } from './live';
 import { detach, isAway, persist, runLadder, runStep, type Ask } from './runner';
 import { STRING_MAP_SCHEMA, mustShape } from '../shared/shape';
 import { sendDo, sendMr, sendOpened, sendShot } from './shipping';
@@ -61,7 +63,15 @@ interface Asking extends Call {
   /** Any other request: `at` is the path of session `a`. */
   ask: Ask;
   at: () => `/${string}`;
+  /** Where the page's messages on `s` go, once it was named (live.ts). */
+  way: (s: string) => Way;
+  /** Puts this conversation on the session it named, which may be there only now. */
+  join: () => Promise<void>;
+  /** Whether those of a session do that this conversation has yet to name. */
+  willCome: () => Promise<boolean>;
 }
+/** To this conversation by themselves (true), to the one that has the session, or through `tw watch` (false). */
+type Way = boolean | Holder;
 
 // ---- what is printed ------------------------------------------------------------------------
 
@@ -151,6 +161,9 @@ const RENDER_USAGE = 'render <file>.tree.json --repo <name>=<path>[@<ref>]... [-
 
 // ---- the verbs ------------------------------------------------------------------------------
 
+/** The line of a brief that asks for a Monitor, while no watch follows the session. */
+const NO_WATCH = /^watch: .*\n?/m;
+
 type Verb = (call: Asking) => Promise<number>;
 
 const newWindow: Verb = async ({ a, b, act }) => {
@@ -208,10 +221,18 @@ const progress: Verb = async ({ a, pos, one, act, read }) => {
   return EXIT.OK;
 };
 
-const question: Verb = async ({ a, b, values, one, act }) => {
+/** What to do about an answer that the page gives later. */
+const comesLater = ({ a, way }: Pick<Asking, 'a' | 'way'>) => {
+  const to = way(a);
+  if (typeof to === 'object')
+    console.error(`next: the answer goes to conversation ${to.id}, which has ${a}: tw brief ${a}`);
+  else console.error(`next: the answer comes ${to ? 'to you by itself' : `through tw watch ${a}`}`);
+};
+
+const question: Verb = async ({ a, b, values, one, act, way }) => {
   const asked = askedOf(b, values);
   const code = printShown(field(await act(a, 'question', { ...asked, re: one('re') }), 'run'));
-  if (code === EXIT.OK) console.error(`next: the answer comes through tw watch ${a}`);
+  if (code === EXIT.OK) comesLater({ a, way });
   return code;
 };
 
@@ -273,8 +294,37 @@ const ladder: Verb = async (call) => {
   return ended(call, await runLadder(workOf(call), { steps, re }, keepGoing));
 };
 
+/**
+ * `tw red`: one result, printed when all is over. When only changed older tests are left, the bell asks the
+ * user and the answer is in it as `asked`; `ok` and the exit code are then as they said.
+ */
+const red: Verb = async (call) => {
+  const { a, b, pos, values, one } = call;
+  const [, , , more] = pos;
+  noEnvFile('run it as `tw red …`, not with plain bun (see run)');
+  if (!b || more !== undefined) throw new UsageError(helpText('red'));
+  minutesFlag(values); // a bad one is said before the tests run
+  const into = one('into');
+  const fields = { repo: b, keeps: one('keeps'), into };
+  const { run: checked, ran, waits } = await runRedChain(workOf(call), fields);
+  if (waits === undefined) return printShown(checked);
+  console.error(waits);
+  const asked = await askPage(call, { red: b, into }).catch((err: unknown) => {
+    printShown(checked);
+    throw err;
+  });
+  const answer = field(asked, 'answer');
+  if (answer === 'decline')
+    console.error(
+      `next: put the older tests back, commit, then tw red ${a} ${shellWord(b)}${into === undefined ? '' : ` --into ${shellWord(into)}`}`,
+    );
+  // Without any test that ran the verdict is bad whatever they say.
+  const ok = answer === 'approve' && ran;
+  return printShown({ ...(isObject(checked) ? checked : {}), ok, asked });
+};
+
 const newSession: Verb = async (call) => {
-  const { a, port, values, one } = call;
+  const { a, port, values, one, read, way, join } = call;
   const said = await runCollect(workOf(call), {
     issue: values.get('issue') ?? [],
     repos: (values.get('repo') ?? []).map(repoSpec),
@@ -284,7 +334,17 @@ const newSession: Verb = async (call) => {
   const { route: _route, ...run } = isObject(said) ? said : {};
   say(texts(said, 'route'));
   console.error(`http://localhost:${String(port)}/?s=${a}`);
-  return printShown(run);
+  const code = printShown(run);
+  await join();
+  // No brief is read at a start, so what it says of the watch is said here. Another agent reads one (SKILL.md).
+  if (
+    code === EXIT.OK &&
+    conversationOf() !== undefined &&
+    way(a) === false &&
+    NO_WATCH.test(text(await read(a, 'brief'), 'text'))
+  )
+    console.error(`next: start the watch with Monitor: tw watch ${a}`);
+  return code;
 };
 
 /** `--minutes` when not given: how long it waits for dev. */
@@ -375,13 +435,15 @@ const isSessions = arrayOf(
     url: isString,
   }),
 );
-const sessions: Verb = async ({ flags, one, read }) => {
+const sessions: Verb = async ({ flags, one, read, way, willCome }) => {
   const cwd = one('cwd');
   const query = cwd === undefined ? '' : `?cwd=${encodeURIComponent(resolve(cwd))}`;
   const found = field(await read(null, `sessions${query}`), 'sessions');
-  const list = isSessions(found)
-    ? found.map((x) => (x.watch === undefined ? x : { ...x, watch: runnable(x.watch) }))
-    : [];
+  const all = isSessions(found) ? found : [];
+  const comes = all.some((x) => x.watch !== undefined) && (await willCome());
+  const list: ActiveSession[] = all.map(({ watch, ...x }) =>
+    watch === undefined || comes || way(x.s) !== false ? x : { ...x, watch: runnable(watch) },
+  );
   if (flags.has('json')) print(list, 2);
   else
     for (const x of list)
@@ -402,8 +464,20 @@ const hook: Verb = async ({ root, port }) => {
     const path = `/api/read/sessions?cwd=${encodeURIComponent(resolve(cwd))}` as const;
     // Not by `ask`, which starts an app that is off.
     const list = field(await askApp({ root, port, answerMs: HOOK_MS }, path), 'sessions');
-    const said = isSessions(list) ? hookOutput(event, list, twCommand(root)) : '';
-    if (said) console.log(said);
+    const tw = twCommand(root);
+    if (!isSessions(list) || !hookOutput(event, list, tw)) return EXIT.OK;
+    const id = conversationOf(field(event, 'session_id') ?? '');
+    const holder = id === undefined ? id : holderOf(root, list[0]?.s ?? '', id);
+    const comes = !!holder || (await willCome({ root, port, answerMs: HOOK_MS }, id));
+    const said = hookOutput(event, list, tw, comes);
+    const to = `to conversation ${holder?.id ?? ''}, which has this session, not to you`;
+    console.log(
+      holder
+        ? said
+            .replace('answers come to you by themselves', `answers go ${to}`)
+            .replace('answer comes to you by itself', `answer goes ${to}`)
+        : said,
+    );
   } catch {
     // no event, or no app
   }
@@ -421,8 +495,17 @@ const briefText = (said: unknown, key: string) =>
     /^(?:(?:next|watch|guard): |(?:TREE_WEB_PROFILE=\S+ )?tw repoint ).*/gm,
     (line) => runnable(line),
   );
-const brief: Verb = async ({ a, read }) => {
-  process.stdout.write(briefText(await read(a, 'brief'), 'text'));
+/** The brief `said` of session `s`, with what goes for this conversation on its watch. */
+function withWatch(said: string, s: string, to: Way): string {
+  if (to === false) return said;
+  const rest = said.replace(NO_WATCH, '');
+  if (to === true) return rest;
+  const line = `watch: conversation ${to.id} has ${s} (Claude Code, process ${String(to.pid)}), and page messages go there. Start none. To go on here, the user ends that one or types /clear in it; then run tw brief ${s} again`;
+  return rest.replace(/^dir: .*\n/m, (dir) => `${dir}${runnable(line)}\n`);
+}
+const brief: Verb = async ({ a, read, way }) => {
+  const said = briefText(await read(a, 'brief'), 'text');
+  process.stdout.write(withWatch(said, a, way(a)));
   return EXIT.OK;
 };
 
@@ -545,7 +628,7 @@ const lessons: Verb = async (call) => {
     const run = field(said, 'run');
     if (run !== undefined) return printShown(run);
     print(field(said, 'shown'));
-    console.error(`next: the answer comes through tw watch ${a}`);
+    comesLater({ a, way: call.way });
     return EXIT.OK;
   }
   if (verb === 'file' && a && !b) {
@@ -773,7 +856,7 @@ function resumeRepo(arg: string): [string, string] {
 const RESUME_USAGE =
   'resume | resume <s>|<query> [--at <yyyymmdd-hhmmss>] [--repo <name>=<path>]... [--force]';
 
-const resume: Verb = async ({ pos, values, flags, one, port, act, read }) => {
+const resume: Verb = async ({ pos, values, flags, one, port, act, read, way }) => {
   // `tw resume store growth` is one query, as `tw resume "store growth"`.
   const query = pos.slice(1).join(' ').trim();
   if (!query) {
@@ -789,11 +872,11 @@ const resume: Verb = async ({ pos, values, flags, one, port, act, read }) => {
     'tw resume was stopped, and the app goes on with it no more: nothing here is replaced, unless it was putting the session in place just now. A worktree it added stays',
     act(null, 'resume', { job: newSecret(), query, at, repos, force: flags.has('force') }),
   );
-  return printResumed(said, port);
+  return printResumed(said, port, way);
 };
 
 /** Prints what a resume came to: its record, then where the session is and what to do about it. */
-function printResumed(said: unknown, port: number): number {
+function printResumed(said: unknown, port: number, way: Asking['way']): number {
   const none = field(said, 'none');
   if (none !== undefined) {
     print(none, 2);
@@ -803,7 +886,7 @@ function printResumed(said: unknown, port: number): number {
   const s = field(said, 's');
   if (!isString(s)) return code;
   console.error(`http://localhost:${String(port)}/?s=${s}`);
-  process.stderr.write(briefText(said, 'brief'));
+  process.stderr.write(withWatch(briefText(said, 'brief'), s, way(s)));
   say(texts(said, 'says'));
   return code;
 }
@@ -845,6 +928,7 @@ const VERBS: Readonly<Record<string, Verb>> = {
   run,
   ladder,
   deploy,
+  red,
   wait,
   repoint,
   'step add': addStep,
@@ -901,6 +985,20 @@ export async function askVerb(call: Call): Promise<number> {
   const line = (text: string) => {
     console.error(text);
   };
+  const id = conversationOf();
+  /** The session this command names first; the conversation is on it from then on. */
+  let named: string | undefined;
+  let joined = false;
+  const join = async () => {
+    // Once: meanwhile another command may have named another session.
+    if (id === undefined || named === undefined || joined) return;
+    try {
+      if (!isOn(call.root, named, id)) await bind(call, id, named);
+      joined = true;
+    } catch {
+      // The page's line is for the eyes alone: no command fails for it.
+    }
+  };
   const ask: Ask = async (path, body, start = true) => {
     const said = await askApp(call, path, body, line).catch((err: unknown) => {
       if (!start || !(err instanceof NoAppError)) throw err;
@@ -915,6 +1013,11 @@ export async function askVerb(call: Call): Promise<number> {
       }
       return askApp(call, path, body, line);
     });
+    if (named === undefined) {
+      const s = /^\/api\/s\/([^/]+)\//.exec(path)?.[1] ?? field(said, 's');
+      if (isString(s) && SESSION_ID.test(s)) named = s;
+      await join();
+    }
     if (!isObject(said) || Array.isArray(said)) return said;
     const { next: after, ...rest } = said;
     next = after ?? next;
@@ -929,9 +1032,15 @@ export async function askVerb(call: Call): Promise<number> {
     one: (flag) => call.values.get(flag)?.[0],
     act: (s, name, fields) => ask(`${at(s)}/act`, { do: name, ...fields }),
     ask,
+    way: (s) =>
+      id !== undefined &&
+      (holderOf(call.root, s, id) ?? (isOn(call.root, s, id) && isArmed(call.root, id))),
+    join,
+    willCome: () => willCome(call, id),
     at: () => at(a),
     read: (s, what) => ask(what === 'store' ? '/api/store' : `${at(s)}/read/${what}`),
   });
+  await join(); // a new session is there only now
   if (typeof next === 'string') console.error(next);
   return code ?? EXIT.FAILED;
 }
