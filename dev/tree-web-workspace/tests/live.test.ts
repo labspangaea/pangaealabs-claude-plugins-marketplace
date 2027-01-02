@@ -1394,7 +1394,8 @@ describe('the hooks of the plugin and of the skill alone', () => {
     ];
     const s = session('wired');
     let n = 0;
-    const ran = async (command: string, at: string) => {
+    /** Runs `command`, and waits until the line has its call; `nothing`: the line must not get it. */
+    const ran = async (command: string, at: string, nothing = false) => {
       const id = await bound(s);
       const e = event(
         id,
@@ -1412,17 +1413,19 @@ describe('the hooks of the plugin and of the skill alone', () => {
       expect((await new Response(p.stdout).text()) + (await new Response(p.stderr).text())).toBe(
         '',
       );
+      const told = async () => (await lineOf(s)).live?.text === `Call ${String(n)}`;
+      if (!nothing) return until(told);
       await Bun.sleep(700);
-      return (await lineOf(s)).live?.text === `Call ${String(n)}`;
+      expect(await told()).toBe(false);
     };
     // A folder with a space in its name, as the skill alone is installed.
     const alone = join(dirs.temp('tw-alone-'), 'my skill');
     cpSync(SKILL, alone, { recursive: true });
     const report = (hooks: Hooks) => commands(hooks).filter((c) => !/ (?:wait|resumed)$/.test(c));
-    for (const c of report(plugin)) expect(await ran(c, PLUGIN)).toBe(true);
+    for (const c of report(plugin)) await ran(c, PLUGIN);
     for (const c of report(skill)) {
-      expect(await ran(c, alone)).toBe(true);
-      expect(await ran(c, PLUGIN)).toBe(false);
+      await ran(c, alone);
+      await ran(c, PLUGIN, true);
     }
   });
 });
