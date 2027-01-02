@@ -1,3 +1,4 @@
+// alone: until tw-sessions issue 8 is solved, a busy computer makes a stopped resume go on more often
 /**
  * `tw save`, `tw forget` and `tw resume` over the two parts: the app does the work, and `tw` waits for
  * it. What comes of it when `tw` is stopped, the app goes, or the same is asked for twice.

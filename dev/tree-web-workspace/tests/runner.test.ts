@@ -433,6 +433,8 @@ describe('a stopped tw run', () => {
   const alive = (name: string) => {
     try {
       const pid = Number(readFileSync(mark(name), 'utf8'));
+      // The file is there before its number: a shell that is stopped then leaves it empty, and 0 always runs.
+      if (!pid) return false;
       process.kill(pid, 0);
       return true;
     } catch {
