@@ -65,7 +65,7 @@ jobs:
           ref: ${{ steps.pin.outputs.commit }}
           path: tree-web-app
           fetch-depth: 0 # a test pushes a commit on top of it, which a shallow clone can't
-      - run: bun --no-env-file test --timeout=30000 ./dev/tree-web-workspace/tests/
+      - run: bun --no-env-file dev/tree-web-workspace/scripts/test.ts
         env:
           TREE_WEB_APP_REPO: ${{ github.workspace }}/tree-web-app
       # Without TREE_WEB_APP_REPO: it runs the app that tw itself fetches.

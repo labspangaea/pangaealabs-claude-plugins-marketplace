@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "plugins/tree-web/skills/tree-web/scripts/agent/tw-cli.ts",
-    "dev/tree-web-workspace/scripts/{lint,staged,coverage}.ts",
+    "dev/tree-web-workspace/scripts/{lint,staged,coverage,test}.ts",
     "dev/tree-web-workspace/tests/*.test.ts"
   ],
   "project": [
