@@ -85,6 +85,8 @@ const STEPS: Record<string, string> = {
   // Lines before, while and after the app is away; two of them with a secret.
   away: `${WAIT}; p=${FAKE_PAT.slice(0, 6)}; for i in 1 2 3; do echo "a$i \${p}${FAKE_PAT.slice(6)}"; done; touch ${mark('a')}; w ${mark('off')}; for i in 1 2 3; do echo "b$i \${p}${FAKE_PAT.slice(6)}"; done; touch ${mark('b')}; w ${mark('on')}; echo "c1 \${p}${FAKE_PAT.slice(6)}"`,
   flood: `${WAIT}; echo first; touch ${mark('f')}; w ${mark('f-off')}; seq -f n%.0f 1 2400000; echo last; touch ${mark('f-done')}; w ${mark('f-on')}; echo ' 3 pass'`,
+  // Its first act is a Ctrl-C to the `tw` that began it.
+  early: `echo $$ > ${mark('early')}; kill -INT $PPID; exec sleep 20`,
   group: `echo $$ > ${mark('shell')}; sh -c 'echo $$ > ${mark('child')}; sleep 60; true'; true`,
 };
 beforeAll(async () => {
@@ -441,6 +443,34 @@ describe('a stopped tw run', () => {
       return false;
     }
   };
+  it('a Ctrl-C right as the step starts stops it too, and the run has a result', async () => {
+    // As on a busy computer: tw gets no turn for a moment, just after the step began.
+    write(marks, {
+      'busy.ts': `const { spawn } = Bun;
+Bun.spawn = ((...args) => { const p = spawn(...args); Bun.sleepSync(300); return p; }) as typeof spawn;`,
+    });
+    const busy = ['--preload', mark('busy.ts')];
+    const p = Bun.spawn([process.execPath, '--no-env-file', ...busy, TW, 'run', S, 'early'], {
+      env,
+      stdin: 'ignore',
+      stdout: 'pipe',
+      stderr: 'ignore',
+    });
+    const out = await new Response(p.stdout).text();
+    expect([await p.exited, p.signalCode]).toEqual([1, null]);
+    expect(alive('early')).toBe(false);
+    expect(outputOf(out)).toMatchObject({ exit: 130, result: { level: 'critical' } });
+  });
+
+  /**
+   * The step's command itself runs. On Linux a signal is lost while the shell is just starting it: the
+   * shell catches it, and the command never gets it.
+   */
+  const sleeps = () => {
+    const child = readFileSync(mark('child'), 'utf8').trim();
+    const all = Bun.spawnSync(['ps', '-A', '-o', 'ppid=,args=']).stdout.toString();
+    return new RegExp(`^ *${child} sleep 60$`, 'm').test(all);
+  };
   it('stops the whole process group and still has a result, also while the app is away', async () => {
     for (const [sig, exit, away] of [
       ['SIGINT', 130, false],
@@ -454,7 +484,7 @@ describe('a stopped tw run', () => {
         stdout: 'pipe',
         stderr: 'ignore',
       });
-      await until(() => ['child', 'shell'].every((n) => existsSync(mark(n)) && alive(n)));
+      await until(() => alive('shell') && alive('child') && sleeps());
       if (away) await appDown();
       p.kill(sig);
       await until(() => !alive('child') && !alive('shell'));

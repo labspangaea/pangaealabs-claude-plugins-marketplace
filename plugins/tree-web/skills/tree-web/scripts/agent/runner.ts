@@ -204,25 +204,28 @@ async function runCommand(
   report: Pick<Reporter, 'add' | 'room'>,
 ): Promise<{ exit: number; ms: number; left: boolean }> {
   const start = performance.now();
-  // `exec 2>&1` first: stderr joins stdout in one pipe, so the log keeps the order of writes.
-  const proc = Bun.spawn(['sh', '-c', `exec 2>&1\n${cmd}`], {
-    windowsHide: true,
-    cwd,
-    env: { ...env, NO_COLOR: '1', FORCE_COLOR: '0' },
-    stdin: 'ignore',
-    stdout: 'pipe',
-    stderr: 'ignore',
-    detached: true,
-  });
+  let proc: Bun.Subprocess<'ignore', 'pipe', 'ignore'> | undefined;
   const signalGroup = (sig: NodeJS.Signals) => {
+    if (!proc) return;
     try {
       process.kill(-proc.pid, sig);
     } catch {
       // The group has already gone.
     }
   };
+  // Before the step starts: a signal that came between the two would end this process and leave the step.
   for (const sig of FORWARDED) process.on(sig, signalGroup);
   try {
+    // `exec 2>&1` first: stderr joins stdout in one pipe, so the log keeps the order of writes.
+    proc = Bun.spawn(['sh', '-c', `exec 2>&1\n${cmd}`], {
+      windowsHide: true,
+      cwd,
+      env: { ...env, NO_COLOR: '1', FORCE_COLOR: '0' },
+      stdin: 'ignore',
+      stdout: 'pipe',
+      stderr: 'ignore',
+      detached: true,
+    });
     let left = false;
     const out = proc.stdout.getReader();
     const ended = new AbortController();
