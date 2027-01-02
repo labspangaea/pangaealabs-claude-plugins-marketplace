@@ -212,18 +212,20 @@ function recorder({ asleep = 0, late = 0 } = {}) {
   const env = envOf({ TREE_WEB_PORT: String(server.port) });
   return { got, env, asked: () => asked, stop: () => server.stop(true) };
 }
-/** What each of `events` sends, in their order; `sends`: how many of them send something. */
-async function sent(events: Event[], sends = events.length) {
+/**
+ * What `events` send, one after the other as in Claude Code; `sends`: whether one sends something. An end
+ * that was told again, as the answer was slow, counts once, as the app takes it.
+ */
+async function sent(events: Event[], sends: (e: Event) => boolean = tells) {
   const app = recorder();
   const id = conversation();
   const from = Date.now();
   try {
-    for (const [i, e] of events.entries()) {
+    for (const e of events) {
       write(root, { [`.live/${id}`]: 'base' });
       const before = app.got.length;
       expect((await hook({ ...e, session_id: id }, app.env)).said).toEqual(SILENT);
-      if (sends === events.length) await until(() => app.got.length > before);
-      else if (i === events.length - 1) await until(() => app.got.length === sends);
+      if (sends(e)) await until(() => app.got.length > before);
     }
     for (const r of app.got) {
       expect(r.conversation).toBe(id);
@@ -231,7 +233,8 @@ async function sent(events: Event[], sends = events.length) {
       expect(Number(r.at)).toBeGreaterThanOrEqual(from - 1);
       expect(Number(r.at)).toBeLessThanOrEqual(Date.now() + 1);
     }
-    return app.got.map(({ conversation: _c, at: _at, ...rest }) => rest);
+    const once = new Map(app.got.map((r) => [JSON.stringify(r), r]));
+    return [...once.values()].map(({ conversation: _c, at: _at, ...rest }) => rest);
   } finally {
     await app.stop();
   }
@@ -306,7 +309,7 @@ describe('what leaves the hook, from the events of the real Claude Code', () => 
 
   it('example 3: a question for a permission, and a cancelled turn', async () => {
     // PermissionRequest comes before a yes that is quick: the notification says that it waits.
-    const asked = await sent(run('r05').slice(1), 7);
+    const asked = await sent(run('r05').slice(1));
     expect(asked.map((r) => r.event).sort()).toEqual(
       ['batch', 'close', 'end', 'permission', 'prompt', 'start', 'stop'].sort(),
     );
@@ -437,7 +440,7 @@ describe('what leaves the hook, from the events of the real Claude Code', () => 
         event('', 'PostToolUseFailure', watch),
         event('', 'PreToolUse', bash('c')),
       ],
-      1,
+      (e) => e.tool_name === 'Bash',
     );
     expect(told).toMatchObject([{ event: 'start', call: 'c' }]);
   });
