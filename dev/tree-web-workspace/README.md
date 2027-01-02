@@ -4,7 +4,10 @@ The plugin's code is in `plugins/tree-web/`; its tests, lint, coverage baseline 
 so that installing the plugin brings none of them. The page, its server, the guard and their tests are the app's,
 in https://github.com/labspangaea/tree-web-app. Every command below runs from the repo root.
 
-`bun --no-env-file test ./dev/tree-web-workspace/tests/`. `.github/workflows/tree-web.yml` runs them on Linux for
+`bun --no-env-file dev/tree-web-workspace/scripts/test.ts [<file>…]` runs them side by side: each test file in a
+process of its own, as many at once as the processor and the free memory allow, which it says. Two runs at the same time
+share that number, also one of the app's repo, which has the same script. A file that can't run beside another gets a
+line `// alone: <reason>`. `.github/workflows/tree-web.yml` runs them on Linux for
 each PR. They run `tw` against the app it is pinned to (`PIN` in `scripts/agent/program.ts`):
 `tests/app.suite.ts` fetches it once into `node_modules/.cache`, never into your `~/.cache/tree-web`.
 `TREE_WEB_APP_REPO=<checkout>` runs them against that checkout instead: it has to have the pinned commit, and
@@ -25,6 +28,7 @@ to be at it, or `contract.test.ts` fails where its `shared/` differs from the pl
 | `start`, `program` | the app a verb starts when it is off; the commands `tw` hands to the app's own program, and an app of an older version |
 | `launcher` | nothing a `bunfig.toml` or `tsconfig.json` of the current folder names runs |
 | `agent`, `act` | the agent part's requests: what is signed, strangers on the port, slow work |
+| `testrun` | the script that runs the tests: how many at once, two runs, a file that crashes |
 | `contract` | `agent/` loads all of itself and of `shared/` and nothing else; `shared/` is the pinned app's, byte for byte |
 | `runner`, `deploy`, `steps` | a step, a ladder and a deploy over the two parts: an app killed meanwhile, lost and stopped runs |
 | `follow` | `tw watch` and `tw hook` the same way (`follow.fixtures.json`) |
