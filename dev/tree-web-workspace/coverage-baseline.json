@@ -1,4 +1,20 @@
 {
+  "eslint-rules/border.mjs": {
+    "lines": 86.2,
+    "functions": 80.7
+  },
+  "eslint-rules/no-literal-for-constant.mjs": {
+    "lines": 71,
+    "functions": 50
+  },
+  "eslint-rules/tests-first.mjs": {
+    "lines": 100,
+    "functions": 100
+  },
+  "eslint.config.mjs": {
+    "lines": 100,
+    "functions": 100
+  },
   "scripts/agent/appclient.ts": {
     "lines": 100,
     "functions": 94.1
@@ -110,6 +126,10 @@
   "scripts/staged.ts": {
     "lines": 92.1,
     "functions": 93.7
+  },
+  "scripts/test.ts": {
+    "lines": 20.6,
+    "functions": 20
   },
   "tests/agentkit.ts": {
     "lines": 100,
