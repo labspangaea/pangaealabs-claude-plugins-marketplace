@@ -30,8 +30,13 @@ phone, or a yes in the terminal. One that expired has **Ask again**.
 While a session is open for a folder, your agent's questions wait in the page's bell, not in the
 terminal. As a Claude Code plugin, two hooks see to that: a new conversation there is told about the
 session, and a question dialog is turned back with the command that asks the same on the page. They do
-nothing where no session is open, the page is down or `bun` is missing. The `npx` install has no hooks;
-there the skill's text asks the agent to do it.
+nothing where no session is open, the page is down or `bun` is missing. The `npx` install has no such
+hooks; there the skill's text asks the agent to do it.
+
+In Claude Code more hooks tell the page what runs, for the line under its windows, and wake Claude when
+you write there. Only a sentence on each step leaves them, never the command or its output. They start with
+the first `tw` command that names a session, cost no tokens and start nothing in a conversation without one.
+The `npx` install has them too, except for what a helper does in detail.
 
 `tw` is a file in the `tree-web` skill's folder and runs from any folder. `tw --help` lists what it can
 do, `tw <verb> --help` how.

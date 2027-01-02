@@ -35,11 +35,14 @@ const REQUEST_TIMEOUT_MS = 30_000;
 const BUSY_MS = 60_000;
 const RETRY_MS = 1000;
 
+/** The newest first: an app that speaks 1.1 has all but the live line, one of 1.0 no `tw red` either. */
+const NEEDS = [CONTRACT, '1.1', '1.0'];
+
 /** Where the app is, by the profile's root and its page's port. */
 export interface App {
   root: string;
   port: number;
-  /** The contract versions this `tw` can work with, one per major; tests give others. */
+  /** The contract versions this `tw` can work with, the one it likes best first; tests give others. */
   needs?: readonly string[];
   /** How long a request may take; REQUEST_TIMEOUT_MS when not given. */
   answerMs?: number;
@@ -117,10 +120,22 @@ async function prove(app: App, key: string): Promise<string> {
   if (!serves)
     throw new MisfitError('the running app is from before the split: run tw down, then tw up');
   if (!sameSecret(proof, agentProof(key, n, app.port, serves))) throw notTheApp(app);
-  const needs = app.needs ?? [CONTRACT];
+  const needs = app.needs ?? NEEDS;
   const contract = pickContract(serves, needs);
   if (contract === null) throw new MisfitError(contractMisfit(serves, needs));
   return contract;
+}
+
+/** Whether an app runs that speaks one of `app.needs`. */
+export async function speaks(app: App): Promise<boolean> {
+  const key = readAgentKey(app.root);
+  return (
+    key !== null &&
+    prove(app, key).then(
+      () => true,
+      () => false,
+    )
+  );
 }
 
 /**

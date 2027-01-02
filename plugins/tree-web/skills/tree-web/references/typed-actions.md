@@ -8,6 +8,7 @@ Contents: [`tw ask`](#tw-ask) · [`actions.json`](#actionsjson) · [`tw do`](#tw
   (at most 16 KB) pass the guard.
 - **`--do actions.json`** asks for typed actions: code pins the commits and texts and adds the list to the
   detail, the passkey signs both, and `next` is then the whole `tw do` command. Leave `--action` out.
+  A push is asked only this way: `--action push` is refused.
 - **`--action <what> --pin <n>.<pane>`** is for the rest, such as creating an issue. A pin (md panes only)
   copies the pane once to `<root>/<s>/asks/<id>/`; the approval counts only while every copy is
   unchanged. Post the files in `pins`, nothing else.
@@ -37,6 +38,21 @@ host doesn't say (no login, offline), the push is refused too.
   { "do": "close", "repo": "backend", "issue": 21 }
 ]
 ```
+
+**`push` and `open` need `tw red`** (`runs.md`, "What `tw red` checks") of the same content, compared with the
+branch the request goes into. The request shows its result. Refused (exit 1), with the next command in the
+message, when:
+
+- it was not checked, or the commit or the base changed since: a `reason` doesn't help, run `tw red`. A commit
+  with only its message changed stays checked.
+- the result is bad, or there is no new test: put it right, or add `"reason": "<one line, at most 500
+  characters>"` to the action, such as `"clean-up, no new behaviour"`. The user reads and signs it with the rest.
+- the user said no to a changed older test: no reason helps. Put the test back, or run `tw red` to ask again.
+
+`--action mr` with a draft pinned needs it too, and has no place for a `reason`.
+
+Without `tw red` go a commit of only texts and images, and a repo without tests of Bun, Vitest, Jest or Go:
+the request says that nothing was proven.
 
 `push` and `open` take the checkout's HEAD, or `commit`; `comment` takes `issue` or `request`. Before
 each action code checks the signature and the pinned copies again, that the repo is still the

@@ -964,6 +964,31 @@
     "out": "{\"opened\":\"https://gitlab.example.com/g/demo/-/merge_requests/14\",\"state\":\"merged\"}\n",
     "err": ""
   },
+  "red s-1": {
+    "code": 2,
+    "out": "",
+    "err": "tw red <s> <repo>\n  runs the new tests on the old code, where they must fail, and on the new; asks the user about changed older tests. A push needs it\n  --keeps \"<why>\"  why a new test may pass on the old code: what it tests was there already\n  --into <branch>  the branch the request goes into, when it is not the usual one\n  --minutes <n>    how long to wait\n"
+  },
+  "red s-1 none": {
+    "code": 2,
+    "out": "",
+    "err": "red none: not a repo of session s-1\n"
+  },
+  "red no-such app": {
+    "code": 1,
+    "out": "",
+    "err": "no session no-such in ROOT (run new-session first)\n"
+  },
+  "red s-1 app --minutes 0": {
+    "code": 2,
+    "out": "",
+    "err": "--minutes is a number above 0\n"
+  },
+  "red s-1 app --into -x": {
+    "code": 2,
+    "out": "",
+    "err": "red --into -x: no branch name\n"
+  },
   "ask --cancel s-1 20261102-080500-0001": {
     "code": 0,
     "out": "{\"ask\":\"20261102-080500-0001\",\"state\":\"declined\"}\n",
@@ -1004,7 +1029,7 @@
     "out": "",
     "err": "steps from the store are asked with tw step confirm <s> --bell\n"
   },
-  "ask s-1 --action push": {
+  "ask s-1 --action comment": {
     "code": 2,
     "out": "",
     "err": "--title: one line, at most 120 characters\n"
@@ -1014,7 +1039,7 @@
     "out": "",
     "err": "--action is one of push, mr, comment, close, other, steps\n"
   },
-  "ask s-1 --action push --title two\nlines": {
+  "ask s-1 --action comment --title two\nlines": {
     "code": 2,
     "out": "",
     "err": "--title: one line, at most 120 characters\n"
@@ -1096,18 +1121,18 @@
   },
   "ask --again s-1 20261102-080500-0002 --minutes 0.001": {
     "code": 1,
-    "out": "{\"ask\":\"RUN\",\"action\":\"push\",\"answer\":\"expired\",\"ts\":\"TIME\"}\n",
+    "out": "{\"ask\":\"RUN\",\"action\":\"comment\",\"answer\":\"expired\",\"ts\":\"TIME\"}\n",
     "err": "asked on the page: http://localhost:PORT/?s=s-1 (ask RUN); waiting for the answer\n"
   },
   "ask --again s-1 20261102-080500-0001": {
     "code": 1,
     "out": "",
-    "err": "not asked again: approval 20261102-080500-0001 is declined, not expired. When it is still needed, ask anew: tw ask s-1 --action push …\n"
+    "err": "not asked again: approval 20261102-080500-0001 is declined, not expired. When it is still needed, ask anew: tw ask s-1 --action comment …\n"
   },
   "ask --again s-1 20261102-080500-0001 --re m-20261102-080000-0001": {
     "code": 1,
     "out": "",
-    "err": "not asked again: approval 20261102-080500-0001 is declined, not expired. When it is still needed, ask anew: tw ask s-1 --action push …. Say so: tw send s-1 \"<why>\" --re m-20261102-080000-0001\n"
+    "err": "not asked again: approval 20261102-080500-0001 is declined, not expired. When it is still needed, ask anew: tw ask s-1 --action comment …. Say so: tw send s-1 \"<why>\" --re m-20261102-080000-0001\n"
   },
   "ask --again s-1 20261102-080500-0002 --re m-1": {
     "code": 2,
@@ -1316,7 +1341,7 @@
   },
   "save s-closed": {
     "code": 0,
-    "out": "{\n  \"id\": \"RUN\",\n  \"chain\": \"save\",\n  \"steps\": [\n    {\n      \"name\": \"store\",\n      \"ok\": true,\n      \"ms\": N,\n      \"note\": \"the store ignored the partial clone (--filter is ignored in local clones; use file:// instead.): cloned in full (every save in .git), checked out sparse\"\n    },\n    {\n      \"name\": \"public\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"pull\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"read\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"code\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"runs\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"chat\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"asks\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"layout\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"assets\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"brief\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"content\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"guard\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"write\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"prune\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"index\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"commit\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"push\",\n      \"ok\": true,\n      \"ms\": N\n    }\n  ],\n  \"output\": {\n    \"dir\": \"ROOT/store/sessions/s-closed/STAMP\",\n    \"at\": \"TIME\",\n    \"later_save\": null,\n    \"host\": \"HOST\",\n    \"profile\": \"work\",\n    \"unchanged\": null,\n    \"content\": \"HASH\",\n    \"code\": [\n      {\n        \"repo\": \"app\",\n        \"branch\": \"master\",\n        \"ahead\": 0,\n        \"dirty\": 1\n      }\n    ],\n    \"runs\": 1,\n    \"chat\": 1,\n    \"asks\": {\n      \"asks\": 0,\n      \"pins\": 0\n    },\n    \"layout\": {\n      \"windows\": 1,\n      \"panes\": 1,\n      \"logs\": 0,\n      \"trees\": 0\n    },\n    \"assets\": {\n      \"linked\": 0,\n      \"written\": 0\n    },\n    \"brief\": true,\n    \"guard\": {\n      \"checked\": 8,\n      \"held\": [],\n      \"held_before\": 0,\n      \"redactions\": {\n        \"email\": 1\n      },\n      \"judge\": \"on\",\n      \"judged\": 0\n    },\n    \"left_out\": [\n      {\n        \"path\": \"runs/RUN.json\",\n        \"why\": \"a guard record: the texts the guard checked, a held message's attack among them\"\n      },\n      {\n        \"path\": \"runs/RUN.json\",\n        \"why\": \"this save's own run record, still running\"\n      }\n    ],\n    \"pruned\": [],\n    \"index\": {\n      \"sessions\": 1,\n      \"saves\": 1\n    },\n    \"store\": {\n      \"url\": \"BARE/store.git\",\n      \"branch\": \"main\",\n      \"pulled\": 0,\n      \"discarded\": 0,\n      \"commit\": \"SHA\",\n      \"tries\": 1\n    },\n    \"result\": {\n      \"level\": \"success\",\n      \"text\": \"s-closed saved to BARE/store.git\"\n    }\n  },\n  \"ok\": true,\n  \"state\": \"done\",\n  \"started\": \"TIME\",\n  \"pid\": N,\n  \"pane\": \"\",\n  \"ended\": \"TIME\",\n  \"needs_summary\": false\n}\n",
+    "out": "{\n  \"id\": \"RUN\",\n  \"chain\": \"save\",\n  \"steps\": [\n    {\n      \"name\": \"store\",\n      \"ok\": true,\n      \"ms\": N,\n      \"note\": \"the store ignored the partial clone (--filter is ignored in local clones; use file:// instead.): cloned in full (every save in .git), checked out sparse\"\n    },\n    {\n      \"name\": \"public\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"pull\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"read\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"code\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"runs\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"chat\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"asks\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"layout\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"assets\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"brief\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"content\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"guard\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"write\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"prune\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"index\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"commit\",\n      \"ok\": true,\n      \"ms\": N\n    },\n    {\n      \"name\": \"push\",\n      \"ok\": true,\n      \"ms\": N\n    }\n  ],\n  \"output\": {\n    \"dir\": \"ROOT/store/sessions/s-closed/STAMP\",\n    \"at\": \"TIME\",\n    \"later_save\": null,\n    \"host\": \"HOST\",\n    \"profile\": \"work\",\n    \"unchanged\": null,\n    \"content\": \"HASH\",\n    \"code\": [\n      {\n        \"repo\": \"app\",\n        \"branch\": \"master\",\n        \"ahead\": 0,\n        \"dirty\": 1\n      }\n    ],\n    \"runs\": 1,\n    \"chat\": 1,\n    \"asks\": {\n      \"asks\": 0,\n      \"pins\": 0\n    },\n    \"layout\": {\n      \"windows\": 1,\n      \"panes\": 1,\n      \"logs\": 0,\n      \"trees\": 0\n    },\n    \"assets\": {\n      \"linked\": 0,\n      \"written\": 0\n    },\n    \"brief\": true,\n    \"guard\": {\n      \"checked\": 8,\n      \"held\": [],\n      \"held_before\": 0,\n      \"redactions\": {\n        \"email\": 1\n      },\n      \"judge\": \"on\",\n      \"judged\": 0\n    },\n    \"left_out\": [\n      {\n        \"path\": \"runs/RUN.json\",\n        \"why\": \"a guard record: the texts the guard checked, a held message's attack among them\"\n      },\n      {\n        \"path\": \"runs/RUN.json\",\n        \"why\": \"this save's own run record, still running\"\n      }\n    ],\n    \"pruned\": [],\n    \"index\": {\n      \"sessions\": 1,\n      \"saves\": 1\n    },\n    \"store\": {\n      \"url\": \"BARE/store.git\",\n      \"branch\": \"main\",\n      \"pulled\": 0,\n      \"discarded\": 0,\n      \"commit\": \"SHA\",\n      \"tries\": 1,\n      \"head\": \"SHA\"\n    },\n    \"result\": {\n      \"level\": \"success\",\n      \"text\": \"s-closed saved to BARE/store.git\"\n    }\n  },\n  \"ok\": true,\n  \"state\": \"done\",\n  \"started\": \"TIME\",\n  \"pid\": N,\n  \"pane\": \"\",\n  \"ended\": \"TIME\",\n  \"needs_summary\": false\n}\n",
     "err": "tell the user what stays on this machine: app (1 file not committed). A push needs its own approval\n"
   },
   "save no-such": {

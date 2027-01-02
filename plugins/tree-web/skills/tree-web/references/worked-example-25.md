@@ -27,9 +27,9 @@ the user's decisions before any code.
    response captured before and after.
 7. **The MRs.** `tw mr be-25 backend --draft --tree <n>.flow --what what.md …`, with only what a
    reviewer needs: without `--tree` and `--screen` a long session's draft takes every tree. Then
-   `tw ask be-25 --do actions.json --title "…"`, with a `push` and an `open` per repo, each `open` with
-   its draft as `pin` (a pin has no 16 KB limit, the detail has). After the approval, upload the images
-   and run the printed `tw do` with `--uploads uploads.json`.
+   `tw red be-25 <repo>` for each repo, and `tw ask be-25 --do actions.json --title "…"`, with a `push` and
+   an `open` per repo, each `open` with its draft as `pin` (a pin has no 16 KB limit, the detail has). After
+   the approval, upload the images and run the printed `tw do` with `--uploads uploads.json`.
 8. **Deployed, checked on dev.** Two repos rarely reach dev together, whatever order they merged in,
    so `tw deploy` waits for both merges. Then the check: a paid order's popup calls the new route
    and shows the price paid; an open cart keeps the old call.

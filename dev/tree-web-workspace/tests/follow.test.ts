@@ -32,6 +32,7 @@ import { field } from '../../../plugins/tree-web/skills/tree-web/scripts/shared/
 import { runWatch } from '../../../plugins/tree-web/skills/tree-web/scripts/agent/follow';
 import { stubbed } from './stubbed';
 import { refusal } from './agentkit';
+import { TS, USER, chats, id, linesIn, text } from './chats.suite';
 import { appOf, asTw, freePort, saidOf, until, write } from './testkit';
 import expected from './follow.fixtures.json';
 
@@ -44,13 +45,7 @@ afterAll(clean);
 
 // ---- a session, and a watch on it -----------------------------------------------------------------
 
-const TS = '2026-11-02T08:00:00.000Z';
-const id = (n: number) => `m-20261102-080000-${String(n).padStart(4, '0')}`;
 const RUN = '20261102-080000-abcd';
-const USER = { ts: TS, from: 'user', source: 'page' };
-const text = (n: number, said = `message ${String(n)}`) => ({
-  ...{ ...USER, kind: 'text', text: said, id: id(n) },
-});
 const lives = (pid: number) => {
   try {
     return process.kill(pid, 0);
@@ -58,34 +53,7 @@ const lives = (pid: number) => {
     return false;
   }
 };
-const chatOf = (s: string) => join(root, s, 'chat.jsonl');
-/** Adds `lines` to the chat of `s` as one write. */
-const say = (s: string, ...lines: object[]) => {
-  appendFileSync(chatOf(s), lines.map((l) => `${JSON.stringify(l)}\n`).join(''));
-};
-/** A session of its own, its chat only `lines`. */
-const session = (s: string, ...lines: object[]) => {
-  cpSync(join(root, 'base'), join(root, s), { recursive: true });
-  write(root, { [`${s}/chat.jsonl`]: '' });
-  say(s, ...lines);
-  return s;
-};
-const close = (s: string, line: object = { ...USER, kind: 'close', id: id(99) }) => {
-  say(s, line);
-  const file = `${s}/session.json`;
-  const was = JSON.parse(readFileSync(join(root, file), 'utf8')) as object;
-  write(root, { [file]: JSON.stringify({ ...was, closed: TS }) });
-};
-const linesIn = (said: string) =>
-  said
-    .split('\n')
-    .filter(Boolean)
-    .map((l) => JSON.parse(l) as Record<string, unknown>);
-/** The acks a watch had written in `s`, by message. */
-const acks = (s: string) =>
-  linesIn(readFileSync(chatOf(s), 'utf8'))
-    .filter((e) => e.kind === 'ack' && e.state === 'delivered')
-    .map((e) => e.re);
+const { chatOf, say, session, close, acks } = chats(root);
 const beatOf = (s: string) => join(root, '.watching', s);
 
 /** A real `tw watch`, with what it has printed so far. */

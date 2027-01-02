@@ -15,16 +15,16 @@ import { runnable } from './launcher';
 
 const PARENT_MS = 300;
 /** How long a watch that ends tries to say what it printed. */
-const LAST_MS = 10_000;
+export const LAST_MS = 10_000;
 
 /**
- * Writes `text` and a newline to stdout now, unbuffered (the Monitor reads it line by line); false
- * when stdout is gone (EPIPE: its reader closed). A full pipe blocks the write; it never fails it.
+ * Writes `text` and a newline to stdout (or `fd`) now, unbuffered (the Monitor reads it line by line);
+ * false when that is gone (EPIPE: its reader closed). A full pipe blocks the write; it never fails it.
  */
-function writeLine(text: string): boolean {
+export function writeLine(text: string, fd = 1): boolean {
   const buf = Buffer.from(`${text}\n`);
   try {
-    for (let at = 0; at < buf.length;) at += writeSync(1, buf, at);
+    for (let at = 0; at < buf.length;) at += writeSync(fd, buf, at);
     return true;
   } catch {
     return false;
@@ -32,7 +32,7 @@ function writeLine(text: string): boolean {
 }
 
 /** `e` as it is printed, the commands in its hints as they run from any folder. */
-const shown = ({ s, line, hint }: PageEvent) => ({
+export const shown = ({ s, line, hint }: PageEvent) => ({
   ...line,
   s,
   ...hint,

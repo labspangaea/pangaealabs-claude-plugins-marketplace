@@ -41,8 +41,9 @@ the one clear match.
 
 - **No clear pick** (exit 1, `candidates`): show each with its id, title, issue and last save, and ask
   which. Don't narrow the query to break the tie.
-- **After it worked**, stderr ends with the page's link and the brief: give the link, start the watch, and go
-  on from the brief alone. Approvals that waited are expired: ask again for what still needs one.
+- **After it worked**, stderr ends with the page's link and the brief: give the link, start a Monitor only
+  if the brief says so, and go on from the brief alone. Approvals that waited are expired: ask again for
+  what still needs one.
 - **✗** leaves the session here as it was. Tell the user the failing step's note.
   - `repos` names the `--repo <name>=<path>` to pass; `worktrees`, the machine to push from.
   - "a local session with text no save has": offer `tw save <s>` first. `--force` sets the local one aside

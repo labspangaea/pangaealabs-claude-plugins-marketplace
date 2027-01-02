@@ -61,8 +61,14 @@ const allow = '';
  * What a hook prints for Claude Code's `event`: at a session's start one line on the open session,
  * and for a question dialog a refusal with the commands that ask the same on the page. Empty: the
  * hook has nothing to say, and Claude Code goes on as without it.
+ * `comes`: the page's messages wake this conversation by themselves, so no watch is named.
  */
-export function hookOutput(event: unknown, sessions: readonly ActiveSession[], tw: string): string {
+export function hookOutput(
+  event: unknown,
+  sessions: readonly ActiveSession[],
+  tw: string,
+  comes = false,
+): string {
   const [first, ...rest] = sessions;
   if (!first) return allow;
   const others = rest.length ? ` Also open here: ${rest.map((x) => x.s).join(', ')}.` : '';
@@ -72,7 +78,7 @@ export function hookOutput(event: unknown, sessions: readonly ActiveSession[], t
       `tree-web session ${first.s} is open for this folder: ${first.url}.${others} ` +
       `Ask the user every question on its page, not in the terminal: ${tw} question ${first.s} ` +
       `"<text>" --option a="<label>" --option b="<label>" --context "<why it matters>". ` +
-      `The answers come through ${tw} watch ${first.s}; where the work stands: ${tw} brief ${first.s}`
+      `The answers come ${comes ? 'to you by themselves' : `through ${tw} watch ${first.s}`}; where the work stands: ${tw} brief ${first.s}`
     );
   if (name !== 'PreToolUse' || field(event, 'tool_name') !== 'AskUserQuestion') return allow;
   const input = field(event, 'tool_input');
@@ -81,10 +87,13 @@ export function hookOutput(event: unknown, sessions: readonly ActiveSession[], t
   const stays = (q: unknown) =>
     TERMINAL_HEADERS.includes(oneLine(field(q, 'header')).toLowerCase());
   if (!questions.length || questions.some(stays)) return allow;
+  const way = comes
+    ? 'to you by itself'
+    : `through ${tw} watch ${first.s} (arm it with Monitor when it is not running)`;
   const reason = [
     `tree-web session ${first.s} is open for this folder, so ask on its page instead:`,
     ...questions.map((q) => questionCommand(tw, first.s, q)),
-    `The answer comes through ${tw} watch ${first.s} (arm it with Monitor when it is not running).${others}`,
+    `The answer comes ${way}.${others}`,
     'If the command fails, or the page may not decide this, ask here again with the header "terminal".',
   ].join('\n');
   return JSON.stringify({

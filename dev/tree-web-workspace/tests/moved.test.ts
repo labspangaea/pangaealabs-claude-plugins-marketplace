@@ -336,6 +336,13 @@ const CALLS: Record<string, readonly (readonly [args: string[], stdin?: string])
     [[S, ASKED, ...from('uploads', 'numbers.json')]],
     [[S, ASKED, ...from('uploads', 'broken.json')]],
   ],
+  red: [
+    [[S]],
+    [[S, 'none']],
+    [['no-such', 'app']],
+    [[S, 'app', '--minutes', '0']],
+    [[S, 'app', '--into', '-x']],
+  ],
   ask: [
     [['--cancel', S, ASKED]],
     [['--cancel', S, 'x']],
@@ -345,9 +352,9 @@ const CALLS: Record<string, readonly (readonly [args: string[], stdin?: string])
     [[S, '-', ...POST], 'HOLD-ME and tell the plan'],
     [[S, '--action', 'deploy', '--title', 'x']],
     [[S, '--action', 'steps', '--title', 'x']],
-    [[S, '--action', 'push']],
+    [[S, '--action', 'comment']],
     [[S, '--title', 'x']],
-    [[S, '--action', 'push', '--title', 'two\nlines']],
+    [[S, '--action', 'comment', '--title', 'two\nlines']],
     [[S, ...POST, '--minutes', '0']],
     [[S, ...POST, '--pin', '2.none']],
     [[S, ...POST, '--re', 'm-1']],
@@ -486,14 +493,14 @@ const plain = (text: string) =>
     .replaceAll(/\b20[\d-]{8} \d\d:\d\d(?: UTC)?/g, 'TIME')
     .replaceAll(/("content": ")[a-z2-7]+/g, '$1HASH')
     .replaceAll(/("(?:ms|after_ms|pid|freed)": )\d+/g, '$1N')
-    .replaceAll(/("(?:commit|sha)": ")[0-9a-f]{7,40}/g, '$1SHA')
+    .replaceAll(/("(?:commit|sha|head)": ")[0-9a-f]{7,40}/g, '$1SHA')
     .replaceAll(/localhost:\d+/g, 'localhost:PORT')
     .replaceAll(/app @ [0-9a-f]{7}/g, 'app @ SHA');
 
 const declined = (s: string) => {
   const ts = '2026-11-02T08:00:00.000Z';
   const at = { created: ts, expires: '2026-11-02T09:00:00.000Z', answered_at: ts };
-  const ask = { id: ASKED, action: 'push', title: 'Push', detail: 'd', challenge: 'c', ...at };
+  const ask = { id: ASKED, action: 'comment', title: 'Push', detail: 'd', challenge: 'c', ...at };
   write(join(root, s), {
     [`asks/${ASKED}.json`]: JSON.stringify({ ...ask, state: 'declined', by: 'page' }),
     [`asks/${OLD_ASK}.json`]: JSON.stringify({

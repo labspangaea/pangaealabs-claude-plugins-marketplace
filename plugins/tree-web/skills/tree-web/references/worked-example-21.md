@@ -16,7 +16,7 @@ SKILL.md says.
    ```
 
    Window 1 gets one pane per issue, with the images attached to it. Give the user the page's link,
-   arm the Monitor, and summarize the collect run.
+   start a Monitor only if `next:` says so, and summarize the collect run.
 2. **Trees.** The request flow (the order detail endpoint, where `category_code` is lost) and the
    UI tree (the order detail popup's product line), each with `split-window be-21:2 flow
    <file>.tree.json` and `… ui <file>`. The user answers the ❓ on the page; each decide run lists
@@ -29,8 +29,9 @@ SKILL.md says.
    the MR draft either way. After screenshots: `tw shot … --when after`.
 5. **The MR drafts:** `tw mr be-21 backend --draft --what what-be.md --captures caps.md --words
    words-be.md`, and the same for `frontend`. The page shows them in window `ship`.
-6. **Approval:** `actions.json` lists two `push` and two `open` actions, each `open` with its draft
-   as `pin` (`"<n>.mr-backend"`; the format: `typed-actions.md`). Then, in the background,
+6. **Approval:** first `tw red be-21 <repo>` for each repo, on the commit to push. `actions.json` lists
+   two `push` and two `open` actions, each `open` with its draft as `pin` (`"<n>.mr-backend"`; the
+   format: `typed-actions.md`). Then, in the background,
    `tw ask be-21 --do actions.json --title "Push both branches and open the two MRs"`. Code adds the
    branches and commits to the detail. Say in one terminal line that you wait for their passkey on the
    page, or a yes here. Approved: upload each image `tw mr` listed, write `uploads.json`, and run the

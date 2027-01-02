@@ -28,7 +28,7 @@ export type Priority = (typeof PRIORITIES)[number];
 
 /** What each flag takes ('' for a flag that is on or off) and does. */
 const FLAGS = {
-  action: ['push|mr|comment|close|other', 'what the approval is for'],
+  action: ['mr|comment|close|other', 'what the approval is for; a push goes with --do'],
   again: ['', 'asks the same once more, after it expired'],
   answer: ['<q>=<option>', 'draws the tree with this ❓ answered; repeats'],
   app: ['<repo>=<sha>', 'the commit dev must run; repeats'],
@@ -51,8 +51,10 @@ const FLAGS = {
   force: ['', 'replaces the session here; its folder is set aside'],
   from: ['<msg>', 'the page message to keep'],
   install: ['', "the judge's environment, made (again); it needs the network"],
+  into: ['<branch>', 'the branch the request goes into, when it is not the usual one'],
   issue: ['<repo>#<iid>', 'an issue to collect; repeats'],
   json: ['', 'as JSON'],
+  keeps: ['"<why>"', 'why a new test may pass on the old code: what it tests was there already'],
   'keep-going': ['', 'runs the later steps after a ✗ too'],
   minutes: ['<n>', 'how long to wait'],
   new: ['"<label>"', 'the answer is a new option with this label'],
@@ -134,6 +136,11 @@ const VERBS = {
     does: 'the steps in order until the first ✗; ! runs a step alone',
     flags: ['keep-going', 'detach', 're'],
     hidden: ['worker'],
+  },
+  red: {
+    use: ['red <s> <repo>'],
+    does: 'runs the new tests on the old code, where they must fail, and on the new; asks the user about changed older tests. A push needs it',
+    flags: ['keeps', 'into', 'minutes'],
   },
   wait: {
     use: ['wait <s> <run-id>'],

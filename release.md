@@ -6,6 +6,24 @@ maintainer command at release time — see `.claude/commands/release-pangaealabs
 
 <!-- RELEASES:TOP — the release command inserts each new entry directly below this line, newest first -->
 
+## tree-web 0.3.0 — 2027-01-02
+See what Claude does, and proof that new tests test something.
+- **The status line** under every window says what Claude does right now: working, your turn, waiting in the terminal,
+  silent or idle. A click unfolds what runs and what ended. Claude's last answer of a turn shows in the page's chat. A
+  paired phone shows the line of each open session, with its sentence. It costs no tokens.
+- **Page messages wake Claude by themselves** in Claude Code, without a watch that ends every 30 minutes.
+- **`tw red`** runs the new tests on the code from before, where they must fail, and on the new code (Bun, Vitest, Jest,
+  Go). You are asked in the bell about older tests that were changed.
+- **A push or a pull request now needs a good `tw red`** of that commit, or a written reason that you read in the
+  request. A request to push in free words is refused: use `tw ask --do`.
+- **Closing a session can leave one comment on each of its issues** that links the save: Save, comment and close (`c`),
+  signed with your passkey.
+- **For the whole status line, install the plugin.** With the skill alone, the page does not see when a helper asks for
+  a permission.
+- **Fixed:** about 1 in 600 pushes was refused because of the digits in its commit.
+- **After the update:** start Claude Code again, and run `tw up` once per profile; the first start downloads the new app
+  version once.
+
 ## tree-web 0.2.1 — 2027-01-01
 Tests first.
 - **The skill** now has the agent say what the code does today, write the wanted behaviour as examples you can see,

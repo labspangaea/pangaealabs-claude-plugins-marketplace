@@ -19,12 +19,12 @@ import {
 } from '../../../plugins/tree-web/skills/tree-web/scripts/shared/contract';
 import { field } from '../../../plugins/tree-web/skills/tree-web/scripts/shared/narrow';
 import { stubbed } from './stubbed';
-import { pageTokenOf } from './testkit';
+import { asTw, pageTokenOf } from './testkit';
 
 setDefaultTimeout(20_000);
 const S = 'x-1';
 const TW = join(import.meta.dir, '../../../plugins/tree-web/skills/tree-web/scripts');
-const { root, start, serve, dirs, clean } = stubbed();
+const { root, start, serve, twIn, dirs, clean } = stubbed();
 let srv: ReturnType<typeof serve>['server'];
 let origin = '';
 let key = '';
@@ -102,6 +102,28 @@ describe('the agent part’s client', () => {
     });
   /** The random number a request was signed with. */
   const nOf = (req: Request) => req.headers.get('x-tree-web-agent')?.split('.')[1] ?? '';
+
+  it('an app from before tw red does all else, and for that tw says how to get the right one', async () => {
+    await on(
+      (req, port) => {
+        if (isHealth(req)) return proven(req, port);
+        const body = JSON.stringify({ error: 'unknown chain "red"', code: 'usage' });
+        return new Response(body, {
+          status: 400,
+          headers: { 'X-Tree-Web-Answer': answerSignature(key, nOf(req), 400, body) },
+        });
+      },
+      async (port, got) => {
+        const env = { ...process.env, TREE_WEB_PORT: String(port) };
+        const { code, out, err } = await twIn(env, ['red', S, 'app']).done;
+        expect({ code, out }).toEqual({ code: 1, out: '' });
+        expect(asTw(err)).toContain('run tw up, which puts this version');
+        expect(got.find((x) => x.url.endsWith('/runs'))?.headers).toContain(
+          '["x-tree-web-contract","1.0"]',
+        );
+      },
+    );
+  });
 
   it('an unknown field is a 400 in a request and nothing in an answer', async () => {
     const err = await failure(askApp(app(), '/api/sessions?newer=1'));
